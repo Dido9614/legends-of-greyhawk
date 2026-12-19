@@ -318,7 +318,7 @@ for h in party:
     h["трофеи"] = [t for t in trophies if key in t["t"]]
     npc = next((x for x in npcs if x["n"] == h["име"]), None)
     h["описание"] = npc["d"] if npc else ""
-    if npc and npc["st"] and h["статус"] == "бивш":
+    if npc and npc["st"] and h["статус"] == "бивш" and not h.get("жив"):
         h["жив"] = npc["st"]
     moments = []
     for r in reversed(sessions):
