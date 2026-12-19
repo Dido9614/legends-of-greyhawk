@@ -1,1 +1,29 @@
-# legends-of-greyhawk
+# Legends of Greyhawk – сайтът за играчите
+
+Хрониките на „Розовите фъстъци на Джафар“: сесии, герои, карта, задачи и уики.
+Сайтът: https://dido9614.github.io/legends-of-greyhawk/
+
+## Как работи
+- `content/vault/` – бележките от трезора на играчите (само публикуваните, без `dg-publish: false`).
+- `content/images/`, `content/portraits/` – картинките и портретите.
+- `data/` – данни, които не са в бележките:
+  - `places.json` – къде се е случила всяка сесия (за хрониката на картата);
+  - `party.json` – залата на героите (нива, класове, портрети);
+  - `markers.json` – местата на картите (от Атласа на ДМ-а);
+  - `music.json` – музика за рекапа (по избор, файлът отива в `content/music/`);
+  - `mtimes.json` – кога е променена бележка (за значката „Ново“).
+- `assets/tiles/` – картите, нарязани на плочки (`tools/tiles.py`).
+- `site/` – кодът на сайта (HTML, CSS, JavaScript).
+- `tools/build.py` – сглобява всичко в `_site/`.
+
+При всяко качване в `main` GitHub Actions пуска `tools/build.py` и публикува сайта.
+
+## Обновяване след сесия
+Новите и променените бележки от трезора на играчите се копират в `content/vault/` (Claude го прави с „обнови сайта“), а при нова сесия се добавя ред в `data/places.json`.
+
+## Локален преглед
+```bash
+pip install markdown-it-py
+python tools/build.py
+python -m http.server -d _site
+```

@@ -1,0 +1,372 @@
+# Сглобява сайта за играчите от бележките в content/ и данните в data/.
+# Пуска се от GitHub Actions при всяко качване; може и на ръка:  python tools/build.py
+# Изход: папка _site/ (тя се качва в GitHub Pages).
+import re, json, os, glob, shutil, html, subprocess, time
+from urllib.parse import unquote
+from markdown_it import MarkdownIt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VAULT = f"{ROOT}/content/vault"
+IMAGES = f"{ROOT}/content/images"
+PORTRAITS = f"{ROOT}/content/portraits"
+DATA = f"{ROOT}/data"
+OUT = f"{ROOT}/_site"
+
+TR = dict(а="a", б="b", в="v", г="g", д="d", е="e", ж="zh", з="z", и="i", й="j", к="k", л="l", м="m", н="n", о="o", п="p", р="r", с="s", т="t", у="u", ф="f", х="h", ц="cz", ч="ch", ш="sh", щ="shh", ъ="", ь="", ю="yu", я="ya")
+def slug(s):
+    s = "".join(TR.get(c, c) for c in s.lower())
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+def load(name): return json.load(open(f"{DATA}/{name}", encoding="utf-8"))
+def esc(s): return html.escape(s, quote=True)
+
+md = MarkdownIt("commonmark", {"html": True}).enable("table").enable("strikethrough")
+shutil.rmtree(OUT, ignore_errors=True)
+os.makedirs(OUT + "/img", exist_ok=True); os.makedirs(OUT + "/portraits", exist_ok=True)
+
+# ---------- кога е променена всяка бележка ----------
+mt = {k: v for k, v in load("mtimes.json").items() if not k.startswith("_")}
+def mtime(rel):
+    if rel in mt:
+        return mt[rel]
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%ct", "--", f"content/vault/{rel}"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+        return int(out) * 1000 if out else 0
+    except Exception:
+        return 0
+
+# ---------- бележки ----------
+pages = {}
+for p in sorted(glob.glob(VAULT + "/**/*.md", recursive=True)):
+    raw = open(p, encoding="utf-8").read()
+    fm = {}
+    m = re.match(r"^---\n(.*?)\n---\n?", raw, re.S)
+    if m:
+        for line in m.group(1).splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1); fm[k.strip()] = v.strip()
+        raw = raw[m.end():]
+    if fm.get("dg-publish") == "false":
+        continue
+    rel = os.path.relpath(p, VAULT)
+    title = os.path.splitext(os.path.basename(p))[0]
+    folder = os.path.dirname(rel)
+    pages[title] = dict(id=slug(title), t=title, folder=folder, raw=raw, fm=fm, links=[], mt=mtime(rel))
+by_name = {k.lower(): v for k, v in pages.items()}
+ids = {v["id"] for v in pages.values()}
+
+# ---------- картинки ----------
+imgs = {}
+for f in glob.glob(IMAGES + "/*"):
+    n = os.path.splitext(os.path.basename(f))[0]
+    if n.endswith(" (телефон)"):
+        imgs[n[:-10]] = f          # по-леката версия печели
+    else:
+        imgs.setdefault(n, f)
+def img_src(name):
+    base = os.path.splitext(name)[0]
+    f = imgs.get(base)
+    if not f:
+        return None
+    out = slug(base) + os.path.splitext(f)[1]
+    if not os.path.exists(OUT + "/img/" + out):
+        shutil.copy(f, OUT + "/img/" + out)
+    return "img/" + out
+def portrait(name):
+    f = f"{PORTRAITS}/{name}"
+    if not name or not os.path.exists(f):
+        return None
+    out = slug(os.path.splitext(name)[0]) + os.path.splitext(name)[1]
+    shutil.copy(f, OUT + "/portraits/" + out)
+    return "portraits/" + out
+
+CALLOUT_TITLES = dict(tip="Съвет", note="Бележка", info="Информация", quote="Цитат", example="Пример", summary="Обобщение", abstract="Обобщение", danger="Внимание", warning="Внимание", bug="Бележка")
+
+def href_for(target, anchor=None):
+    pg = by_name.get(target.strip().lower())
+    if not pg:
+        return None, None
+    return "#p-" + pg["id"] + ("--" + slug(anchor) if anchor else ""), pg
+
+def section_of(raw, heading):
+    lines = raw.split("\n"); out = None; lvl = 0
+    for ln in lines:
+        m = re.match(r"^(#{1,6})\s+(.*?)\s*$", ln)
+        if out is None:
+            if m and slug(m.group(2).replace("**", "")) == slug(heading):
+                out = []; lvl = len(m.group(1))
+            continue
+        if m and len(m.group(1)) <= lvl:
+            break
+        out.append(ln)
+    return "\n".join(out) if out is not None else ""
+
+BLOCKS = []
+def inline(s, page, depth):
+    def emb(m):
+        target, _, size = m.group(1).partition("|")
+        if re.search(r"\.(webp|png|jpe?g|gif)$", target, re.I):
+            src = img_src(target)
+            if not src:
+                return ""
+            w = f' width="{esc(size)}"' if size.isdigit() else ""
+            return f'<img src="{src}" alt="{esc(os.path.splitext(target)[0])}" loading="lazy"{w}>'
+        name, _, head = target.partition("#")
+        pg = by_name.get(name.strip().lower())
+        if not pg or depth > 2:
+            return ""
+        body = section_of(pg["raw"], head) if head else pg["raw"]
+        page["links"].append(pg["id"])
+        BLOCKS.append(f'<div class="embed">{render(body, page, depth + 1)}</div>')
+        return "\n\n@@EMB" + str(len(BLOCKS) - 1) + "@@\n\n"
+    s = re.sub(r"!\[\[([^\]]+)\]\]", emb, s)
+    def wl(m):
+        inner = m.group(1).replace("\\|", "|")
+        target, _, alias = inner.partition("|")
+        name, _, anchor = target.partition("#")
+        label = alias or (anchor if not name else name)
+        h, pg = href_for(name or page["t"], anchor or None)
+        if not h:
+            return f'<span class="dead" title="Тази страница още не е публикувана">{esc(label)}</span>'
+        if pg["id"] != page["id"]:
+            page["links"].append(pg["id"])
+        return f'<a class="wl" href="{h}">{esc(label)}</a>'
+    s = re.sub(r"\[\[([^\]]+)\]\]", wl, s)
+    return re.sub(r"==([^=\n]+)==", r"<mark>\1</mark>", s)
+
+def render(raw, page, depth=0):
+    raw = re.sub(r"%%.*?%%", "", raw, flags=re.S)
+    lines = raw.split("\n"); out = []; i = 0; in_code = False
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("```"):
+            in_code = not in_code; out.append(ln); i += 1; continue
+        m = None if in_code else re.match(r"^>\s*\[!(\w+)\]([+-]?)\s*(.*)$", ln)
+        if m:
+            kind, fold, title = m.group(1).lower(), m.group(2), m.group(3)
+            body = []; i += 1
+            while i < len(lines) and lines[i].startswith(">") and not re.match(r"^>\s*\[!", lines[i]):
+                body.append(re.sub(r"^>\s?", "", lines[i])); i += 1
+            t = md.renderInline(inline(title, page, depth)) if title else CALLOUT_TITLES.get(kind, kind.title())
+            b = render("\n".join(body), page, depth)
+            if fold:
+                h = f'<details class="co co-{kind}"{" open" if fold == "+" else ""}><summary>{t}</summary><div class="cb">{b}</div></details>'
+            else:
+                h = f'<div class="co co-{kind}"><div class="ct">{t}</div><div class="cb">{b}</div></div>'
+            BLOCKS.append(h); out += ["", f"@@EMB{len(BLOCKS) - 1}@@", ""]
+            continue
+        out.append(ln if in_code else inline(ln, page, depth)); i += 1
+    h = md.render("\n".join(out))
+    h = re.sub(r"<p>@@EMB(\d+)@@</p>", lambda m: BLOCKS[int(m.group(1))], h)
+    return re.sub(r"@@EMB(\d+)@@", lambda m: BLOCKS[int(m.group(1))], h)
+
+def fix_html(h):
+    seen = set()
+    def head(m):
+        txt = re.sub(r"<[^>]+>", "", m.group(2))
+        i = slug(html.unescape(txt))
+        if i in seen or not i:
+            return m.group(0)
+        seen.add(i)
+        return f'<h{m.group(1)} id="{i}">{m.group(2)}</h{m.group(1)}>'
+    h = re.sub(r"<h([1-6])>(.*?)</h\1>", head, h, flags=re.S)
+    h = re.sub(r'href="https://claude\.ai/artifact/9BVxRxkryuGjJvkCVc3oc9"', 'href="#karta"', h)
+    def forestry(m):
+        url = html.unescape(m.group(1))
+        im = re.search(r"/img/user/Images/([^\"]+)$", url)
+        if im:
+            s = img_src(unquote(im.group(1)))
+            return f'href="{s}" target="_blank" rel="noopener"' if s else m.group(0)
+        parts = [x for x in url.split("#")[0].split("/") if x]
+        anchor = url.split("#")[1] if "#" in url else ""
+        if parts and parts[-1] in ids:
+            return f'href="#p-{parts[-1]}{"--" + anchor if anchor else ""}"'
+        return m.group(0)
+    h = re.sub(r'href="(https://legends-of-greyhawk\.forestry\.md[^"]*)"', forestry, h)
+    return re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', h)
+
+def text_of(h):
+    t = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", h, flags=re.S)
+    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t))).strip()
+    return re.sub(r"\s+([,.;:!?…»“)])", r"\1", re.sub(r"([„(«])\s+", r"\1", t))
+def plain(mdtext):
+    return text_of(md.render(inline(mdtext, dict(id="", t="", links=[]), 9)))
+
+def table_rows(raw, heading=None):
+    """Редовете на таблиците (под заглавие, ако е дадено) като списъци от клетки в markdown."""
+    body = section_of(raw, heading) if heading else raw
+    rows = []
+    for ln in body.split("\n"):
+        if ln.startswith("|") and not re.match(r"^\|\s*:?-", ln):
+            cells = [c.strip() for c in re.split(r"(?<!\\)\|", ln.strip().strip("|"))]
+            rows.append(cells)
+    return rows
+
+out = []
+for title, pg in pages.items():
+    BLOCKS.clear()
+    h = fix_html(render(pg["raw"], pg))
+    pg["html"] = h
+    rec = dict(id=pg["id"], t=title, f=pg["folder"], html=h, txt=text_of(h), mt=pg["mt"])
+    if pg["folder"] == "Хроника":
+        n = int(pg["fm"].get("сесия") or re.match(r"Сесия (\d+)", title).group(1))
+        name = title.split(" – ", 1)[1] if " – " in title else title
+        played = re.search(r"\*Изиграна на ([\d.]+)", pg["raw"])
+        world = re.search(r"📅 \*В света: ([^*]+)\*", pg["raw"])
+        im = re.search(r"!\[\[([^\]|]+\.webp)", pg["raw"])
+        recap = section_of(pg["raw"], "Досега")
+        recap = re.sub(r"^>\s?\[!.*$", "", recap, flags=re.M)
+        recap = re.sub(r"^>\s?", "", recap, flags=re.M)
+        rec["s"] = dict(n=n, name=name, played=played.group(1).rstrip(".") if played else "", world=world.group(1).strip() if world else "",
+                        img=img_src(im.group(1)) if im else None, recap=plain(recap))
+    rec["links"] = sorted(set(pg["links"]))
+    out.append(rec)
+bl = {}
+for r in out:
+    for l in r["links"]:
+        bl.setdefault(l, set()).add(r["id"])
+for r in out:
+    r["bl"] = sorted(bl.get(r["id"], [])); del r["links"]
+sessions = sorted([r for r in out if "s" in r], key=lambda r: r["s"]["n"])
+
+# ---------- меню ----------
+def hub(title):
+    lst = []
+    for m in re.finditer(r"\[\[([^\]|#]+)", pages[title]["raw"]):
+        p = by_name.get(m.group(1).strip().lower())
+        if p and p["id"] not in lst and p["t"] not in ("Legends of Greyhawk", title, "Всички сесии"):
+            lst.append(p["id"])
+    return [pages[title]["id"]] + lst
+nav = [dict(t="Кампанията", ids=hub("Кампанията")), dict(t="Светът", ids=hub("Светът")), dict(t="Правилата", ids=hub("Правилата"))]
+placed = {i for s in nav for i in s["ids"]}
+rest = [r["id"] for r in out if r["id"] not in placed and r["f"] != "Хроника" and r["t"] not in ("Legends of Greyhawk", "Всички сесии")]
+if rest:
+    nav.append(dict(t="Още", ids=rest))
+
+# ---------- лица от „Кой кой е“ ----------
+STATUS = {"🟢": "жив", "💀": "мъртъв", "❓": "не се знае"}
+npcs = []
+kk = pages.get("Кой кой е")
+if kk:
+    cur = ""
+    for ln in kk["raw"].split("\n"):
+        h2 = re.match(r"^##\s+(.*)$", ln)
+        if h2:
+            cur = h2.group(1).strip(); continue
+        if ln.startswith("|") and not re.match(r"^\|\s*:?-", ln) and not ln.startswith("| Име"):
+            c = [x.strip() for x in ln.strip().strip("|").split("|")]
+            if len(c) < 3:
+                continue
+            names = re.findall(r"\*\*([^*]+)\*\*", c[0]) or [c[0]]
+            for nm in names:
+                npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
+                                 img=portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp")))
+
+# ---------- задачи, трофеи, цитати, слухове, днешна дата ----------
+quests = []
+zs = pages.get("Задачи и следи")
+if zs:
+    main = section_of(zs["raw"], "🎯 Главни нишки")
+    for m in re.finditer(r"^>\s*\[!(\w+)\][+-]?\s*(.*)\n((?:>.*\n?)*)", main, re.M):
+        items = []
+        for li in re.findall(r"^>\s*-\s+(.*)$", m.group(3), re.M):
+            ses = re.findall(r"\[\[Сесия (\d+)[^\]]*\]\]", li)
+            items.append(dict(t=plain(re.sub(r"\[\[Сесия \d+[^\]]*\]\]", "", li)).rstrip(" ·"), s=[int(x) for x in ses]))
+        quests.append(dict(k=m.group(1), t=plain(m.group(2)), items=items))
+    leads = []
+    for c in table_rows(zs["raw"], "🔍 Следи и дългове"):
+        if c and c[0] != "Нишка" and len(c) >= 2:
+            ses = re.findall(r"Сесия (\d+)", c[-1])
+            leads.append(dict(t=plain(c[0]), fr=plain(c[1]) if len(c) > 2 else "", s=[int(x) for x in ses]))
+    quests.append(dict(k="leads", t="Следи и дългове", items=leads))
+trophies = []
+if "Трофеи" in pages:
+    for c in table_rows(pages["Трофеи"]["raw"]):
+        if c and c[0].isdigit():
+            em = re.match(r"^(\W+?)\s", c[1])
+            trophies.append(dict(s=int(c[0]), i=em.group(1).strip() if em else "⚔️", t=plain(c[1][em.end():] if em else c[1]), w=plain(c[2]) if len(c) > 2 else ""))
+quotes = []
+if "Златни цитати" in pages:
+    for c in table_rows(pages["Златни цитати"]["raw"]):
+        if len(c) >= 3 and c[0] != "Кой":
+            quotes.append(dict(who=plain(c[0]), q=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None))
+rumors = []
+if "Слухове по кръчмите" in pages:
+    month = ""
+    for ln in pages["Слухове по кръчмите"]["raw"].split("\n"):
+        h2 = re.match(r"^##\s+(.*)$", ln)
+        if h2:
+            month = h2.group(1).strip(); continue
+        m = re.match(r"^-\s+\*\*([^*]+)\*\*\s*[–-]\s*(.*)$", ln)
+        if m:
+            where = re.search(r"\*\(чува се:\s*([^)]*)\)\*\s*$", m.group(2))
+            txt = re.sub(r"\s*\*\(чува се:[^)]*\)\*\s*$", "", m.group(2))
+            rumors.append(dict(d=m.group(1).strip(), m=month, t=plain(txt), w=where.group(1).strip() if where else ""))
+today = ""
+if "Календарът на героите" in pages:
+    m = re.search(r"Днес е \*\*([^*]+)\*\*", pages["Календарът на героите"]["raw"])
+    if m:
+        today = re.sub(r"^(\d+)\s+\w+\s+\(([^)]+)\)", r"\1 \2", m.group(1))
+
+# ---------- Залата на героите ----------
+party = load("party.json")["герои"]
+stext = {r["s"]["n"]: r["txt"] for r in sessions}
+for h in party:
+    h["img"] = portrait(h.get("портрет"))
+    key = h["име"].split()[0][:5]
+    h["сесии"] = [n for n, t in stext.items() if key in t]
+    h["цитати"] = [q for q in quotes if h["име"].split()[0] in q["who"]]
+    h["трофеи"] = [t for t in trophies if key in t["t"]]
+    npc = next((x for x in npcs if x["n"] == h["име"]), None)
+    h["описание"] = npc["d"] if npc else ""
+    if npc and npc["st"] and h["статус"] == "бивш":
+        h["жив"] = npc["st"]
+    moments = []
+    for r in reversed(sessions):
+        for sent in re.split(r"(?<=[.!?…])\s+", r["s"]["recap"]):
+            if key in sent and len(moments) < 4:
+                moments.append(dict(s=r["s"]["n"], t=sent))
+    h["мигове"] = moments
+    h["id"] = slug(h["име"])
+
+# ---------- маркери и места на сесиите ----------
+mk = load("markers.json")
+anchors = {r["id"]: set(re.findall(r'<h[1-6] id="([^"]+)"', r["html"])) for r in out}
+for x in mk:
+    u = x.pop("u", None)
+    if not u:
+        continue
+    path, _, a = u.partition("#")
+    pid = [s for s in path.split("/") if s][-1]
+    if pid in ids:
+        a = re.sub(r"^strong-(.*)-strong$", r"\1", a)
+        x["p"] = pid
+        if a and a in anchors.get(pid, ()):
+            x["a"] = a
+places = load("places.json")["сесии"]
+route = []
+for r in sessions:
+    for st in places.get(str(r["s"]["n"]), []):
+        m = next((x for x in mk if x["m"] == st["карта"] and x["n"] == st["място"]), None)
+        if m:
+            route.append(dict(s=r["s"]["n"], m=m["m"], x=m["x"], y=m["y"], n=m["n"]))
+
+data = dict(home=slug("Legends of Greyhawk"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
+            rumors=rumors, today=today, party=party, route=route, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v},
+            built=int(time.time() * 1000))
+json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+
+# ---------- кодът на сайта, плочките, музиката ----------
+for f in glob.glob(f"{ROOT}/site/*"):
+    shutil.copy(f, OUT)
+shutil.copytree(f"{ROOT}/assets/tiles", OUT + "/t")
+if os.path.isdir(f"{ROOT}/content/music"):
+    shutil.copytree(f"{ROOT}/content/music", OUT + "/music")
+open(OUT + "/.nojekyll", "w").close()
+
+dead = set()
+for r in out:
+    dead |= set(re.findall(r'<span class="dead"[^>]*>([^<]+)', r["html"]))
+print(f"{len(out)} страници, {len(sessions)} сесии, {len(npcs)} лица, {len(quests)} групи задачи, {len(trophies)} трофея, {len(rumors)} слуха, {len(route)} спирки по пътя, днес: {today}")
+if dead:
+    print("Връзки към непубликувани страници:", ", ".join(sorted(dead)))

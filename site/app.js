@@ -1,0 +1,377 @@
+// Legends of Greyhawk – сайтът за играчите. Всичко идва от data.json (сглобява го tools/build.py).
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const view = $("view");
+let D = null, P = {}, MK = [], TL = null, spy = null, atlas = null;
+const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
+const MAPS = { world: { label: "Фланаес", maxK: .9 }, environs: { label: "Регионът", maxK: 1.5 }, city: { label: "Градът", maxK: 1.5 }, hommlet: { label: "Хомлет", maxK: 1.5 } };
+
+// ---------- зареждане ----------
+async function getJSON(u) {
+  const r = await fetch(u); if (!r.ok) throw new Error(u + ": " + r.status);
+  const rd = r.body.getReader(), parts = []; let n = 0;
+  for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; const b = $("boot"); if (b) b.textContent = `Разгръщам хрониките на Грейхоук… ${(n / 1048576).toFixed(1)} MB` }
+  const b = new Uint8Array(n); let o = 0; for (const p of parts) { b.set(p, o); o += p.length }
+  return JSON.parse(new TextDecoder().decode(b));
+}
+Promise.all([getJSON("data.json"), fetch("markers.json").then(r => r.json()), fetch("t/tiles.json").then(r => r.json())]).then(([d, m, t]) => {
+  D = d; for (const p of d.pages) P[p.id] = p; MK = m.filter(x => MAPS[x.m]); TL = t;
+  D.sessions = d.pages.filter(p => p.s).sort((a, b) => b.s.n - a.s.n);
+  D.order = d.nav.flatMap(s => s.ids);
+  const last = D.sessions[0]; D.newSince = last ? last.mt - 12 * 3600e3 : Infinity;
+  D.npcByName = new Map(); for (const n of d.npcs) D.npcByName.set(n.n.toLowerCase(), n);
+  if (d.today) $("today").innerHTML = `Днес в света: <b>${esc(d.today)}</b>`;
+  route();
+}).catch(e => { view.innerHTML = `<p class="loading">Не успях да заредя сайта: ${esc(e.message)}</p>` });
+window.addEventListener("hashchange", route);
+const isNew = p => p && p.mt && p.mt >= D.newSince;
+const NEW = '<span class="newb">Ново</span>';
+
+function setTab(v) { for (const a of $("tabs").children) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
+function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); atlas = null; $("prog").style.width = 0 }
+function route() {
+  if (!D) return; leave();
+  const h = decodeURIComponent(location.hash.slice(1));
+  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); if (id === "vsichki-sesii") return showChron(); if (P[id]) return showPage(id, a) }
+  if (h.startsWith("karta")) return showMap(h.slice(6));
+  if (h.startsWith("geroi-")) return showHero(h.slice(6));
+  const V = { hronika: showChron, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), czitati: () => showBoard("czitati"), vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
+  if (V[h]) return V[h]();
+  showHome();
+}
+const sessByN = n => D.sessions.find(s => s.s.n === n);
+const sesLink = (n, txt) => sessByN(n) ? `<a href="#p-${sessByN(n).id}" title="Сесия ${n}: ${esc(sessByN(n).s.name)}">${txt ?? n}</a>` : (txt ?? n);
+
+// ---------- начало ----------
+function showHome() {
+  setTab("home"); document.title = "Legends of Greyhawk";
+  const tmp = document.createElement("div"); tmp.innerHTML = P[D.home].html;
+  const next = tmp.querySelector(".co-tip"); const nextHTML = next ? next.querySelector(".cb").innerHTML : "";
+  const last = D.sessions[0];
+  const card = s => `<a class="card" href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a>`;
+  const party = D.party.filter(h => h.статус === "в групата");
+  const fresh = D.pages.filter(p => isNew(p) && p.id !== D.home && !p.s && p.id !== "vsichki-sesii");
+  const chaps = [["Кампанията", "Кого сте срещнали, какво е недовършено и кога какво се е случило.", D.nav[0]], ["Светът", "Свободният град, земите наоколо, боговете, гилдиите и държавите.", D.nav[1]], ["Правилата", "Правилата накратко, домашните правила, Downtime и цените.", D.nav[2]]];
+  const hom = MK.findIndex(m => m.m === "world" && m.n === "Хомлет");
+  view.innerHTML = `
+  <section class="band hero"><div class="wrap">
+   <div><h1>Легендите на Грейхоук</h1><p class="sub">Годината е 576 CY. Всичко, което героите знаят за Свободния град и земите около него – събрано в една книга.</p>
+    <div class="note"><h3>Преди следващата сесия</h3>${nextHTML}</div>
+    <div class="acts"><button class="btn red" data-recap="${last.s.n}">▶ Пусни рекапа</button><a class="btn" href="#p-${last.id}">Прочети сесия ${last.s.n}</a><a class="btn" href="#hronika">Хрониката на картата</a></div></div>
+   <figure class="frame latest" style="margin:0"><span class="tag">Сесия ${last.s.n}</span>${last.s.img ? `<img src="${esc(last.s.img)}" alt="${esc(last.s.name)}">` : ""}<figcaption><b>${esc(last.s.name)}</b>${esc(last.s.played)}${last.s.world ? " · " + esc(last.s.world) : ""}</figcaption></figure>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap" style="max-width:980px">
+   <h2 class="sh">Досега в кампанията</h2><hr class="rule">
+   <div class="aloud"><p style="margin:0">${esc(last.s.recap)}</p></div>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+   <h2 class="sh">Розовите фъстъци на Джафар</h2><hr class="rule">
+   <div class="heroes">${party.map(heroCard).join("")}</div>
+   <p style="margin-top:14px"><a class="wl" href="#geroite">Залата на героите – спътници и стари другари →</a></p>
+  </div></section>
+  <section class="band" style="padding-top:0"><div class="wrap">
+   <h2 class="sh">Последни сесии</h2><hr class="rule">
+   <div class="cards">${D.sessions.slice(0, 3).map(card).join("")}</div>
+  </div></section>
+  <section class="band mapband" style="padding-top:0"><div class="wrap">
+   <a class="frame" href="#karta${hom >= 0 ? "-world-" + hom : ""}" aria-label="Отвори картата при Хомлет"><img src="t/world/1/1-1.webp" alt="Картата на Фланаес около Нир Див" loading="lazy" style="object-position:30% 40%"></a>
+   <div><h2 class="sh">Картата на Фланаес</h2><hr class="rule"><p>Континентът, регионът около Грейхоук, самият град и село Хомлет – с всички общоизвестни места. Ромбчето значи, че мястото има статия в уикито. В хрониката картата сама следва пътя на групата.</p><a class="btn red" href="#karta">Отвори картата</a> <a class="btn" href="#hronika">Пътят на групата</a></div>
+  </div></section>
+  ${fresh.length ? `<section class="band" style="padding-top:0"><div class="wrap"><h2 class="sh">Ново след последната сесия</h2><hr class="rule"><div class="chips">${fresh.map(p => `<a class="wl-chip" href="#p-${p.id}">${esc(p.t)}</a>`).join("")}</div></div></section>` : ""}
+  <section class="band" style="padding-top:0"><div class="wrap">
+   <h2 class="sh">Глави на книгата</h2><hr class="rule">
+   <div class="chap">${chaps.map(([t, d, s]) => `<section><h3><a href="#p-${s.ids[0]}">${t}</a></h3><p>${d}</p><ul>${s.ids.slice(1).map(i => `<li><a href="#p-${i}">${esc(P[i].t)}</a>${isNew(P[i]) ? NEW : ""}</li>`).join("")}</ul></section>`).join("")}</div>
+   <p class="foot">Съдържанието е от трезора на играчите. <a href="#kniga">Цялата хроника като книга за печат →</a></p>
+  </div></section>`;
+  scrollTo(0, 0);
+}
+function heroCard(h) {
+  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.жив ? h.жив : "стар другар"))}</div></div></a>`;
+}
+
+// ---------- хроника на картата ----------
+function showChron() {
+  setTab("chron"); document.title = "Хроника – Legends of Greyhawk";
+  const asc = [...D.sessions].reverse();
+  view.innerHTML = `<div class="chron2"><div class="list"><div class="pagehead"><h1>Хроника на героите</h1><p>${D.sessions.length} сесии. Превъртай – картата следва пътя на групата.</p></div><hr class="rule">
+   <ol class="tl" id="tl">${asc.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}${s.s.world ? " · " + esc(s.s.world) : ""}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol></div>
+   <div class="mapcol"><div id="cmap" style="height:100%"><div class="where" id="where"><small>Сесия 1</small><b>Свободният град</b></div></div></div></div>`;
+  atlas = createAtlas($("cmap"), { tiles: TL, maps: MAPS });
+  const R = D.route;
+  let curN = 0;
+  const go = n => {
+    if (n === curN) return; curN = n;
+    for (const li of $("tl").children) li.classList.toggle("on", +li.dataset.n === n);
+    const stops = R.filter(r => r.s === n); if (!stops.length) return;
+    const now = stops[stops.length - 1];
+    atlas.setMap(now.m);
+    const upto = R.filter(r => r.s <= n && r.m === now.m);
+    atlas.setRoute(upto, now);
+    atlas.flyTo(now.x, now.y, now.m === "world" ? .16 : .24);
+    const s = sessByN(n); $("where").innerHTML = `<small>Сесия ${n} · ${esc(s?.s.world || s?.s.played || "")}</small><b>${esc(stops.map(x => x.n.replace("Свободният град на ", "")).join(" → "))}</b>`;
+  };
+  spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) go(+e.target.dataset.n) }, { rootMargin: "-45% 0px -50% 0px" });
+  for (const li of $("tl").children) spy.observe(li);
+  requestAnimationFrame(() => go(asc[0].s.n));
+  scrollTo(0, 0);
+}
+
+// ---------- страница от уикито ----------
+function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
+function showPage(id, anchor) {
+  const p = P[id]; setTab("wiki"); document.title = p.t + " – Legends of Greyhawk";
+  const sec = p.s ? null : sectionOf(id);
+  const grp = (t, ids, open) => `<details${open ? " open" : ""}><summary>${esc(t)}</summary><ul>${ids.map(i => `<li><a href="#p-${i}"${i === id ? ' aria-current="page"' : ""}>${esc(P[i].s ? P[i].s.n + ". " + P[i].s.name : P[i].t)}${isNew(P[i]) ? NEW : ""}</a></li>`).join("")}</ul></details>`;
+  const tocHTML = `<h4>Съдържание</h4>` + D.nav.map(s => grp(s.t, s.ids, s.ids.includes(id))).join("") + grp("Сесии", D.sessions.map(s => s.id), !!p.s);
+  const bl = p.bl.filter(i => P[i] && i !== D.home && i !== "vsichki-sesii");
+  let prev = null, next = null;
+  if (p.s) { const i = D.sessions.indexOf(p); next = D.sessions[i - 1]; prev = D.sessions[i + 1] }
+  else { const i = D.order.indexOf(id); if (i >= 0) { prev = P[D.order[i - 1]]; next = P[D.order[i + 1]] } }
+  const nm = x => x.s ? `Сесия ${x.s.n}: ${x.s.name}` : x.t;
+  const title = p.s ? p.s.name : p.t.replace(/^[\p{Extended_Pictographic}\s]+/u, "");
+  view.innerHTML = `<div class="wiki"><button class="menu" id="menu" aria-expanded="false">☰ Съдържание</button><nav class="toc" id="toc" aria-label="Съдържание">${tocHTML}</nav>
+   <article class="sheet" id="art">
+    ${p.s && p.s.img ? `<div class="shero"><img src="${esc(p.s.img)}" alt=""></div>` : ""}
+    <p class="crumb"><a href="#nachalo">Начало</a> › ${p.s ? `<a href="#hronika">Хроника</a> › Сесия ${p.s.n}` : sec ? `<a href="#p-${sec.ids[0]}">${esc(sec.t)}</a>` : "Уики"}</p>
+    <h1 class="title">${esc(title)}${isNew(p) ? NEW : ""}</h1>
+    ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? " · в света: " + esc(p.s.world) : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> <a class="btn" href="#hronika">На картата на хрониката</a></p>` : ""}
+    <hr class="rule">
+    <div class="prose" id="prose">${p.html}</div>
+    ${bl.length ? `<div class="blk"><h4>Споменато в</h4><div class="chips">${bl.map(i => `<a class="wl-chip" href="#p-${i}">${esc(nm(P[i]))}</a>`).join("")}</div></div>` : ""}
+    <nav class="pager" aria-label="Съседни страници">${prev ? `<a href="#p-${prev.id}"><small>← Предишна</small><b>${esc(nm(prev))}</b></a>` : "<span></span>"}${next ? `<a class="nx" href="#p-${next.id}"><small>Следваща →</small><b>${esc(nm(next))}</b></a>` : ""}</nav>
+   </article>
+   <aside class="aside" id="aside"></aside></div>`;
+  const pr = $("prose");
+  const h1 = pr.querySelector(":scope>h1"); if (h1 && h1 === pr.firstElementChild) h1.remove();
+  const fp = pr.firstElementChild; if (fp && fp.tagName === "P" && /Към хрониката|Сесия \d+\s*→|← Сесия/.test(fp.textContent)) fp.remove();
+  if (p.s) {
+    const ip = pr.querySelector(":scope>p"); if (ip && /^Изиграна на/.test(ip.textContent.trim())) ip.remove();
+    for (const im of pr.querySelectorAll("img")) if (im.getAttribute("src") === p.s.img) { const par = im.parentElement; im.remove(); if (par.tagName === "P" && !par.textContent.trim()) par.remove() }
+  }
+  for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
+  if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");
+  markNpcs(pr);
+  const here = MK.filter(m => m.p === id), pageLevel = [];
+  for (const m of here) {
+    const hd = m.a && pr.querySelector("#" + CSS.escape(m.a));
+    if (hd && !hd.querySelector(".pinbtn")) { const b = document.createElement("a"); b.className = "pinbtn"; b.href = "#karta-" + m.m + "-" + MK.indexOf(m); b.innerHTML = PIN + "На картата"; hd.appendChild(b) }
+    else if (!hd) pageLevel.push(m);
+  }
+  const heads = [...pr.querySelectorAll("h2[id],h3[id]")];
+  $("aside").innerHTML = (heads.length > 1 ? `<h4>В тази глава</h4><ul id="spy">${heads.slice(0, 50).map(h => `<li class="${h.tagName === "H3" ? "l3" : ""}"><a href="#p-${id}--${h.id}" data-h="${h.id}">${esc(h.textContent.replace("На картата", "").trim())}</a></li>`).join("")}</ul>` : "") +
+    (pageLevel.length ? `<h4>На картата</h4><ul>${pageLevel.slice(0, 10).map(m => `<li><a href="#karta-${m.m}-${MK.indexOf(m)}">${esc(m.n)}</a></li>`).join("")}</ul>` : "");
+  if (heads.length > 1) { spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) for (const a of $("aside").querySelectorAll("a[data-h]")) a.classList.toggle("on", a.dataset.h === e.target.id) }, { rootMargin: "-90px 0px -70% 0px" }); heads.forEach(h => spy.observe(h)) }
+  $("menu").onclick = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
+  if (anchor) { const el = pr.querySelector("#" + CSS.escape(anchor)); if (el) { let d = el.closest("details"); while (d) { d.open = true; d = d.parentElement.closest("details") } el.scrollIntoView(); return } }
+  scrollTo(0, 0); $("toc").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+}
+// удебелените имена на познати лица получават карта при посочване
+function markNpcs(root) {
+  const seen = new Set();
+  for (const s of root.querySelectorAll("strong")) {
+    const n = D.npcByName.get(s.textContent.trim().toLowerCase());
+    if (n && !seen.has(n.n) && !s.closest("a")) { seen.add(n.n); s.classList.add("npc"); s.dataset.npc = n.n }
+  }
+}
+
+// ---------- залата на героите ----------
+function showHeroes() {
+  setTab("heroes"); document.title = "Залата на героите – Legends of Greyhawk";
+  const g = st => D.party.filter(h => h.статус === st);
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Залата на героите</h1><p>„Розовите фъстъци на Джафар“ – тези, които вървят напред, и тези, които останаха по пътя.</p></div><hr class="rule">
+   <div class="heroes">${g("в групата").map(heroCard).join("")}</div>
+   <h2 class="hsec">Спътници</h2><hr class="rule"><div class="heroes">${g("спътник").map(heroCard).join("")}</div>
+   <h2 class="hsec">Стари другари</h2><hr class="rule"><div class="heroes">${g("бивш").map(heroCard).join("")}</div></div></section>`;
+  scrollTo(0, 0);
+}
+function showHero(id) {
+  const h = D.party.find(x => x.id === id); if (!h) return showHeroes();
+  setTab("heroes"); document.title = h.име + " – Legends of Greyhawk";
+  const st = [["Ниво", h.ниво], ["Раса", h.раса], ["Клас", h.клас], ["Подклас", h.подклас], ["Предистория", h.предистория]].filter(x => x[1]);
+  const first = h.сесии[0];
+  view.innerHTML = `<section class="band"><div class="wrap"><p class="crumb"><a href="#nachalo">Начало</a> › <a href="#geroite">Залата на героите</a></p>
+   <div class="hero-d"><figure class="frame" style="margin:0">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}">` : ""}<figcaption>${esc(h.статус === "в групата" ? "Член на групата" : h.статус === "спътник" ? "Спътник" : "Стар другар" + (h.жив ? " · " + h.жив : ""))}</figcaption></figure>
+    <div class="sheet" style="max-width:none"><h1 class="title">${esc(h.име)}</h1><hr class="rule">
+     ${h.описание ? `<p style="font-size:19px">${esc(h.описание)}</p>` : ""}
+     ${st.length ? `<div class="stats">${st.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
+     ${h.сесии.length ? `<h3>В ${h.сесии.length} сесии${first ? ` · за пръв път в сесия ${first}` : ""}</h3><div class="sesschips">${h.сесии.map(n => sesLink(n)).join("")}</div>` : ""}
+     ${h.мигове.length ? `<h3>Мигове</h3><ul class="moments">${h.мигове.map(m => `<li>${sesLink(m.s, "Сесия " + m.s)} ${esc(m.t)}</li>`).join("")}</ul>` : ""}
+     ${h.цитати.length ? `<h3>Златни цитати</h3><div class="quotes">${h.цитати.map(q => `<blockquote>${esc(q.q)}<cite>Сесия ${q.s}</cite></blockquote>`).join("")}</div>` : ""}
+     ${h.трофеи.length ? `<h3>Трофеи</h3><div class="trophies">${h.трофеи.map(trophy).join("")}</div>` : ""}
+    </div></div></div></section>`;
+  scrollTo(0, 0);
+}
+
+// ---------- задачи, слухове, трофеи, цитати ----------
+function trophy(t) { return `<div class="troph"><div class="ic" aria-hidden="true">${esc(t.i)}</div><b>${esc(t.t)}</b><small>${esc(t.w)}</small><div class="sn">Сесия ${sesLink(t.s)}</div></div>` }
+function showBoard(which) {
+  setTab("board"); const tabs = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["trofei", "Трофеи"], ["czitati", "Златни цитати"]];
+  document.title = tabs.find(t => t[0] === which)[1] + " – Legends of Greyhawk";
+  const rot = i => `--r:${((i * 37) % 7 - 3) * .5}deg`;
+  let body = "";
+  if (which === "zadachi") {
+    const main = D.quests.filter(q => q.k !== "leads"), leads = D.quests.find(q => q.k === "leads");
+    body = `<div class="board">${main.map((q, i) => `<article class="qcard ${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3><ul>${q.items.map(it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`).join("")}</ul></article>`).join("")}</div>
+     ${leads ? `<h2 class="hsec">Следи и дългове</h2><hr class="rule"><div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>` : ""}`;
+  } else if (which === "sluhove") {
+    let m = ""; body = `<div class="cork"><div class="rum">${D.rumors.map((r, i) => { const head = r.m !== m ? `<h3>${esc(r.m)}</h3>` : ""; m = r.m; return head + `<div class="note2" style="${rot(i)}"><b>${esc(r.d)}</b>${esc(r.t)}${r.w ? `<small>Чува се: ${esc(r.w)}</small>` : ""}</div>` }).join("")}</div></div><p class="foot">Не всичко, което се говори по кръчмите, е вярно.</p>`;
+  } else if (which === "trofei") {
+    body = `<div class="trophies">${D.trophies.map(trophy).join("")}</div>`;
+  } else {
+    body = D.quotes.length ? `<div class="quotes" style="max-width:820px">${D.quotes.map(q => `<blockquote>${esc(q.q)}<cite>${esc(q.who)} · Сесия ${q.s}</cite></blockquote>`).join("")}</div><p class="foot">Добавяйте нови реплики в „Златни цитати“ след всяка сесия.</p>` : "<p>Още няма записани цитати.</p>";
+  }
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${tabs.find(t => t[0] === which)[1]}</h1></div><nav class="subtabs" aria-label="Табло">${tabs.map(([k, t]) => `<a href="#${k}"${k === which ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${body}</div></section>`;
+  scrollTo(0, 0);
+}
+
+// ---------- книга за печат ----------
+function showBook() {
+  setTab(""); document.title = "Легендите на Грейхоук – книга";
+  const asc = [...D.sessions].reverse(), party = D.party.filter(h => h.статус !== "бивш" && h.img);
+  view.innerHTML = `<div class="wiki bookv" style="grid-template-columns:1fr"><article class="sheet" style="max-width:900px">
+   <div class="cover"><h1>Легендите на Грейхоук</h1><p>Хрониката на „Розовите фъстъци на Джафар“ · 576 CY</p><div class="party">${party.map(h => `<img src="${esc(h.img)}" alt="${esc(h.име)}" title="${esc(h.име)}">`).join("")}</div>
+    <p class="noprint"><button class="btn red" id="printme">Запази като PDF / принтирай</button></p></div>
+   <h2>Съдържание</h2><hr class="rule"><ol class="toc2">${asc.map(s => `<li>${esc(s.s.name)} <span class="meta">· ${esc(s.s.played)}</span></li>`).join("")}</ol>
+   ${asc.map(s => `<section class="chapter"><div class="k">Сесия ${s.s.n}${s.s.world ? " · " + esc(s.s.world) : ""}</div><h2>${esc(s.s.name)}</h2><hr class="rule">${s.s.img ? `<div class="prose"><img src="${esc(s.s.img)}" alt=""></div>` : ""}<div class="aloud"><p style="margin:0">${esc(s.s.recap)}</p></div><div class="prose nodrop" data-s="${s.id}"></div></section>`).join("")}
+  </article></div>`;
+  for (const el of view.querySelectorAll("[data-s]")) {
+    const tmp = document.createElement("div"); tmp.innerHTML = P[el.dataset.s].html;
+    for (const n of [...tmp.children]) { if (n.tagName === "P" && /Към хрониката|Изиграна на/.test(n.textContent)) n.remove(); if (n.querySelector?.(".co-quote") || n.classList?.contains("co-quote")) n.remove() }
+    tmp.querySelector("#dosega")?.remove();
+    for (const d of tmp.querySelectorAll("details")) d.open = true;
+    el.append(...tmp.childNodes);
+  }
+  $("printme").onclick = () => print();
+  scrollTo(0, 0);
+}
+
+// ---------- лента, нагоре, картинки ----------
+addEventListener("scroll", () => {
+  const art = $("art"), y = scrollY; $("totop").hidden = y < 900;
+  if (art) { const r = art.getBoundingClientRect(), tot = r.height - innerHeight; $("prog").style.width = tot > 0 ? Math.min(100, Math.max(0, -r.top / tot * 100)) + "%" : 0 }
+}, { passive: true });
+$("totop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
+view.addEventListener("click", e => {
+  const rc = e.target.closest("[data-recap]"); if (rc) { window.openRecap(D, +rc.dataset.recap); return }
+  const im = e.target.closest(".prose img"); if (!im || e.target.closest(".bookv")) return;
+  const lb = document.createElement("div"); lb.className = "lb"; lb.innerHTML = `<img src="${esc(im.getAttribute("src"))}" alt="${esc(im.alt)}">`; lb.onclick = () => lb.remove(); document.body.appendChild(lb);
+});
+
+// ---------- преглед при посочване ----------
+const pop = $("pop"); let popT = 0;
+function hidePop() { clearTimeout(popT); pop.hidden = true }
+function preview(id, a) {
+  const p = P[id]; if (!p) return ""; const tmp = document.createElement("div"); tmp.innerHTML = p.html;
+  let start = a ? tmp.querySelector("#" + CSS.escape(a)) : null, nodes = [];
+  if (start) { let n = start.nextElementSibling; while (n && nodes.length < 4 && !/^H[1-3]$/.test(n.tagName)) { nodes.push(n); n = n.nextElementSibling } }
+  else nodes = [...tmp.children].filter(n => n.tagName === "P" && n.textContent.trim().length > 40 || n.classList.contains("co-quote")).slice(0, 3);
+  const txt = nodes.map(n => `<p>${esc(n.textContent.trim().slice(0, 420))}</p>`).join("");
+  return `<h5>${esc(start ? start.textContent.replace("На картата", "") : p.s ? p.s.name : p.t)}</h5>${txt || `<p>${esc(p.txt.slice(0, 380))}…</p>`}`;
+}
+function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(n.img)}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.st)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p></div></div>` }
+function showPop(a, h) {
+  pop.innerHTML = h; pop.hidden = false; const r = a.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
+  let x = Math.min(innerWidth - w - 12, Math.max(12, r.left)); let y = r.bottom + 10; if (y + ht > innerHeight - 8) y = r.top - ht - 10;
+  pop.style.left = x + "px"; pop.style.top = Math.max(8, y) + "px";
+}
+if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
+  document.addEventListener("pointerover", e => {
+    const s = e.target.closest(".npc"); if (s) { clearTimeout(popT); popT = setTimeout(() => showPop(s, npcCard(D.npcByName.get(s.dataset.npc.toLowerCase()))), 250); return }
+    const a = e.target.closest("a.wl, a.wl-chip, .chap a, .pager a"); if (!a) return;
+    const m = (a.getAttribute("href") || "").match(/^#p-([a-z0-9-]+?)(?:--([a-z0-9-]+))?$/); if (!m) return;
+    clearTimeout(popT); popT = setTimeout(() => { const h = preview(m[1], m[2]); if (h) showPop(a, h) }, 350);
+  });
+  document.addEventListener("pointerout", e => { if (e.target.closest("a,.npc")) hidePop() });
+} else {
+  view.addEventListener("click", e => { const s = e.target.closest(".npc"); if (!s) return; if (!pop.hidden && pop._s === s) { hidePop(); return } pop._s = s; showPop(s, npcCard(D.npcByName.get(s.dataset.npc.toLowerCase()))) });
+  addEventListener("scroll", hidePop, { passive: true });
+}
+
+// ---------- търсене ----------
+const q = $("q"), drop = $("drop"); let lastQ = "", hits = [], sel = -1;
+const norm = s => s.toLowerCase().replace(/ё/g, "е");
+const kindOf = p => p.s ? "Сесия" : (sectionOf(p.id)?.t || "Уики");
+function search(s, n) {
+  const t = norm(s.trim()); if (t.length < 2) return []; const words = t.split(/\s+/); const out = [];
+  for (const p of D.pages) {
+    if (p.id === D.home || p.id === "vsichki-sesii") continue; const T = norm(p.t), X = norm(p.txt); let sc = 0;
+    for (const w of words) { const inT = T.includes(w), i = X.indexOf(w); if (!inT && i < 0) { sc = 0; break } if (inT) sc += 12; if (i >= 0) sc += 1 + Math.min(6, X.split(w).length - 1) }
+    if (sc > 0) { const i = X.indexOf(words[0]); out.push({ p, sc, snip: i < 0 ? p.txt.slice(0, 150) : p.txt.slice(Math.max(0, i - 60), i + 130) }) }
+  }
+  for (const h of D.party) if (norm(h.име).includes(t)) out.push({ hero: h, sc: 30, snip: h.описание || [h.раса, h.клас].filter(Boolean).join(" · ") });
+  return out.sort((a, b) => b.sc - a.sc).slice(0, n);
+}
+function mark(s, t) { let h = esc(s); for (const w of t.trim().split(/\s+/).filter(w => w.length > 1)) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return h }
+const label = p => p.s ? `Сесия ${p.s.n}: ${p.s.name}` : p.t;
+const hitHTML = h => h.hero ? `<a href="#geroi-${h.hero.id}"><span class="kind">Герой</span><b>${esc(h.hero.име)}</b><small>${esc(h.snip)}</small></a>` : `<a href="#p-${h.p.id}"><span class="kind">${esc(kindOf(h.p))}</span><b>${esc(label(h.p))}</b><small>…${mark(h.snip, lastQ)}…</small></a>`;
+q.addEventListener("input", () => {
+  if (!D) return; lastQ = q.value; hits = search(lastQ, 7); sel = -1;
+  drop.hidden = !lastQ.trim(); drop.innerHTML = hits.map(hitHTML).join("") + (lastQ.trim().length > 1 ? `<a class="all" href="#tarsene">${hits.length ? "Всички резултати →" : "Нищо в заглавията – виж всички резултати →"}</a>` : "");
+});
+q.addEventListener("keydown", e => {
+  const items = [...drop.querySelectorAll("a")];
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; items.forEach((a, i) => a.classList.toggle("on", i === sel)) }
+  if (e.key === "Enter") { e.preventDefault(); const a = items[sel] || items[0]; if (a) { const h = a.getAttribute("href"); if (h === "#tarsene" && location.hash === "#tarsene") showResults(lastQ); else location.hash = h } drop.hidden = true; q.blur() }
+  if (e.key === "Escape") { drop.hidden = true; q.blur() }
+});
+drop.addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; drop.hidden = true; if (a.getAttribute("href") === "#tarsene" && location.hash === "#tarsene") { e.preventDefault(); showResults(lastQ) } });
+document.addEventListener("pointerdown", e => { if (!e.target.closest(".find")) drop.hidden = true });
+document.addEventListener("keydown", e => {
+  if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey) || e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); q.select() }
+  if (e.key === "Escape") document.querySelector(".lb")?.remove();
+});
+function showResults(s) {
+  setTab(""); const r = search(s || "", 80); document.title = "Търсене – Legends of Greyhawk";
+  view.innerHTML = `<section class="band"><div class="wrap sheet" style="max-width:880px"><h1 class="title">Търсене</h1><p class="meta" style="margin:8px 0 0">${r.length} резултата за „${esc(s)}“</p><hr class="rule"><div class="results">${r.map(hitHTML).join("") || "<p>Нищо не намерих. Опитай с друга дума.</p>"}</div></div></section>`;
+  scrollTo(0, 0);
+}
+
+// ---------- картата ----------
+const G = { settle: ["Градове и села", "#b3261e", "M3 21V10l5-4 5 4V7l4-3 4 3v14z"], realm: ["Държави и области", "#7a3b8f", "M5 21V3h2v1h11l-2 4 2 4H7v9z"], ruin: ["Руини и подземия", "#3b3530", "M4 21V11a8 8 0 0 1 16 0v10h-5v-6a3 3 0 0 0-6 0v6z"], nature: ["Природа", "#2f7a3a", "M12 2l6 9h-3l4 6h-6v4h-2v-4H5l4-6H6z"], fort: ["Крепости и стража", "#5b4a3a", "M4 21V9h3V5h3v4h4V5h3v4h3v12h-6v-5h-4v5z"], inn: ["Кръчми и ханове", "#c27a12", "M5 4h11v3h2a3 3 0 0 1 3 3v3a3 3 0 0 1-3 3h-2v4H5zm11 5v5h2a1 1 0 0 0 1-1v-3a1 1 0 0 0-1-1z"], temple: ["Храмове", "#2b4fb3", "M11 2h2v3h3v2h-3v3l6 4v8h-5v-5a2 2 0 0 0-4 0v5H5v-8l6-4V7H8V5h3z"], trade: ["Магазини и гилдии", "#167a6e", "M4 7h16l-1 13H5zm4-3h8v3H8z"], civic: ["Власт, знание и забавления", "#6a6f7a", "M3 20h18v2H3zm1-3h16v2H4zm1-8h2v7H5zm4 0h2v7H9zm4 0h2v7h-2zm4 0h2v7h-2zM12 2l9 5H3z"], home: ["Домове", "#a0522d", "M12 3l9 8h-3v10h-5v-6h-2v6H6V11H3z"], adv: ["Приключенията на героите", "#a87a10", "M12 2l3 7 7 .6-5.3 4.6 1.6 7L12 17.5 5.7 21l1.6-7L2 9.6 9 9z"] };
+const T2G = { City: "settle", Town: "settle", Village: "settle", Port: "settle", Region: "realm", Dungeon: "ruin", Forest: "nature", Mountain: "nature", Water: "nature", "Point of Interest": "ruin", Castle: "fort", "Army Camp": "fort", Tower: "fort", "Guards & Defence": "fort", "Tavern & Inn": "inn", "Temples & Shrines": "temple", "Shops & Markets": "trade", "Guilds & Orders": "trade", "Goverment & Public": "civic", "Learning & Reading": "civic", Entertainment: "civic", "Arenas & Pits": "civic", "Residents & Housing": "home", Adventure: "adv" };
+const KIND = { City: "Град", Town: "Градче", Village: "Село", Port: "Пристанище", Region: "Държава / област", Dungeon: "Руини", Forest: "Гора / блато", Mountain: "Планина", Water: "Езеро", Castle: "Замък / сграда", Tower: "Крепост", "Army Camp": "Гарнизон", "Point of Interest": "Забележителност", "Residents & Housing": "Дом", Entertainment: "Забавления", "Goverment & Public": "Обществена сграда", "Tavern & Inn": "Кръчма / хан", "Temples & Shrines": "Храм", "Shops & Markets": "Магазин / пазар", "Guilds & Orders": "Гилдия", "Learning & Reading": "Знание", "Guards & Defence": "Стража", "Arenas & Pits": "Арена", Adventure: "Приключение на героите" };
+const FIELDS = ["Официално име", "Владетел", "Управление", "Основни селища", "Население", "Ресурси", "Уклон", "Съюзници", "Врагове"];
+const svg = g => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${G[g][2]}"/></svg>`;
+const gOf = m => T2G[m.t] || "civic";
+const M = { off: new Set(), q: "", route: false };
+function showMap(arg) {
+  setTab("map"); document.title = "Карта – Legends of Greyhawk";
+  const [mid, idx] = (arg || "").split("-"); const id = MAPS[mid] ? mid : "world";
+  view.innerHTML = `<div class="mapv"><div id="stage"><div class="mapbar" id="mtabs">${Object.keys(MAPS).map(k => `<button data-m="${k}" aria-selected="false">${MAPS[k].label}</button>`).join("")}<button class="party" id="toParty">Къде са героите</button><button id="tRoute" aria-pressed="false">Пътят</button></div>
+   <div class="zoom"><button id="zin" aria-label="Приближи">+</button><button id="zout" aria-label="Отдалечи">−</button><button id="zfit" aria-label="Цялата карта">⤢</button></div><div class="load" id="load" hidden></div></div>
+   <aside class="mside" id="mside"><div class="mfind"><input id="mq" type="search" placeholder="Търси място…" autocomplete="off" aria-label="Търси място на картата"><div class="cats" id="cats"></div></div><div class="mscroll" id="panel"></div></aside></div>`;
+  atlas = createAtlas($("stage"), { tiles: TL, maps: MAPS, onPin: m => openPlace(m), onLoad: left => { const l = $("load"); if (!l) return; l.hidden = !left; l.textContent = `Зареждам картата… остават ${left}` } });
+  const pins = () => MK.filter(m => !M.off.has(gOf(m))).map(m => Object.assign(m, { cls: (gOf(m) === "adv" ? "adv " : "") + (m.p ? "wk" : ""), color: G[gOf(m)][1], icon: svg(gOf(m)) }));
+  M.refresh = () => { atlas.setPins(pins()); renderCats(); };
+  const setMap = k => { atlas.setMap(k); for (const b of $("mtabs").querySelectorAll("[data-m]")) b.setAttribute("aria-selected", b.dataset.m === k); M.refresh(); applyRoute(); renderList() };
+  const applyRoute = () => { atlas.setRoute(M.route ? D.route : [], M.route ? D.route[D.route.length - 1] : null); $("tRoute").setAttribute("aria-pressed", M.route); $("tRoute").style.background = M.route ? "var(--red)" : ""; $("tRoute").style.color = M.route ? "#f6efdd" : "" };
+  $("mtabs").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { setMap(b.dataset.m); history.replaceState(null, "", "#karta-" + b.dataset.m) } });
+  $("tRoute").onclick = () => { M.route = !M.route; applyRoute() };
+  $("toParty").onclick = () => { const v = MK.find(m => m.m === "world" && m.n === "Хомлет"); if (v) { setMap("world"); openPlace(v, true) } };
+  $("zin").onclick = () => atlas.zoomBy(1.6); $("zout").onclick = () => atlas.zoomBy(1 / 1.6); $("zfit").onclick = () => atlas.fit();
+  $("cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const g = b.dataset.g; M.off.has(g) ? M.off.delete(g) : M.off.add(g); M.refresh(); renderList() });
+  $("mq").addEventListener("input", e => { M.q = e.target.value; renderList() });
+  $("panel").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.i) { const m = MK[+b.dataset.i]; if (m.m !== atlas.cur) setMap(m.m); openPlace(m, true) } else if (b.dataset.go) setMap(b.dataset.go); else if (b.classList.contains("back")) renderList() });
+  function renderCats() { const have = new Set(MK.filter(m => m.m === atlas.cur).map(gOf)); $("cats").innerHTML = Object.keys(G).filter(g => have.has(g)).map(g => `<button data-g="${g}" aria-pressed="${!M.off.has(g)}"><i style="background:${G[g][1]}">${svg(g)}</i>${G[g][0]}</button>`).join("") }
+  function renderList() {
+    atlas.select(null); $("mside").classList.remove("open"); const qq = M.q.trim().toLowerCase(), seen = new Set();
+    const items = (qq ? MK.filter(m => m.n.toLowerCase().includes(qq) && !M.off.has(gOf(m))) : MK.filter(m => m.m === atlas.cur && !M.off.has(gOf(m)))).filter(m => { const k = m.m + "|" + m.n; if (seen.has(k)) return false; seen.add(k); return true }).sort((a, b) => a.n.localeCompare(b.n, "bg"));
+    $("panel").innerHTML = `<p class="count">${qq ? `${items.length} намерени на всички карти` : `${items.length} места на тази карта`} · <span style="color:var(--red)">◆</span> има статия в уикито</p><ul class="mlist">${items.map(m => `<li><button data-i="${MK.indexOf(m)}">${m.p ? '<span class="w"></span>' : ""}${esc(m.n)}<small>${qq && m.m !== atlas.cur ? MAPS[m.m].label : esc(KIND[m.t] || "")}</small></button></li>`).join("")}</ul><p class="mnote">На картата са само общоизвестни сведения – каквото знае всеки пътешественик. Останалото предстои да откриете.</p>`;
+  }
+  function openPlace(m, fly) {
+    $("mside").classList.add("open"); atlas.select(m); const g = gOf(m), f = m.f || {};
+    $("panel").innerHTML = `<div class="mcard"><h2>${esc(m.n)}</h2><div class="kind"><i style="display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:${G[g][1]}">${svg(g)}</i>${esc(KIND[m.t] || "")} · ${MAPS[m.m].label}</div>
+     ${m.s ? `<p>${esc(m.s)}</p>` : `<p class="mnote" style="border:0;padding:0">Знае се само името – засега.</p>`}
+     ${FIELDS.some(k => f[k]) ? `<dl>${FIELDS.filter(k => f[k]).map(k => `<dt>${k}</dt><dd>${esc(f[k])}</dd>`).join("")}</dl>` : ""}
+     <div class="acts">${m.p && P[m.p] ? `<a class="btn red" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Прочети в уикито →</a>` : ""}${m.g && MAPS[m.g] ? `<button class="btn" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}<button class="btn back">← Всички места</button></div></div>`;
+    $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6));
+  }
+  const m0 = idx !== undefined && MK[+idx] ? MK[+idx] : null;
+  setMap(m0 ? m0.m : id);
+  if (m0) requestAnimationFrame(() => openPlace(m0, true));
+}
+
+// ---------- мрежа на връзките ----------
+function showWeb() { setTab("web"); document.title = "Мрежа на връзките – Legends of Greyhawk"; window.buildWeb(D, view, { esc, sesLink, npcCard }) }
+}

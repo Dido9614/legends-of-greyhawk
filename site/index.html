@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Legends of Greyhawk</title>
+<meta name="description" content="Хрониките на „Розовите фъстъци на Джафар“ – D&amp;D кампания в света на Грейхоук: сесии, герои, карта и уики.">
+<meta name="theme-color" content="#58180d">
+<meta property="og:title" content="Legends of Greyhawk">
+<meta property="og:description" content="Хрониките на „Розовите фъстъци на Джафар“ – сесии, герои, карта и уики.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2358180d'/%3E%3Cpath d='M16 4l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z' fill='%23e8c15a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+ <a class="brand" href="#nachalo"><b>Legends of Greyhawk</b><small>Хрониките на Розовите фъстъци на Джафар</small></a>
+ <nav class="tabs" id="tabs" aria-label="Основни раздели">
+  <a href="#nachalo" data-v="home">Начало</a>
+  <a href="#hronika" data-v="chron">Хроника</a>
+  <a href="#karta" data-v="map">Карта</a>
+  <a href="#geroite" data-v="heroes">Героите</a>
+  <a href="#zadachi" data-v="board">Табло</a>
+  <a href="#vrazki" data-v="web">Връзки</a>
+  <a href="#p-kampaniyata" data-v="wiki">Уики</a>
+ </nav>
+ <span class="today" id="today"></span>
+ <div class="find" role="search">
+  <input id="q" type="search" placeholder="Търси място, лице, сесия…" autocomplete="off" aria-label="Търси в уикито">
+  <kbd>Ctrl K</kbd>
+  <div class="drop" id="drop" hidden></div>
+ </div>
+</header>
+<div class="prog" id="prog"></div>
+<main id="view"><p class="loading" id="boot">Разгръщам хрониките на Грейхоук…</p></main>
+<div class="pop" id="pop" hidden></div>
+<button class="totop" id="totop" aria-label="Към началото на страницата" hidden>↑</button>
+<script src="map.js"></script>
+<script src="extras.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
