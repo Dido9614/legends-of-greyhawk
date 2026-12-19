@@ -111,7 +111,7 @@ mark{background:#ecd98a;color:var(--ink);padding:0 1px}
 
 /* уики: книжна страница с съдържание отляво и „В тази глава“ отдясно */
 .wiki{display:grid;grid-template-columns:270px minmax(0,1fr) 250px;gap:28px;padding:26px max(2vw,16px) 60px;max-width:1500px;margin:0 auto;align-items:start}
-.toc{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;font:15.5px/1.35 var(--sans);padding-right:4px}
+.toc{position:sticky;top:calc(var(--hh,72px) + 18px);max-height:calc(100vh - 110px);overflow-y:auto;font:15.5px/1.35 var(--sans);padding-right:4px}
 .toc>h4{font-size:22px;margin:0 0 6px;border-bottom:2px solid var(--gold);padding-bottom:3px}
 .toc details{border-bottom:1px solid var(--gold2)}
 .toc summary{cursor:pointer;list-style:none;font:700 18px var(--sc);color:var(--red);padding:8px 2px;display:flex;justify-content:space-between;align-items:center;min-height:40px}
@@ -177,7 +177,7 @@ a.wl:hover{border-bottom-color:var(--link);background:rgba(201,173,106,.2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips a{font:15px var(--sans);text-decoration:none;color:var(--red);background:#ece0bd;padding:4px 10px;border-radius:2px}
 .chips a:hover{background:var(--gold2)}
-.aside{position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto;font:15px/1.35 var(--sans)}
+.aside{position:sticky;top:calc(var(--hh,72px) + 18px);max-height:calc(100vh - 110px);overflow-y:auto;font:15px/1.35 var(--sans)}
 .aside h4{font-size:19px;margin:0 0 6px;border-bottom:2px solid var(--gold);padding-bottom:2px}
 .aside ul{list-style:none;margin:0 0 22px;padding:0}
 .aside li a{display:block;padding:4px 0 4px 10px;color:var(--ink2);text-decoration:none;border-left:2px solid var(--gold2)}
@@ -201,7 +201,7 @@ a.wl:hover{border-bottom-color:var(--link);background:rgba(201,173,106,.2)}
 
 
 /* карта */
-.mapv{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 70px);height:calc(100dvh - 70px)}
+.mapv{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - var(--hh,70px));height:calc(100dvh - var(--hh,70px))}
 #stage{position:relative;overflow:hidden;background:#2b241c;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
 #layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
@@ -267,7 +267,7 @@ a.wl:hover{border-bottom-color:var(--link);background:rgba(201,173,106,.2)}
 /* ===== хроника с карта ===== */
 .chron2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:0;align-items:start}
 .chron2 .list{padding:24px max(2.5vw,16px) 50vh}
-.chron2 .mapcol{position:sticky;top:72px;height:calc(100vh - 72px);height:calc(100dvh - 72px);border-left:3px double var(--gold)}
+.chron2 .mapcol{position:sticky;top:var(--hh,72px);height:calc(100vh - var(--hh,72px));height:calc(100dvh - var(--hh,72px));border-left:3px double var(--gold)}
 .chron2 .atlas{height:100%}
 .chron2 .tl{padding-left:30px}
 .chron2 .tl a{grid-template-columns:minmax(0,150px) minmax(0,1fr)}
@@ -278,7 +278,7 @@ a.wl:hover{border-bottom-color:var(--link);background:rgba(201,173,106,.2)}
 .where{position:absolute;left:12px;bottom:12px;z-index:7;background:var(--desc);box-shadow:0 0 0 2px var(--page),0 0 0 3px var(--gold),0 4px 12px #0006;padding:8px 14px;max-width:calc(100% - 24px)}
 .where small{display:block;font:13px var(--sans);color:var(--mute)}
 .where b{font:700 20px var(--sc);color:var(--red)}
-@media(max-width:980px){.chron2{grid-template-columns:1fr}.chron2 .mapcol{order:-1;top:64px;height:42vh;z-index:5;border-left:0;border-bottom:3px double var(--gold)}.chron2 .list{padding-bottom:30vh}.chron2 .tl a{grid-template-columns:minmax(0,110px) minmax(0,1fr)}}
+@media(max-width:980px){.chron2{grid-template-columns:1fr}.chron2 .mapcol{order:-1;top:var(--hh,64px);height:40vh;z-index:5;border-left:0;border-bottom:3px double var(--gold)}.chron2 .list{padding-bottom:30vh}.chron2 .tl a{grid-template-columns:minmax(0,110px) minmax(0,1fr)}}
 @media(max-width:520px){.chron2 .tl a{grid-template-columns:1fr}.chron2 .tl .pic{aspect-ratio:16/8;min-height:0}}
 
 /* ===== атлас (общ за картата и хрониката) ===== */
@@ -353,7 +353,7 @@ a.wl:hover{border-bottom-color:var(--link);background:rgba(201,173,106,.2)}
 .quotes cite{display:block;font:700 17px var(--sc);color:var(--red);font-style:normal;margin-top:8px}
 
 /* ===== мрежа на връзките ===== */
-.webv{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100vh - 72px);height:calc(100dvh - 72px)}
+.webv{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100vh - var(--hh,72px));height:calc(100dvh - var(--hh,72px))}
 .webv svg{width:100%;height:100%;display:block;background:var(--page);cursor:grab}
 .webv .node text{font:600 13px var(--sans);fill:var(--ink);paint-order:stroke;stroke:var(--page);stroke-width:4px}
 .webv .node.party text{font:700 16px var(--sc);fill:var(--red)}
@@ -407,3 +407,5 @@ a.wl:hover{border-bottom-color:var(--link);background:rgba(201,173,106,.2)}
  .co{box-shadow:none}
  details.co>.cb{display:block}
 }
+
+@media(max-width:760px){.brand small{display:none}.top{padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px;gap:4px 12px}.find input{padding:8px 12px}}
