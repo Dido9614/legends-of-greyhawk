@@ -26,7 +26,8 @@ Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.jso
   route();
 }).catch(e => { view.innerHTML = `<p class="loading">Не успях да заредя сайта: ${esc(e.message)}</p>` });
 window.addEventListener("hashchange", route);
-new ResizeObserver(() => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px")).observe(document.querySelector(".top"));
+const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
+setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
 const isNew = p => p && p.mt && p.mt >= D.newSince;
 const NEW = '<span class="newb">Ново</span>';
 
