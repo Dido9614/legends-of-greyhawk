@@ -15,7 +15,8 @@ async function getJSON(u) {
   const b = new Uint8Array(n); let o = 0; for (const p of parts) { b.set(p, o); o += p.length }
   return JSON.parse(new TextDecoder().decode(b));
 }
-Promise.all([getJSON("data.json"), fetch("markers.json").then(r => r.json()), fetch("t/tiles.json").then(r => r.json())]).then(([d, m, t]) => {
+const V = "?v=" + (window.BUILD || Date.now());
+Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.json()), fetch("t/tiles.json").then(r => r.json())]).then(([d, m, t]) => {
   D = d; for (const p of d.pages) P[p.id] = p; MK = m.filter(x => MAPS[x.m]); TL = t;
   D.sessions = d.pages.filter(p => p.s).sort((a, b) => b.s.n - a.s.n);
   D.order = d.nav.flatMap(s => s.ids);

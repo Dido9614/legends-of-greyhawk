@@ -363,6 +363,13 @@ shutil.copytree(f"{ROOT}/assets/tiles", OUT + "/t")
 if os.path.isdir(f"{ROOT}/content/music"):
     shutil.copytree(f"{ROOT}/content/music", OUT + "/music")
 open(OUT + "/.nojekyll", "w").close()
+# версия в адресите, за да не показва браузърът стария сайт от кеша
+v = str(data["built"])
+ix = open(OUT + "/index.html", encoding="utf-8").read()
+for f in ("app.css", "map.js", "extras.js", "app.js"):
+    ix = ix.replace(f'"{f}"', f'"{f}?v={v}"')
+ix = ix.replace("<script src=", f'<script>window.BUILD="{v}"</script>\n<script src=', 1)
+open(OUT + "/index.html", "w", encoding="utf-8").write(ix)
 
 dead = set()
 for r in out:
