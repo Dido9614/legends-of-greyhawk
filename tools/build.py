@@ -19,7 +19,7 @@ def slug(s):
 def load(name): return json.load(open(f"{DATA}/{name}", encoding="utf-8"))
 def esc(s): return html.escape(s, quote=True)
 
-md = MarkdownIt("commonmark", {"html": True}).enable("table").enable("strikethrough")
+md = MarkdownIt("commonmark", {"html": True, "breaks": True}).enable("table").enable("strikethrough")
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT + "/img", exist_ok=True); os.makedirs(OUT + "/portraits", exist_ok=True)
 
@@ -207,6 +207,10 @@ for title, pg in pages.items():
     raw = pg["raw"]
     if pg["folder"] == "Хроника":
         raw = re.sub(r"^##\s+Досега\s*\n(?:(?!##\s).*\n?)*", "", raw, flags=re.M)
+        # всеки ред от разказа – отделен абзац, както се вижда в Obsidian
+        prose_line = lambda s: s.strip() and not re.match(r"\s*([>|#!<]|[-*+] |\d+[.)] |```|---)", s)
+        ls = raw.split("\n")
+        raw = "\n".join(l + ("\n" if prose_line(l) and i + 1 < len(ls) and prose_line(ls[i + 1]) else "") for i, l in enumerate(ls))
     h = fix_html(render(raw, pg))
     pg["html"] = h
     rec = dict(id=pg["id"], t=title, f=pg["folder"], html=h, txt=text_of(h), mt=pg["mt"])
