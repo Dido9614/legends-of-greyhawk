@@ -1,4 +1,5 @@
 # Нарязва големите карти на плочки 768x768 по нива (за картата в сайта).
+# Градът в сайта е от „Images/Грейхоук/Грейхоук без етикети.webp“, наместен върху TheFreeCityofGreyhawk (4926x6991), за да паснат щифтовете.
 import sys, os, json
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None

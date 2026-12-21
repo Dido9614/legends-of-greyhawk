@@ -3,7 +3,7 @@
 window.createAtlas = function (root, opt) {
   const TL = opt.tiles, MAPS = opt.maps;
   root.classList.add("atlas");
-  root.insertAdjacentHTML("afterbegin", `<div class="layer"></div><svg class="route"></svg><div class="pins"></div><div class="labels"></div><div class="tip" hidden></div>`);
+  root.insertAdjacentHTML("afterbegin", `<div class="layer"></div><svg class="route"></svg><div class="labels"></div><div class="pins"></div><div class="tip" hidden></div>`);
   const layer = root.querySelector(".layer"), pinsEl = root.querySelector(".pins"), labEl = root.querySelector(".labels"), svg = root.querySelector("svg.route"), tip = root.querySelector(".tip");
   const A = { cur: null, view: { k: 1, x: 0, y: 0 }, pins: [], route: [], now: null, sel: null, fog: {} };
   let cache = new Map(), want = [], L = 0, raf = 0, anim = 0;
@@ -66,12 +66,9 @@ window.createAtlas = function (root, opt) {
       raf = 0; if (!A.cur || !root.isConnected) return; clamp(); const v = A.view;
       layer.style.transform = `translate(${v.x}px,${v.y}px) scale(${v.k})`; tiles();
       for (const p of pinsEl.children) if (p._m) p.style.transform = `translate(${sx(p._m)}px,${sy(p._m)}px)`;
-      // отдалеч: дребни точки и ясни имена на кварталите; отблизо имената се прибират
-      root.classList.toggle("far", !!labEl.children.length && v.k < .24); root.classList.toggle("near", v.k > .5);
-      for (const p of labEl.children) {
-        const m = p._m; p.style.transform = `translate(${sx(m)}px,${sy(m)}px) translate(-50%,-50%) rotate(${m.r || 0}deg)`;
-        p.style.minWidth = (m.w || 0) * v.k + "px"; p.style.minHeight = Math.max(24, (m.h || 185) * v.k) + "px"; p.style.fontSize = Math.max(13, Math.min(30, 105 * v.k)) + "px";
-      }
+      // отдалеч щифтовете на града са дребни точки, за да се четат имената на кварталите
+      root.classList.toggle("far", !!labEl.children.length && v.k < .24);
+      for (const p of labEl.children) p.style.transform = `translate(${sx(p._m)}px,${sy(p._m)}px) translate(-50%,-50%)`;
       const pulse = pinsEl.querySelector(".pulse"); if (pulse && A.now) pulse.style.setProperty("--t", `translate(${sx(A.now)}px,${sy(A.now)}px)`);
       drawRoute();
       if (!tip.hidden && tip._m) { tip.style.left = sx(tip._m) + "px"; tip.style.top = sy(tip._m) + "px" }
