@@ -9,6 +9,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VAULT = f"{ROOT}/content/vault"
 IMAGES = f"{ROOT}/content/images"
 PORTRAITS = f"{ROOT}/content/portraits"
+# портрети, които не бива да се показват на играчите (напр. истинският Рен'о)
+NO_PORTRAIT = {"Рен'о Звездата"}
 DATA = f"{ROOT}/data"
 OUT = f"{ROOT}/_site"
 
@@ -270,7 +272,7 @@ if kk:
             names = re.findall(r"\*\*([^*]+)\*\*", c[0]) or [c[0]]
             for nm in names:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
-                                 img=portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp")))
+                                 img=None if nm in NO_PORTRAIT else (portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp"))))
 
 KEEP_FACES = {"Ренуик", "Дардю Прокудения"}
 HIDE_FACES = {"Боби-Джон", "Конг", "Рилард Старши", "Еликс Светеца", "Гуиш", "Мортиша", "Шарвин Хюкрел"}
