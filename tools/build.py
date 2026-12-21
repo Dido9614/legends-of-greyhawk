@@ -272,11 +272,14 @@ if kk:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
                                  img=portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp")))
 
+KEEP_FACES = {"Ренуик"}
 stx = {r["s"]["n"]: r["txt"] for r in sessions}
 for n in npcs:
     n["id"] = slug(n["n"])
     k = n["n"].split()[0]
     n["ss"] = sorted(s for s, tx in stx.items() if re.search(r"(?<!\w)" + re.escape(k[:max(4, len(k) - 2)]), tx)) if len(k) >= 3 else []
+    # лица с една поява не стоят в „Лица“ и „Връзки“ (освен спътниците и важните злодеи)
+    n["minor"] = len(n["ss"]) <= 1 and n["g"] != "Спътници" and n["n"] not in KEEP_FACES
 
 # ---------- задачи, трофеи, цитати, слухове, днешна дата ----------
 quests = []

@@ -219,14 +219,14 @@ function faceCard(n) {
 const F = { g: "", q: "" };
 function showFaces(openId) {
   setTab("faces"); document.title = "Познати лица – Legends of Greyhawk";
-  const groups = [...new Set(D.npcs.map(n => n.g))];
+  const NPCS = D.npcs.filter(n => !n.minor), groups = [...new Set(NPCS.map(n => n.g))];
   if (!$("faces")) {
     view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали – приятели, врагове и такива, за които още не е ясно. Натисни портрет, за да прочетеш повече.</p></div><hr class="rule">
      <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fg"><button data-g="" aria-pressed="true">Всички</button>${groups.map(g => `<button data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("")}</div></div>
      <div id="faces"></div></div></section><dialog class="facedlg" id="fdlg" aria-labelledby="fdn"></dialog>`;
     const draw = () => {
       const q = norm(F.q.trim());
-      const html = groups.filter(g => !F.g || g === F.g).map(g => { const ls = D.npcs.filter(n => n.g === g && (!q || norm(n.n).includes(q))); return ls.length ? `<h2 class="hsec">${esc(g)} <small>${ls.length}</small></h2><hr class="rule"><div class="faces">${ls.map(faceCard).join("")}</div>` : "" }).join("");
+      const html = groups.filter(g => !F.g || g === F.g).map(g => { const ls = NPCS.filter(n => n.g === g && (!q || norm(n.n).includes(q))); return ls.length ? `<h2 class="hsec">${esc(g)} <small>${ls.length}</small></h2><hr class="rule"><div class="faces">${ls.map(faceCard).join("")}</div>` : "" }).join("");
       $("faces").innerHTML = html || "<p>Няма такова лице.</p>";
     };
     $("fq").addEventListener("input", e => { F.q = e.target.value; draw() });
@@ -235,7 +235,7 @@ function showFaces(openId) {
     $("fdlg").addEventListener("click", e => { if (e.target === $("fdlg") || e.target.closest("[data-close]")) $("fdlg").close() });
     draw(); scrollTo(0, 0);
   }
-  const n = openId && D.npcs.find(x => x.id === openId), dlg = $("fdlg");
+  const n = openId && NPCS.find(x => x.id === openId), dlg = $("fdlg");
   if (!n) { if (dlg.open) dlg.close(); return }
   const hero = D.party.find(h => h.име === n.n);
   dlg.innerHTML = `<button class="x" data-close aria-label="Затвори">✕</button><div class="fd">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}

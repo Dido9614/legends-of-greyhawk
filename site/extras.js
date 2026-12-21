@@ -61,18 +61,18 @@ window.buildWeb = async function (D, view, h) {
   try { await loadD3() } catch { document.getElementById("wsvg").innerHTML = `<p class="loading">Не успях да заредя мрежата. Провери връзката с интернет.</p>`; return }
   if (!document.getElementById("wsvg")) return;
   const party = D.party.filter(x => x.статус !== "бивш");
-  const groups = [...new Set(D.npcs.map(n => n.g))];
+  const NPCS = D.npcs.filter(n => !n.minor), groups = [...new Set(NPCS.map(n => n.g))];
   const palette = ["#58180d", "#2f5a3a", "#1f4f6a", "#8a5a10", "#4b2a6b", "#6a4a2a", "#3a5a5a", "#7a3b3b", "#2b4fb3", "#5b4a3a"];
   const col = g => palette[groups.indexOf(g) % palette.length];
   const nodes = [], links = [], byName = new Map();
   for (const x of party) { const nd = { id: x.име, party: true, img: x.img, hero: x }; nodes.push(nd); byName.set(x.име, nd) }
-  for (const n of D.npcs) if (!byName.has(n.n)) { const nd = { id: n.n, npc: n, g: n.g }; nodes.push(nd); byName.set(n.n, nd) }
+  for (const n of NPCS) if (!byName.has(n.n)) { const nd = { id: n.n, npc: n, g: n.g }; nodes.push(nd); byName.set(n.n, nd) }
   const short = s => s.split(/\s+/)[0].slice(0, 5);
   const add = (a, b) => { if (a !== b && !links.some(l => l.source === a && l.target === b || l.source === b && l.target === a)) links.push({ source: a, target: b }) };
   for (const nd of nodes) if (nd.npc) {
     const d = nd.npc.d; let any = false;
     for (const x of party) if (d.includes(short(x.име))) { add(nd.id, x.име); any = true }
-    for (const o of D.npcs) if (o.n !== nd.id && o.n.length > 3 && d.includes(o.n.split(/\s+/)[0])) { add(nd.id, o.n); any = true }
+    for (const o of NPCS) if (o.n !== nd.id && o.n.length > 3 && d.includes(o.n.split(/\s+/)[0])) { add(nd.id, o.n); any = true }
     if (!any && /груп|герои/.test(d)) for (const x of party.filter(x => x.статус === "в групата")) add(nd.id, x.име);
     if (!any && !/груп|герои/.test(d)) add(nd.id, party[0].име);
   }
