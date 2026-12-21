@@ -514,3 +514,6 @@ body:has(.cine) .tune-h button{min-width:36px;min-height:36px}
 .cine .bar span{display:flex;gap:4px}
 .cine .bar button{white-space:nowrap}
 @media (max-width:640px){.cine .bar{padding:16px 8px;gap:4px}.cine .bar button{padding:8px;min-width:36px;font-size:14px}}
+
+.cine .bar button.on{border-color:var(--amber-mid-4);color:var(--amber-mid-4)}
+.cine .bar button[aria-pressed="false"]{opacity:.65;text-decoration:line-through}

@@ -8,7 +8,7 @@ window.openRecap = function (D, n) {
   const lines = s.s.recap.split(/(?<=[.!?…])\s+(?=[А-ЯA-Z„"])/).filter(Boolean);
   const el = document.createElement("div"); el.className = "cine"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Рекап на сесия " + s.s.n);
   el.innerHTML = `<div class="bg" style="background-image:url('${esc(s.s.img || "")}')"></div><div class="mist"></div><canvas></canvas><div class="fog"></div>
-   <div class="bar"><span><button data-a="prev">‹</button> <button data-a="play">Пауза</button> <button data-a="next">›</button></span><span>${D.music?.рекап ? '<button data-a="music">Музика</button> ' : ""}<button data-a="close">Затвори ✕</button></span></div>
+   <div class="bar"><span><button data-a="prev">‹</button> <button data-a="play">Пауза</button> <button data-a="next">›</button></span><span>${D.music?.рекап ? '<button data-a="music">♪ Музика</button> ' : ""}<button data-a="close">Затвори ✕</button></span></div>
    <div class="txt"><div class="kick">Досега в „Легендите на Грейхоук“</div><h2>${esc(s.s.name)}</h2><p class="out"></p></div><div class="dots">${lines.map(() => "<i></i>").join("")}</div>`;
   document.body.appendChild(el); document.documentElement.style.overflow = "hidden";
   const p = el.querySelector(".txt p"), h2 = el.querySelector(".txt h2"), kick = el.querySelector(".kick"), dots = [...el.querySelectorAll(".dots i")];
@@ -20,16 +20,26 @@ window.openRecap = function (D, n) {
     dots.forEach((d, j) => d.classList.toggle("on", j === i));
     if (playing) timer = setTimeout(() => i < lines.length - 1 ? show(i + 1) : end(), Math.max(4500, lines[i].length * 62));
   };
+  // музиката тръгва сама с рекапа (mp3); бутонът я спира и пуска, а при скрита страница млъква
+  const yt = /youtu/.test(D.music?.рекап || ""), mb = el.querySelector("[data-a=music]");
+  const play = () => audio.play().catch(() => {});
+  let resume = false;
+  const vis = () => { if (!audio) return; if (document.hidden) { resume = !audio.paused; audio.pause() } else if (resume) play() };
+  if (mb && !yt) {
+    audio = new Audio(D.music.рекап); audio.loop = true; audio.volume = .5;
+    const mark = () => { mb.classList.toggle("on", !audio.paused); mb.setAttribute("aria-pressed", !audio.paused) };
+    audio.addEventListener("play", mark); audio.addEventListener("pause", mark); mark();
+    document.addEventListener("visibilitychange", vis); play();
+  }
   const end = () => { kick.textContent = "Следва…"; h2.style.opacity = 1; h2.textContent = "Сесия " + (s.s.n + 1); p.classList.add("out") };
-  const close = () => { clearTimeout(timer); cancelAnimationFrame(raf); audio?.pause(); document.getElementById("tune")?.remove(); el.remove(); document.documentElement.style.overflow = ""; removeEventListener("keydown", key) };
+  const close = () => { clearTimeout(timer); cancelAnimationFrame(raf); audio?.pause(); document.removeEventListener("visibilitychange", vis); document.getElementById("tune")?.remove(); el.remove(); document.documentElement.style.overflow = ""; removeEventListener("keydown", key) };
   el.querySelector(".bar").addEventListener("click", e => {
     const a = e.target.closest("button")?.dataset.a; if (!a) return;
     if (a === "close") close();
     if (a === "next") show(i + 1);
     if (a === "prev") show(i - 1);
     if (a === "play") { playing = !playing; e.target.textContent = playing ? "Пауза" : "Пусни"; playing ? show(i) : clearTimeout(timer) }
-    if (a === "music" && /youtu/.test(D.music.рекап)) { const tb = document.getElementById("tune"); tb ? tb.remove() : window.playTune(D.music.рекап, "Рекап"); return }
-    if (a === "music") { if (!audio) { audio = new Audio(D.music.рекап); audio.loop = true; audio.volume = .5 } audio.paused ? audio.play().catch(() => {}) : audio.pause() }
+    if (a === "music") { if (yt) { const tb = document.getElementById("tune"); tb ? tb.remove() : window.playTune(D.music.рекап, "Рекап") } else audio.paused ? play() : audio.pause() }
   });
   const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(i + 1) } if (e.key === "ArrowLeft") show(i - 1) };
   addEventListener("keydown", key);
