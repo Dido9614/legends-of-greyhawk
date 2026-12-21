@@ -425,6 +425,24 @@ for x in mk:
         x["p"] = pid
         if a and a in anchors.get(pid, ()):
             x["a"] = a
+# държавите със собствена бележка водят към нея, не към общия пътеводител
+for x in mk:
+    own = pages.get(x["n"])
+    if own and own["folder"] == "Държави":
+        x["p"] = own["id"]; x.pop("a", None)
+# част от Фланаес → цвят на щифта; кварталите → имена върху картата на града
+regs = load("regions.json")
+RG = {n: k for k, v in regs["региони"].items() for n in v["места"]}
+for x in mk:
+    if x["m"] == "world" and x["n"] in RG:
+        x["r"] = RG[x["n"]]
+quarters = []
+g = next((r["html"] for r in out if r["id"] == slug("Пътеводител на Региона Грейхоук")), "")
+for x in regs["квартали"]:
+    m = re.search(r"<strong>%s(?:\.</strong>|</strong>\.)\s*(.*?)</(?:p|li)>" % re.escape(x["n"]), g, re.S)
+    if not m and not x.get("s"):
+        print("квартал без описание:", x["n"])
+    quarters.append(dict(x, m="city", t="Quarter", s=html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", m.group(1)))).strip() if m else x.get("s", "")))
 places = load("places.json")["сесии"]
 route = []
 for r in sessions:
@@ -449,8 +467,34 @@ for x in mk:
         x["hid"] = 1
 mk = [x for x in mk if not x.get("hid")]
 
+# ---------- хронология: бележката „Хронология на света“ + общоизвестните събития от data/timeline.json ----------
+TLN = load("timeline.json")
+def weight(s):
+    return next((int(k) for k, v in TLN["важност"].items() if any(x in s for x in v)), 2)
+def year(s):
+    n = int(re.search(r"\d+", s).group())
+    return -n if s.startswith("−") else n
+history, march = [], []
+if "Хронология на света" in pages:
+    part = ""
+    for ln in pages["Хронология на света"]["raw"].splitlines():
+        if ln.startswith("## "):
+            part = ln[3:].strip()
+        c = [x.strip() for x in re.split(r"(?<!\\)\|", ln)[1:-1]] if ln.startswith("|") else []
+        if len(c) < 2 or c[0] in ("Кога", "Дата") or set(c[0]) <= set("-: "):
+            continue
+        txt = plain(c[1].replace("\\|", "|"))
+        if part == "Преди героите":
+            y = re.search(r"([−-]?)(\d+)(?:–\d+)? CY", c[0])
+            history.append(dict(y=-int(y.group(2)) if y.group(1) else int(y.group(2)), k=c[0], t="", d=txt, w=weight(txt)))
+        elif len(c) > 2 and c[2].isdigit():
+            march.append(dict(k=c[0], d=txt, s=int(c[2])))
+for e in TLN["събития"]:
+    history.append(dict(y=year(e["y"]), k=e["y"] + " CY", t=e["t"], d=e["d"], w=e["w"]))
+history.sort(key=lambda e: e["y"])
+
 data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
-            rumors=rumors, today=today, party=party, route=route, fog=fog, letopis=letopis, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
+            rumors=rumors, today=today, party=party, route=route, fog=fog, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
