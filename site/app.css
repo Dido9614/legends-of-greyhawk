@@ -454,6 +454,19 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,s
  .mapbar button{flex:none;font-size:14px;padding:8px 12px;min-height:40px}
  .zoom{top:auto;bottom:12px;right:8px;gap:4px}
  .zoom button{width:40px;height:40px}
- .mside{max-height:36vh}
  .pin{width:22px;height:22px;margin:-11px 0 0 -11px}.pin svg{width:13px;height:13px}.pin.adv{width:26px;height:26px;margin:-13px 0 0 -13px}
+}
+
+/* полето с местата като чекмедже на телефон */
+.msheet{display:none}
+@media (max-width:860px){
+ .mside{max-height:none}.mside.open{max-height:none}
+ .msheet{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px 16px;border:0;border-bottom:1px solid var(--gold2);background:var(--desc);color:var(--ink);font:16px var(--sans);text-align:left;cursor:pointer}
+ .msheet .mg{width:16px;height:16px;border:2px solid var(--red);border-radius:50%;position:relative;flex:none}
+ .msheet .mg::after{content:"";position:absolute;right:-6px;bottom:-5px;width:7px;height:2px;background:var(--red);transform:rotate(45deg)}
+ .msheet span:nth-child(2){flex:1}
+ .msheet .chev{width:10px;height:10px;border-left:2px solid var(--red);border-top:2px solid var(--red);transform:rotate(45deg);margin-top:4px;transition:transform .2s}
+ .mside.up .msheet .chev{transform:rotate(225deg);margin-top:-4px}
+ .mside:not(.up) .mfind,.mside:not(.up) .mscroll{display:none}
+ .mside.up{max-height:60vh;max-height:60dvh}
 }
