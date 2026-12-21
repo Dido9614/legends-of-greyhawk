@@ -275,7 +275,7 @@ if kk:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
                                  img=None if nm in NO_PORTRAIT else (portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp") or portrait(PARTY_PORTRAIT.get(nm, "")))))
 
-KEEP_FACES = {"Ренуик", "Дардю Прокудения", "Гарик Кейпшмолик"}
+KEEP_FACES = {"Ренуик", "Дардю Прокудения", "Гарик Кейпшмолик", "Деридер Фаншен"}
 HIDE_FACES = {"Олаф и Сиван Ал-Азул", "Фиджет", "Боби-Джон", "Конг", "Рилард Старши", "Еликс Светеца", "Гуиш", "Мортиша", "Шарвин Хюкрел"}
 # лица, които ги няма в „Кой кой е“, но трябва да са в „Лица“ (data/faces_extra.json)
 for x in load("faces_extra.json").get("лица", []):
