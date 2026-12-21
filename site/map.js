@@ -5,7 +5,7 @@ window.createAtlas = function (root, opt) {
   root.classList.add("atlas");
   root.insertAdjacentHTML("afterbegin", `<div class="layer"></div><svg class="route"></svg><div class="labels"></div><div class="pins"></div><div class="tip" hidden></div>`);
   const layer = root.querySelector(".layer"), pinsEl = root.querySelector(".pins"), labEl = root.querySelector(".labels"), svg = root.querySelector("svg.route"), tip = root.querySelector(".tip");
-  const A = { cur: null, view: { k: 1, x: 0, y: 0 }, pins: [], route: [], now: null, sel: null, fog: {} };
+  const A = { cur: null, view: { k: 1, x: 0, y: 0 }, pins: [], route: [], now: null, sel: null };
   let cache = new Map(), want = [], L = 0, raf = 0, anim = 0;
   const T = () => TL.maps[A.cur];
 
@@ -36,21 +36,6 @@ window.createAtlas = function (root, opt) {
     opt.onLoad && opt.onLoad(left);
     if (!left) { const top = T().levels.length - 1; for (const [k, im] of cache) if (im._L !== top && im._L !== L && !want.includes(im)) { im.remove(); cache.delete(k) } }
   }
-  // мъгла на войната: тъмен слой върху картата, разкрит около познатите места
-  function fogLayer() {
-    const f = A.fog[A.cur]; if (!f) return;
-    const t = T(), s = 8, c = document.createElement("canvas");
-    c.width = Math.ceil(t.W / s); c.height = Math.ceil(t.H / s); c.className = "fog";
-    c.style.cssText = `position:absolute;left:0;top:0;width:${t.W}px;height:${t.H}px;z-index:30;pointer-events:none`;
-    const g = c.getContext("2d"); g.fillStyle = "rgba(34,27,19,.66)"; g.fillRect(0, 0, c.width, c.height);
-    g.globalCompositeOperation = "destination-out";
-    for (const [x, y] of f.pts) {
-      const cx = x / s, cy = (t.H - y) / s, r = f.r / s, gr = g.createRadialGradient(cx, cy, r * .3, cx, cy, r);
-      gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill();
-    }
-    layer.appendChild(c);
-  }
-  A.setFog = (id, pts, r) => { A.fog[id] = pts && pts.length ? { pts, r } : null; if (A.cur === id) { layer.querySelector(".fog")?.remove(); fogLayer() } };
   const fitK = () => Math.min(root.clientWidth / T().W, root.clientHeight / T().H);
   function clamp() {
     const t = T(), w = root.clientWidth, h = root.clientHeight, v = A.view;
@@ -85,7 +70,7 @@ window.createAtlas = function (root, opt) {
   A.fit = () => { A.view.k = fitK(); A.view.x = 0; A.view.y = 0; draw() };
   A.setMap = id => {
     if (A.cur === id) return; A.cur = id; layer.innerHTML = ""; cache = new Map(); want = [];
-    layer.style.width = T().W + "px"; layer.style.height = T().H + "px"; tip.hidden = true; fogLayer();
+    layer.style.width = T().W + "px"; layer.style.height = T().H + "px"; tip.hidden = true;
     const w = root.clientWidth, h = root.clientHeight, cov = Math.max(w / T().W, h / T().H);
     // на тесен екран картата запълва височината (центрирана), за да не остават празни ленти
     A.view = w < 600 && h > 0 ? { k: cov, x: (w - T().W * cov) / 2, y: (h - T().H * cov) / 2 } : { k: fitK(), x: 0, y: 0 }; renderPins(); renderLabels(); draw();

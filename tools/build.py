@@ -451,21 +451,11 @@ for r in sessions:
         if m:
             route.append(dict(s=r["s"]["n"], m=m["m"], x=m["x"], y=m["y"], n=m["n"]))
 
-# мъгла на войната: на картите на света и региона се виждат само местата, където героите са били
-# или които хрониката споменава (държавите на света са общоизвестни). Скритите места не влизат в сайта.
-chron = " ".join(r["txt"] for r in sessions)
-known_extra = set(load("places.json").get("известни", []))
-visited = {(r["m"], r["n"]) for r in route}
-fog = {"world": [], "environs": []}
+# тайните от описанията на местата не влизат в сайта
 for x in mk:
-    if x["m"] not in fog:
-        continue
-    seen = (x["m"], x["n"]) in visited or x["n"] in chron or x["n"] in known_extra
-    if seen:
-        fog[x["m"]].append([x["x"], x["y"]])
-    elif not (x["m"] == "world" and x["t"] == "Region"):
-        x["hid"] = 1
-mk = [x for x in mk if not x.get("hid")]
+    cut = load("places.json").get("само_за_DM", {}).get(x["n"])
+    if cut and cut in x.get("s", ""):
+        x["s"] = x["s"].split(cut)[0].strip()
 
 # ---------- хронология: бележката „Хронология на света“ + общоизвестните събития от data/timeline.json ----------
 TLN = load("timeline.json")
@@ -494,7 +484,7 @@ for e in TLN["събития"]:
 history.sort(key=lambda e: e["y"])
 
 data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
-            rumors=rumors, today=today, party=party, route=route, fog=fog, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
+            rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
