@@ -68,7 +68,9 @@ window.createAtlas = function (root, opt) {
   A.setMap = id => {
     if (A.cur === id) return; A.cur = id; layer.innerHTML = ""; cache = new Map(); want = [];
     layer.style.width = T().W + "px"; layer.style.height = T().H + "px"; tip.hidden = true;
-    A.view = { k: fitK(), x: 0, y: 0 }; renderPins(); draw();
+    const w = root.clientWidth, h = root.clientHeight, cov = Math.max(w / T().W, h / T().H);
+    // на тесен екран картата запълва височината (центрирана), за да не остават празни ленти
+    A.view = w < 600 && h > 0 ? { k: cov, x: (w - T().W * cov) / 2, y: (h - T().H * cov) / 2 } : { k: fitK(), x: 0, y: 0 }; renderPins(); draw();
   };
   // плавно прелитане до точка
   A.flyTo = (x, y, k, ms = 900) => {

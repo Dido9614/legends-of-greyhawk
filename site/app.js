@@ -34,7 +34,7 @@ setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); n
 const isNew = p => p && p.mt && p.mt >= D.newSince && (!p.s || p.s.n === D.sessions[0].s.n);
 const NEW = '<span class="newb">Ново</span>';
 
-function setTab(v) { for (const a of $("tabs").children) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
+function setTab(v) { document.body.dataset.v = v || ""; for (const a of $("tabs").children) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
 function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); atlas = null; $("prog").style.width = 0 }
 function route() {
   if (!D) return; leave();

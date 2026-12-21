@@ -445,3 +445,15 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,s
 .facedlg h3{font-size:20px;margin:16px 0 8px}
 .fdesc{font:18px/1.55 var(--sans);margin:12px 0 0}
 @media (max-width:640px){.facedlg .fd{grid-template-columns:1fr;padding:16px}.facedlg .fd>img,.mono.big{max-width:220px;margin:0 auto}.faces{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}}
+
+/* картата на телефон: бутоните на един ред, мащабът долу вдясно, без второто търсене в горната лента */
+@media (max-width:760px){
+ body[data-v="map"] .top .find{display:none}
+ .mapbar{left:8px;right:8px;top:8px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .mapbar::-webkit-scrollbar{display:none}
+ .mapbar button{flex:none;font-size:14px;padding:8px 12px;min-height:40px}
+ .zoom{top:auto;bottom:12px;right:8px;gap:4px}
+ .zoom button{width:40px;height:40px}
+ .mside{max-height:36vh}
+ .pin{width:22px;height:22px;margin:-11px 0 0 -11px}.pin svg{width:13px;height:13px}.pin.adv{width:26px;height:26px;margin:-13px 0 0 -13px}
+}
