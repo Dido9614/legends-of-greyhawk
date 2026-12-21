@@ -470,3 +470,38 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,s
  .mside:not(.up) .mfind,.mside:not(.up) .mscroll{display:none}
  .mside.up{height:60vh;height:60dvh;max-height:60dvh}
 }
+
+/* съседни сесии горе */
+.crumb .snav{float:right;display:flex;gap:16px}
+.crumb .snav a{text-decoration:none;color:var(--red);font-weight:600}
+.crumb .snav a:hover{text-decoration:underline}
+@media (max-width:640px){.crumb .snav{float:none;margin-top:4px}}
+
+/* летопис */
+.lt-scroll{display:flex;gap:0;overflow-x:auto;padding:8px 24px 32px;scroll-behavior:smooth;scrollbar-color:var(--gold) transparent}
+.lt-month{flex:none;padding-right:24px;border-right:1px dashed color-mix(in srgb,var(--gold) 60%,transparent);margin-right:24px}
+.lt-month:last-child{border-right:0}
+.lt-month h3{font-size:24px;margin:0 0 12px;color:var(--red)}
+.lt-month h3 small{font:15px var(--sans);color:var(--ink2)}
+.lt-row{display:flex;align-items:flex-start;border-top:3px solid var(--gold);padding-top:0}
+.lt-gap{flex:none;width:12px;height:12px;border-left:1px solid var(--gold2);margin-top:0}
+.lt-day{flex:none;width:184px;margin:0 4px;position:relative}
+.lt-date{display:flex;align-items:baseline;gap:6px;margin:-15px 0 8px;background:var(--page);width:max-content;padding:0 8px 0 0}
+.lt-date b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--red);color:var(--amber-paper);font:600 14px var(--sans)}
+.lt-date small{font:13px var(--sans);color:var(--ink2)}
+.lt-day ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lt-day li{background:var(--page);box-shadow:0 0 0 1px var(--gold2);border-left:4px solid var(--sc);padding:8px 8px 8px 12px;font:15px/1.35 var(--sans);color:var(--ink)}
+.lt-day li .k{font-size:14px}
+.lt-day li.now{border-left-color:var(--red);font-weight:600;color:var(--red)}
+.lt-day.today .lt-date b{background:var(--gold);color:var(--ink)}
+.lt-ses{margin-top:8px;font:13px var(--sans)}
+.lt-ses a{color:var(--red);margin-right:8px}
+.lt-month h3{position:sticky;left:0;width:max-content}
+
+/* музика */
+.tune{position:fixed;left:16px;bottom:16px;z-index:300;width:300px;background:var(--page);box-shadow:0 0 0 1px var(--gold),0 8px 24px color-mix(in srgb,var(--grey-ink-2) 35%,transparent)}
+.tune-h{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 12px;font:600 14px var(--sans);color:var(--red)}
+.tune-h button{border:0;background:none;color:var(--ink2);font-size:16px;cursor:pointer}
+.tune iframe{display:block;width:100%;height:170px;border:0}
+.tune audio{display:block;width:100%}
+@media (max-width:640px){.tune{left:8px;right:8px;bottom:8px;width:auto}.tune iframe{height:120px}}

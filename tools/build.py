@@ -11,6 +11,7 @@ IMAGES = f"{ROOT}/content/images"
 PORTRAITS = f"{ROOT}/content/portraits"
 # портрети, които не бива да се показват на играчите (напр. истинският Рен'о)
 NO_PORTRAIT = set()
+PARTY_PORTRAIT = {h["име"]: h.get("портрет", "") for h in json.load(open(f"{ROOT}/data/party.json", encoding="utf-8"))["герои"]}
 DATA = f"{ROOT}/data"
 OUT = f"{ROOT}/_site"
 
@@ -272,7 +273,7 @@ if kk:
             names = re.findall(r"\*\*([^*]+)\*\*", c[0]) or [c[0]]
             for nm in names:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
-                                 img=None if nm in NO_PORTRAIT else (portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp"))))
+                                 img=None if nm in NO_PORTRAIT else (portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp") or portrait(PARTY_PORTRAIT.get(nm, "")))))
 
 KEEP_FACES = {"Ренуик", "Дардю Прокудения"}
 HIDE_FACES = {"Боби-Джон", "Конг", "Рилард Старши", "Еликс Светеца", "Гуиш", "Мортиша", "Шарвин Хюкрел"}
@@ -330,6 +331,49 @@ if "Календарът на героите" in pages:
     if m:
         today = re.sub(r"^(\d+)\s+\w+\s+\(([^)]+)\)", r"\1 \2", m.group(1))
 
+# ---------- летопис: събитията на кампанията по датите в света ----------
+letopis, MONTHS = [], []
+if "Календарът на героите" in pages:
+    cur = None
+    for ln in pages["Календарът на героите"]["raw"].splitlines():
+        h = re.match(r"^##\s+([^·]+?)\s*·\s*([^·📍]+?)\s*(?:·\s*(празнична седмица))?\s*(📍)?\s*$", ln)
+        if h:
+            cur = dict(en=h.group(1).strip(), m=h.group(2).strip(), fest=bool(h.group(3)), ev=[])
+            MONTHS.append(cur["m"]); letopis.append(cur); continue
+        e = re.match(r"^-\s+\*\*(\d+)\*\*\s*[–-]\s*(.*)$", ln)
+        if e and cur is not None:
+            for seg in e.group(2).split(" · "):
+                seg = seg.strip()
+                if not re.search(r"[А-Яа-я]", seg):
+                    continue  # празниците на света са на английски; на кирилица са събитията на героите
+                k = seg[0] if not seg[0].isalnum() else "📌"
+                cur["ev"].append(dict(d=int(e.group(1)), k=k, t=plain(seg.lstrip(k).strip())))
+def wdate(s):
+    """„4 – 10 Рийпинг 576 CY“ → (начало, край) като номер на месеца * 100 + ден"""
+    s = s.replace("CY", "").strip()
+    parts = [x.strip() for x in re.split(r"\s+[–-]\s+", s)]
+    out = []
+    for i, x in enumerate(parts):
+        m = re.match(r"^(\d+)(?:\s+(\S+))?", x)
+        if not m:
+            return None
+        mon = m.group(2) or (re.search(r"(\D+?)\s*\d*$", parts[-1].split(" ", 1)[1]).group(1).strip() if len(parts[-1].split(" ", 1)) > 1 else "")
+        mon = re.sub(r"\s*\d+$", "", mon).strip()
+        if mon not in MONTHS:
+            return None
+        out.append(MONTHS.index(mon) * 100 + int(m.group(1)))
+    return (out[0], out[-1])
+spans = []
+for r in sessions:
+    w = wdate(r["s"].get("world") or "")
+    if w:
+        spans.append((w, r["s"]["n"]))
+for mo in letopis:
+    for ev in mo["ev"]:
+        o = MONTHS.index(mo["m"]) * 100 + ev["d"]
+        ev["s"] = next((n for (a, b), n in spans if a <= o <= b), None)
+letopis = [mo for mo in letopis if mo["ev"]]
+
 # ---------- Залата на героите ----------
 party = load("party.json")["герои"]
 stext = {r["s"]["n"]: r["txt"] for r in sessions}
@@ -373,8 +417,24 @@ for r in sessions:
         if m:
             route.append(dict(s=r["s"]["n"], m=m["m"], x=m["x"], y=m["y"], n=m["n"]))
 
+# мъгла на войната: на картите на света и региона се виждат само местата, където героите са били
+# или които хрониката споменава (държавите на света са общоизвестни). Скритите места не влизат в сайта.
+chron = " ".join(r["txt"] for r in sessions)
+known_extra = set(load("places.json").get("известни", []))
+visited = {(r["m"], r["n"]) for r in route}
+fog = {"world": [], "environs": []}
+for x in mk:
+    if x["m"] not in fog:
+        continue
+    seen = (x["m"], x["n"]) in visited or x["n"] in chron or x["n"] in known_extra
+    if seen:
+        fog[x["m"]].append([x["x"], x["y"]])
+    elif not (x["m"] == "world" and x["t"] == "Region"):
+        x["hid"] = 1
+mk = [x for x in mk if not x.get("hid")]
+
 data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
-            rumors=rumors, today=today, party=party, route=route, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v},
+            rumors=rumors, today=today, party=party, route=route, fog=fog, letopis=letopis, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

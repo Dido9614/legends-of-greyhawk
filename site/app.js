@@ -28,6 +28,12 @@ Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.jso
   if (d.today) $("today").innerHTML = `Днес в света: <b>${esc(d.today)}</b>`;
   route();
 }).catch(e => { view.innerHTML = `<p class="loading">Не успях да заредя сайта: ${esc(e.message)}</p>` });
+document.addEventListener("keydown", e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || document.querySelector("dialog[open]")) return;
+  if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+  const a = document.querySelector(".crumb .snav a" + (e.key === "ArrowLeft" ? ":first-child" : ":last-child"));
+  if (a && a.textContent.includes(e.key === "ArrowLeft" ? "←" : "→")) location.hash = a.getAttribute("href");
+});
 window.addEventListener("hashchange", () => { const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); route() });
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
@@ -43,7 +49,7 @@ function route() {
   if (h.startsWith("karta")) return showMap(h.slice(6));
   if (h.startsWith("geroi-")) return showHero(h.slice(6));
   if (h.startsWith("lice-")) return showFaces(h.slice(5));
-  const V = { hronika: showChron, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
+  const V = { hronika: showChron, letopis: showLetopis, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
   if (V[h]) return V[h]();
   showHome();
 }
@@ -102,10 +108,10 @@ function heroCard(h) {
 function showChron() {
   setTab("chron"); document.title = "Хроника – Legends of Greyhawk";
   const asc = [...D.sessions].reverse();
-  view.innerHTML = `<div class="chron2"><div class="list"><div class="pagehead"><h1>Хроника на героите</h1><p>${D.sessions.length} сесии. Превъртай – картата следва пътя на групата.</p></div><hr class="rule">
+  view.innerHTML = `<div class="chron2"><div class="list"><div class="pagehead"><h1>Хроника на героите</h1><p>${D.sessions.length} сесии. Превъртай – картата следва пътя на групата.</p>${D.letopis && D.letopis.length ? `<p><a class="btn" href="#letopis">Летопис по датите в света →</a></p>` : ""}</div><hr class="rule">
    <ol class="tl" id="tl">${asc.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}${s.s.world ? " · " + esc(s.s.world) : ""}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol></div>
    <div class="mapcol"><div id="cmap" style="height:100%"><div class="where" id="where"><small>Сесия 1</small><b>Свободният град</b></div></div></div></div>`;
-  atlas = createAtlas($("cmap"), { tiles: TL, maps: MAPS });
+  atlas = createAtlas($("cmap"), { tiles: TL, maps: MAPS }); fogUp(atlas);
   const R = D.route;
   let curN = 0;
   const go = n => {
@@ -141,9 +147,9 @@ function showPage(id, anchor) {
   view.innerHTML = `<div class="wiki"><button class="menu" id="menu" aria-expanded="false">☰ Съдържание</button><nav class="toc" id="toc" aria-label="Съдържание">${tocHTML}</nav>
    <article class="sheet" id="art">
     ${p.s && p.s.img ? `<div class="shero"><img src="${esc(p.s.img)}" alt=""></div>` : ""}
-    <p class="crumb"><a href="#nachalo">Начало</a> › ${p.s ? `<a href="#hronika">Хроника</a> › Сесия ${p.s.n}` : sec ? `<a href="#p-${sec.ids[0]}">${esc(sec.t)}</a>` : "Уики"}</p>
+    <p class="crumb"><a href="#nachalo">Начало</a> › ${p.s ? `<a href="#hronika">Хроника</a> › Сесия ${p.s.n}` : sec ? `<a href="#p-${sec.ids[0]}">${esc(sec.t)}</a>` : "Уики"}${p.s ? `<span class="snav">${prev ? `<a href="#p-${prev.id}" title="${esc(prev.s.name)}">← Сесия ${prev.s.n}</a>` : ""}${next ? `<a href="#p-${next.id}" title="${esc(next.s.name)}">Сесия ${next.s.n} →</a>` : ""}</span>` : ""}</p>
     <h1 class="title">${esc(title)}${isNew(p) ? NEW : ""}</h1>
-    ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? " · в света: " + esc(p.s.world) : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> <a class="btn" href="#hronika">На картата на хрониката</a></p>` : ""}
+    ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? ` · в света: <a href="#letopis">${esc(p.s.world)}</a>` : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> <a class="btn" href="#hronika">На картата на хрониката</a></p>` : ""}
     <hr class="rule">
     <div class="prose" id="prose">${p.html}</div>
     ${bl.length ? `<div class="blk"><h4>Споменато в</h4><div class="chips">${bl.map(i => `<a class="wl-chip" href="#p-${i}">${esc(nm(P[i]))}</a>`).join("")}</div></div>` : ""}
@@ -208,6 +214,43 @@ function showHero(id) {
      ${h.цитати.length ? `<h3>Златни цитати</h3><div class="quotes">${h.цитати.map(q => `<blockquote>${esc(q.q)}<cite>Сесия ${q.s}</cite></blockquote>`).join("")}</div>` : ""}
      ${h.трофеи.length ? `<h3>Трофеи</h3><div class="trophies">${h.трофеи.map(trophy).join("")}</div>` : ""}
     </div></div></div></section>`;
+  scrollTo(0, 0);
+}
+
+// ---------- музика: малък плейър долу вляво (YouTube или mp3) ----------
+const placeTune = m => D.music && D.music.места && D.music.места[m.n];
+function playTune(url, title) {
+  let box = document.getElementById("tune");
+  if (!box) { box = document.createElement("div"); box.id = "tune"; box.className = "tune"; document.body.appendChild(box) }
+  const yt = String(url).match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([\w-]{11})/);
+  box.innerHTML = `<div class="tune-h"><span>♪ ${esc(title)}</span><button aria-label="Спри музиката">✕</button></div>` +
+    (yt ? `<iframe src="https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&loop=1&playlist=${yt[1]}" title="${esc(title)}" allow="autoplay; encrypted-media" referrerpolicy="strict-origin-when-cross-origin"></iframe>`
+        : `<audio src="${esc(url)}" controls autoplay loop></audio>`);
+  box.querySelector("button").onclick = () => box.remove();
+}
+window.playTune = playTune;
+document.addEventListener("click", e => { const b = e.target.closest("[data-tune]"); if (!b) return; const m = MK.find(x => x.n === b.dataset.tune); if (m) playTune(placeTune(m), m.n) });
+
+// ---------- летопис: събитията по датите в света ----------
+const SES_COL = ["var(--red)", "var(--gold)", "var(--green-ink)", "var(--blue-ink)"];
+function showLetopis() {
+  setTab("chron"); document.title = "Летопис – Legends of Greyhawk";
+  const today = (D.today || "").match(/^(\d+)\s+(\S+)/);
+  const months = D.letopis.map(mo => {
+    const days = [];
+    for (let d = 1; d <= 28; d++) {
+      const ev = mo.ev.filter(e => e.d === d), isToday = today && +today[1] === d && today[2] === mo.m;
+      if (!ev.length && !isToday) { days.push(`<i class="lt-gap" title="${d} ${esc(mo.m)}"></i>`); continue }
+      const sNums = [...new Set(ev.map(e => e.s).filter(Boolean))];
+      days.push(`<div class="lt-day${isToday ? " today" : ""}"><div class="lt-date"><b>${d}</b><small>${esc(mo.m)}</small></div><ul>${ev.map(e => `<li style="--sc:${SES_COL[(e.s || 0) % 4]}"><span class="k" aria-hidden="true">${e.k}</span> ${esc(e.t)}</li>`).join("")}${isToday ? `<li class="now">📍 Днес</li>` : ""}</ul>${sNums.length ? `<div class="lt-ses">${sNums.map(n => sesLink(n, "Сесия " + n)).join(" ")}</div>` : ""}</div>`);
+    }
+    return `<section class="lt-month"><h3>${esc(mo.m)} <small>${esc(mo.en)}</small></h3><div class="lt-row">${days.join("")}</div></section>`;
+  }).join("");
+  view.innerHTML = `<section class="band"><div class="wrap"><p class="crumb"><a href="#nachalo">Начало</a> › <a href="#hronika">Хроника</a> › Летопис</p><div class="pagehead"><h1>Летопис на 576 CY</h1><p>Какво се случи и кога – по календара на Грейхоук, не по датите на игра. Превърти настрани; празните дни са свити в черти.</p></div><hr class="rule"></div>
+   <div class="lt-scroll" id="lts" tabindex="0" aria-label="Летопис по дни">${months}</div></section>`;
+  const sc = $("lts");
+  sc.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && sc.scrollWidth > sc.clientWidth) { e.preventDefault(); sc.scrollLeft += e.deltaY } }, { passive: false });
+  const now = sc.querySelector(".today"); if (now) sc.scrollLeft = now.offsetLeft - sc.clientWidth + now.offsetWidth + 40; else sc.scrollLeft = sc.scrollWidth;
   scrollTo(0, 0);
 }
 
@@ -376,13 +419,15 @@ const FIELDS = ["Официално име", "Владетел", "Управле
 const svg = g => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${G[g][2]}"/></svg>`;
 const gOf = m => T2G[m.t] || "civic";
 const M = { off: new Set(), q: "", route: false };
+const FOG_R = { world: 700, environs: 420 };
+function fogUp(a) { for (const id in FOG_R) a.setFog(id, D.fog && D.fog[id], FOG_R[id]) }
 function showMap(arg) {
   setTab("map"); document.title = "Карта – Legends of Greyhawk";
   const [mid, idx] = (arg || "").split("-"); const id = MAPS[mid] ? mid : "world";
   view.innerHTML = `<div class="mapv"><div id="stage"><div class="mapbar" id="mtabs">${Object.keys(MAPS).map(k => `<button data-m="${k}" aria-selected="false">${MAPS[k].label}</button>`).join("")}<button class="party" id="toParty">Къде са героите</button><button id="tRoute" aria-pressed="false">Пътят</button></div>
    <div class="zoom"><button id="zin" aria-label="Приближи">+</button><button id="zout" aria-label="Отдалечи">−</button><button id="zfit" aria-label="Цялата карта">⤢</button></div><div class="load" id="load" hidden></div></div>
    <aside class="mside" id="mside"><button class="msheet" id="msheet" aria-expanded="false" aria-controls="panel"><span class="mg" aria-hidden="true"></span><span id="mscount">Търси място</span><span class="chev" aria-hidden="true"></span></button><div class="mfind"><input id="mq" type="search" placeholder="Търси място…" autocomplete="off" aria-label="Търси място на картата"><div class="cats" id="cats"></div></div><div class="mscroll" id="panel"></div></aside></div>`;
-  atlas = createAtlas($("stage"), { tiles: TL, maps: MAPS, onPin: m => openPlace(m), onLoad: left => { const l = $("load"); if (!l) return; l.hidden = !left; l.textContent = `Зареждам картата… остават ${left}` } });
+  atlas = createAtlas($("stage"), { tiles: TL, maps: MAPS, onPin: m => openPlace(m), onLoad: left => { const l = $("load"); if (!l) return; l.hidden = !left; l.textContent = `Зареждам картата… остават ${left}` } }); fogUp(atlas);
   const pins = () => MK.filter(m => !M.off.has(gOf(m))).map(m => Object.assign(m, { cls: (gOf(m) === "adv" ? "adv " : "") + (m.p ? "wk" : ""), color: G[gOf(m)][1], icon: svg(gOf(m)) }));
   M.refresh = () => { atlas.setPins(pins()); renderCats(); };
   const setMap = k => { atlas.setMap(k); for (const b of $("mtabs").querySelectorAll("[data-m]")) b.setAttribute("aria-selected", b.dataset.m === k); M.refresh(); applyRoute(); renderList() };
@@ -409,7 +454,7 @@ function showMap(arg) {
     $("panel").innerHTML = `<div class="mcard"><h2>${esc(m.n)}</h2><div class="kind"><i style="display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:${G[g][1]}">${svg(g)}</i>${esc(KIND[m.t] || "")} · ${MAPS[m.m].label}</div>
      ${m.s ? `<p>${esc(m.s)}</p>` : `<p class="mnote" style="border:0;padding:0">Знае се само името – засега.</p>`}
      ${FIELDS.some(k => f[k]) ? `<dl>${FIELDS.filter(k => f[k]).map(k => `<dt>${k}</dt><dd>${esc(f[k])}</dd>`).join("")}</dl>` : ""}
-     <div class="acts">${m.p && P[m.p] ? `<a class="btn red" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Прочети в уикито →</a>` : ""}${m.g && MAPS[m.g] ? `<button class="btn" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}<button class="btn back">← Всички места</button></div></div>`;
+     <div class="acts">${placeTune(m) ? `<button class="btn" data-tune="${esc(m.n)}">♪ Музиката на мястото</button>` : ""}${m.p && P[m.p] ? `<a class="btn red" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Прочети в уикито →</a>` : ""}${m.g && MAPS[m.g] ? `<button class="btn" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}<button class="btn back">← Всички места</button></div></div>`;
     $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6));
   }
   const m0 = idx !== undefined && MK[+idx] ? MK[+idx] : null;

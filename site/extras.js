@@ -28,6 +28,7 @@ window.openRecap = function (D, n) {
     if (a === "next") show(i + 1);
     if (a === "prev") show(i - 1);
     if (a === "play") { playing = !playing; e.target.textContent = playing ? "Пауза" : "Пусни"; playing ? show(i) : clearTimeout(timer) }
+    if (a === "music" && /youtu/.test(D.music.рекап)) { window.playTune(D.music.рекап, "Рекап"); return }
     if (a === "music") { if (!audio) { audio = new Audio(D.music.рекап); audio.loop = true; audio.volume = .5 } audio.paused ? audio.play().catch(() => {}) : audio.pause() }
   });
   const key = e => { if (e.key === "Escape") close(); if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); show(i + 1) } if (e.key === "ArrowLeft") show(i - 1) };
