@@ -31,7 +31,7 @@ Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.jso
 window.addEventListener("hashchange", () => { const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); route() });
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
-const isNew = p => p && p.mt && p.mt >= D.newSince;
+const isNew = p => p && p.mt && p.mt >= D.newSince && (!p.s || p.s.n === D.sessions[0].s.n);
 const NEW = '<span class="newb">Ново</span>';
 
 function setTab(v) { for (const a of $("tabs").children) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
