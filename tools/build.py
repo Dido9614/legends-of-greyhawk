@@ -10,7 +10,7 @@ VAULT = f"{ROOT}/content/vault"
 IMAGES = f"{ROOT}/content/images"
 PORTRAITS = f"{ROOT}/content/portraits"
 # портрети, които не бива да се показват на играчите (напр. истинският Рен'о)
-NO_PORTRAIT = {"Рен'о Звездата"}
+NO_PORTRAIT = set()
 DATA = f"{ROOT}/data"
 OUT = f"{ROOT}/_site"
 
