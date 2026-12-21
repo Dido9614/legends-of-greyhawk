@@ -285,6 +285,7 @@ function showFaces(openId) {
     <div><h2 id="fdn">${esc(n.n)}</h2><p class="meta">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(ST_LABEL[n.st] || n.st)}</span> ` : ""}${esc(n.g)}${n.s ? " · за пръв път в " + sesLink(n.s, "сесия " + n.s) : ""}</p>
     <p class="fdesc">${esc(n.d)}</p>
     ${n.ss.length ? `<h3>Споменат в сесии</h3><div class="sesschips">${n.ss.map(s => sesLink(s)).join("")}</div>` : ""}
+    ${n.art ? `<p class="meta">Картина: ${esc(n.art)}</p>` : ""}
     ${hero ? `<p><a class="btn red" href="#geroi-${hero.id}">В залата на героите →</a></p>` : ""}</div></div>`;
   if (!dlg.open) dlg.showModal();
 }
