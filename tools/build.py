@@ -272,8 +272,8 @@ if kk:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
                                  img=portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp")))
 
-KEEP_FACES = {"Ренуик"}
-HIDE_FACES = {"Боби-Джон", "Конг"}
+KEEP_FACES = {"Ренуик", "Дардю Прокудения"}
+HIDE_FACES = {"Боби-Джон", "Конг", "Рилард Старши", "Еликс Светеца", "Гуиш", "Мортиша", "Шарвин Хюкрел"}
 stx = {r["s"]["n"]: r["txt"] for r in sessions}
 for n in npcs:
     n["id"] = slug(n["n"])
