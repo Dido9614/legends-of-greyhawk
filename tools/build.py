@@ -275,6 +275,13 @@ if kk:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
                                  img=None if nm in NO_PORTRAIT else (portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp") or portrait(PARTY_PORTRAIT.get(nm, "")))))
 
+# надписът за състоянието според рода на лицето
+SHE = {"Поли", "Мерроу", "Серана", "Патриша", "Мортиша", "Кристард Сплинтънвил", "Шарвин Хюкрел", "Зера", "Снейлтънг", "Алита", "Деридер Фаншен"}
+THEY = {"Олаф и Сиван Ал-Азул"}
+ST_WORD = {"жив": ("Жив", "Жива", "Живи"), "мъртъв": ("Мъртъв", "Мъртва", "Мъртви")}
+def st_label(nm, st):
+    w = ST_WORD.get(st)
+    return w[1 if nm in SHE else 2 if nm in THEY else 0] if w else (st[:1].upper() + st[1:])
 ART = load("art_credits.json")["автори"]
 KEEP_FACES = {"Ренуик", "Дардю Прокудения", "Гарик Кейпшмолик", "Деридер Фаншен"}
 HIDE_FACES = {"Олаф и Сиван Ал-Азул", "Фиджет", "Боби-Джон", "Конг", "Рилард Старши", "Еликс Светеца", "Гуиш", "Мортиша", "Шарвин Хюкрел"}
@@ -286,6 +293,7 @@ for x in load("faces_extra.json").get("лица", []):
 stx = {r["s"]["n"]: r["txt"] for r in sessions}
 for n in npcs:
     n["id"] = slug(n["n"])
+    n["sl"] = st_label(n["n"], n["st"] or "")
     if n["n"] in ART and n["img"]:
         n["art"] = ART[n["n"]]
     k = n["n"].split()[0]

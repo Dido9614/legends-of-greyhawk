@@ -131,7 +131,7 @@ window.buildWeb = async function (D, view, h) {
     const nb = new Set([d.id]); links.forEach(l => { if (l.source.id === d.id) nb.add(l.target.id); if (l.target.id === d.id) nb.add(l.source.id) });
     node.classed("dim", x => !nb.has(x.id)); link.classed("dim", l => l.source.id !== d.id && l.target.id !== d.id).classed("hot", l => l.source.id === d.id || l.target.id === d.id);
     if (d.party) { const x = d.hero; side.innerHTML = `<div class="who">${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<h2>${esc(x.име)}</h2><p class="meta">${esc([x.раса, x.клас, x.ниво ? "ниво " + x.ниво : ""].filter(Boolean).join(" · "))}</p><p><a class="btn red" href="#geroi-${x.id}">Към залата на героите →</a></p><p class="meta">Връзки: ${nb.size - 1}</p><p><button class="btn" id="wback">← Цялата мрежа</button></p></div>` }
-    else { const n = d.npc; side.innerHTML = `<div class="who">${n.img ? `<img src="${esc(n.img)}" alt="">` : ""}<h2>${esc(n.n)}</h2>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.st)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от " : ""}</span>${n.s ? h.sesLink(n.s, "сесия " + n.s) : ""}<p style="font-size:18px">${esc(n.d)}</p><p><button class="btn" id="wback">← Цялата мрежа</button></p></div>` }
+    else { const n = d.npc; side.innerHTML = `<div class="who">${n.img ? `<img src="${esc(n.img)}" alt="">` : ""}<h2>${esc(n.n)}</h2>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от " : ""}</span>${n.s ? h.sesLink(n.s, "сесия " + n.s) : ""}<p style="font-size:18px">${esc(n.d)}</p><p><button class="btn" id="wback">← Цялата мрежа</button></p></div>` }
     document.getElementById("wback").onclick = intro;
   });
   const focusGroup = gg => {
@@ -139,7 +139,7 @@ window.buildWeb = async function (D, view, h) {
     link.classed("dim", l => l.source.g !== gg && l.target.g !== gg).classed("hot", l => l.source.g === gg || l.target.g === gg);
     const xs = ns.map(n => n.x), ys = ns.map(n => n.y), x0 = Math.min(...xs) - 90, y0 = Math.min(...ys) - 90, x1 = Math.max(...xs) + 90, y1 = Math.max(...ys) + 70;
     svg.transition().duration(700).attr("viewBox", [x0, y0, x1 - x0, y1 - y0]);
-    side.innerHTML = `<h2>${esc(gg)}</h2><ul class="wlist">${ns.map(n => `<li><button data-n="${esc(n.id)}">${esc(n.id)}${n.npc?.st ? ` <span class="st ${n.npc.st.replace(/ /g, "-")}">${esc(n.npc.st)}</span>` : ""}</button></li>`).join("")}</ul><p><button class="btn" id="wback">← Цялата мрежа</button></p>`;
+    side.innerHTML = `<h2>${esc(gg)}</h2><ul class="wlist">${ns.map(n => `<li><button data-n="${esc(n.id)}">${esc(n.id)}${n.npc?.st ? ` <span class="st ${n.npc.st.replace(/ /g, "-")}">${esc(n.npc.sl)}</span>` : ""}</button></li>`).join("")}</ul><p><button class="btn" id="wback">← Цялата мрежа</button></p>`;
     document.getElementById("wback").onclick = () => { intro(); fitAll() };
   };
   const fitAll = () => { const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), x0 = Math.min(...xs) - 160, y0 = Math.min(...ys) - 80, x1 = Math.max(...xs) + 160, y1 = Math.max(...ys) + 60; svg.transition().duration(700).attr("viewBox", [x0, y0, x1 - x0, y1 - y0]) };

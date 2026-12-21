@@ -255,9 +255,8 @@ function showLetopis() {
 }
 
 // ---------- познати лица (бившето „Кой кой е“) ----------
-const ST_LABEL = { "жив": "Жив", "мъртъв": "Мъртъв", "не се знае": "Не се знае" };
 function faceCard(n) {
-  return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(ST_LABEL[n.st] || n.st)}</span>` : ""}</div></a>`;
+  return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}</div></a>`;
 }
 const F = { g: "", q: "" };
 function showFaces(openId) {
@@ -282,9 +281,9 @@ function showFaces(openId) {
   if (!n) { if (dlg.open) dlg.close(); return }
   const hero = D.party.find(h => h.име === n.n);
   dlg.innerHTML = `<button class="x" data-close aria-label="Затвори">✕</button><div class="fd">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}
-    <div><h2 id="fdn">${esc(n.n)}</h2><p class="meta">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(ST_LABEL[n.st] || n.st)}</span> ` : ""}${esc(n.g)}${n.s ? " · за пръв път в " + sesLink(n.s, "сесия " + n.s) : ""}</p>
+    <div><h2 id="fdn">${esc(n.n)}</h2><p class="meta">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}${esc(n.g)}${n.s ? " · за пръв път в " + sesLink(n.s, "сесия " + n.s) : ""}</p>
     <p class="fdesc">${esc(n.d)}</p>
-    ${n.ss.length ? `<h3>Споменат в сесии</h3><div class="sesschips">${n.ss.map(s => sesLink(s)).join("")}</div>` : ""}
+    ${n.ss.length ? `<h3>Появява се в сесии</h3><div class="sesschips">${n.ss.map(s => sesLink(s)).join("")}</div>` : ""}
     ${n.art ? `<p class="meta">Картина: ${esc(n.art)}</p>` : ""}
     ${hero ? `<p><a class="btn red" href="#geroi-${hero.id}">В залата на героите →</a></p>` : ""}</div></div>`;
   if (!dlg.open) dlg.showModal();
@@ -354,7 +353,7 @@ function preview(id, a) {
   const txt = nodes.map(n => `<p>${esc(n.textContent.trim().slice(0, 420))}</p>`).join("");
   return `<h5>${esc(start ? start.textContent.replace("На картата", "") : p.s ? p.s.name : p.t)}</h5>${txt || `<p>${esc(p.txt.slice(0, 380))}…</p>`}`;
 }
-function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(n.img)}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.st)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p></div></div>` }
+function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(n.img)}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p></div></div>` }
 function showPop(a, h) {
   pop.innerHTML = h; pop.hidden = false; const r = a.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
   let x = Math.min(innerWidth - w - 12, Math.max(12, r.left)); let y = r.bottom + 10; if (y + ht > innerHeight - 8) y = r.top - ht - 10;
