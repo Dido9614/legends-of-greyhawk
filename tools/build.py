@@ -204,7 +204,10 @@ def table_rows(raw, heading=None):
 out = []
 for title, pg in pages.items():
     BLOCKS.clear()
-    h = fix_html(render(pg["raw"], pg))
+    raw = pg["raw"]
+    if pg["folder"] == "Хроника":
+        raw = re.sub(r"^##\s+Досега\s*\n(?:(?!##\s).*\n?)*", "", raw, flags=re.M)
+    h = fix_html(render(raw, pg))
     pg["html"] = h
     rec = dict(id=pg["id"], t=title, f=pg["folder"], html=h, txt=text_of(h), mt=pg["mt"])
     if pg["folder"] == "Хроника":
@@ -236,8 +239,12 @@ def hub(title):
         if p and p["id"] not in lst and p["t"] not in ("Legends of Greyhawk", title, "Всички сесии"):
             lst.append(p["id"])
     return [pages[title]["id"]] + lst
-nav = [dict(t="Кампанията", ids=hub("Кампанията")), dict(t="Светът", ids=hub("Светът")), dict(t="Правилата", ids=hub("Правилата"))]
-placed = {i for s in nav for i in s["ids"]}
+ON_BOARD = {slug("Слухове по кръчмите"): "sluhove", slug("Трофеи"): "trofei"}
+realm_ids = [r["id"] for r in sorted(out, key=lambda r: r["t"]) if r["f"] == "Държави"]
+world = [i for i in hub("Светът") if i not in realm_ids]
+nav = [dict(t="Кампанията", ids=[i for i in hub("Кампанията") if i not in ON_BOARD]), dict(t="Светът", ids=world),
+       dict(t="Държави и области", ids=realm_ids), dict(t="Правилата", ids=hub("Правилата"))]
+placed = {i for s in nav for i in s["ids"]} | set(ON_BOARD)
 rest = [r["id"] for r in out if r["id"] not in placed and r["f"] != "Хроника" and r["t"] not in ("Legends of Greyhawk", "Всички сесии")]
 if rest:
     nav.append(dict(t="Още", ids=rest))
@@ -260,6 +267,12 @@ if kk:
             for nm in names:
                 npcs.append(dict(n=nm, d=plain(c[1]), s=int(c[2]) if c[2].isdigit() else None, st=STATUS.get(c[3] if len(c) > 3 else "", ""), g=cur,
                                  img=portrait(nm + ".webp") or portrait(nm.split()[0] + ".webp")))
+
+stx = {r["s"]["n"]: r["txt"] for r in sessions}
+for n in npcs:
+    n["id"] = slug(n["n"])
+    k = n["n"].split()[0]
+    n["ss"] = sorted(s for s, tx in stx.items() if re.search(r"(?<!\w)" + re.escape(k[:max(4, len(k) - 2)]), tx)) if len(k) >= 3 else []
 
 # ---------- задачи, трофеи, цитати, слухове, днешна дата ----------
 quests = []
@@ -350,7 +363,7 @@ for r in sessions:
         if m:
             route.append(dict(s=r["s"]["n"], m=m["m"], x=m["x"], y=m["y"], n=m["n"]))
 
-data = dict(home=slug("Legends of Greyhawk"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
+data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -359,7 +372,7 @@ json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=F
 # ---------- кодът на сайта, плочките, музиката ----------
 for f in glob.glob(f"{ROOT}/site/*"):
     shutil.copy(f, OUT)
-shutil.copytree(f"{ROOT}/assets/tiles", OUT + "/t")
+shutil.copytree(f"{ROOT}/assets/tiles", OUT + "/t", ignore=lambda d, names: ["hommlet"] if os.path.samefile(d, f"{ROOT}/assets/tiles") else [])
 if os.path.isdir(f"{ROOT}/content/music"):
     shutil.copytree(f"{ROOT}/content/music", OUT + "/music")
 open(OUT + "/.nojekyll", "w").close()

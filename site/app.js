@@ -6,7 +6,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const view = $("view");
 let D = null, P = {}, MK = [], TL = null, spy = null, atlas = null;
 const PIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5z"/></svg>';
-const MAPS = { world: { label: "Фланаес", maxK: .9 }, environs: { label: "Регионът", maxK: 1.5 }, city: { label: "Градът", maxK: 1.5 }, hommlet: { label: "Хомлет", maxK: 1.5 } };
+const MAPS = { world: { label: "Фланаес", maxK: .9 }, environs: { label: "Регионът", maxK: 1.5 }, city: { label: "Градът", maxK: 1.5 } };
 
 // ---------- зареждане ----------
 async function getJSON(u) {
@@ -19,14 +19,16 @@ async function getJSON(u) {
 const V = "?v=" + (window.BUILD || Date.now());
 Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.json()), fetch("t/tiles.json").then(r => r.json())]).then(([d, m, t]) => {
   D = d; for (const p of d.pages) P[p.id] = p; MK = m.filter(x => MAPS[x.m]); TL = t;
+  D.route = d.route.filter(r => MAPS[r.m]);
   D.sessions = d.pages.filter(p => p.s).sort((a, b) => b.s.n - a.s.n);
   D.order = d.nav.flatMap(s => s.ids);
   const last = D.sessions[0]; D.newSince = last ? last.mt - 12 * 3600e3 : Infinity;
+  if (P[d.whos]) P[d.whos].t = "Познати лица";
   D.npcByName = new Map(); for (const n of d.npcs) D.npcByName.set(n.n.toLowerCase(), n);
   if (d.today) $("today").innerHTML = `Днес в света: <b>${esc(d.today)}</b>`;
   route();
 }).catch(e => { view.innerHTML = `<p class="loading">Не успях да заредя сайта: ${esc(e.message)}</p>` });
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); route() });
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
 const isNew = p => p && p.mt && p.mt >= D.newSince;
@@ -37,10 +39,11 @@ function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); a
 function route() {
   if (!D) return; leave();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); if (id === "vsichki-sesii") return showChron(); if (P[id]) return showPage(id, a) }
+  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); if (id === "vsichki-sesii") return showChron(); if (D.board[id]) return showBoard(D.board[id]); if (id === D.whos) return showFaces(); if (P[id]) return showPage(id, a) }
   if (h.startsWith("karta")) return showMap(h.slice(6));
   if (h.startsWith("geroi-")) return showHero(h.slice(6));
-  const V = { hronika: showChron, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), czitati: () => showBoard("czitati"), vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
+  if (h.startsWith("lice-")) return showFaces(h.slice(5));
+  const V = { hronika: showChron, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
   if (V[h]) return V[h]();
   showHome();
 }
@@ -56,7 +59,8 @@ function showHome() {
   const card = s => `<a class="card" href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a>`;
   const party = D.party.filter(h => h.статус === "в групата");
   const fresh = D.pages.filter(p => isNew(p) && p.id !== D.home && !p.s && p.id !== "vsichki-sesii");
-  const chaps = [["Кампанията", "Кого сте срещнали, какво е недовършено и кога какво се е случило.", D.nav[0]], ["Светът", "Свободният град, земите наоколо, боговете, гилдиите и държавите.", D.nav[1]], ["Правилата", "Правилата накратко, домашните правила, Downtime и цените.", D.nav[2]]];
+  const nv = t => D.nav.find(s => s.t === t);
+  const chaps = [["Кампанията", "Кого сте срещнали, какво е недовършено и кога какво се е случило.", nv("Кампанията"), 1], ["Светът", "Свободният град, земите наоколо, боговете и гилдиите.", nv("Светът"), 1], ["Държави и области", "Държавите около Грейхоук – всяка на отделна страница, отделно от града.", nv("Държави и области"), 0], ["Правилата", "Правилата накратко, домашните правила, Downtime и цените.", nv("Правилата"), 1]].filter(c => c[2]);
   const hom = MK.findIndex(m => m.m === "world" && m.n === "Хомлет");
   view.innerHTML = `
   <section class="band hero"><div class="wrap">
@@ -80,18 +84,18 @@ function showHome() {
   </div></section>
   <section class="band mapband" style="padding-top:0"><div class="wrap">
    <a class="frame" href="#karta${hom >= 0 ? "-world-" + hom : ""}" aria-label="Отвори картата при Хомлет"><img src="t/world/1/1-1.webp" alt="Картата на Фланаес около Нир Див" loading="lazy" style="object-position:30% 40%"></a>
-   <div><h2 class="sh">Картата на Фланаес</h2><hr class="rule"><p>Континентът, регионът около Грейхоук, самият град и село Хомлет – с всички общоизвестни места. Ромбчето значи, че мястото има статия в уикито. В хрониката картата сама следва пътя на групата.</p><a class="btn red" href="#karta">Отвори картата</a> <a class="btn" href="#hronika">Пътят на групата</a></div>
+   <div><h2 class="sh">Картата на Фланаес</h2><hr class="rule"><p>Континентът, регионът около Грейхоук, и самият град – с всички общоизвестни места. Ромбчето значи, че мястото има статия в уикито. В хрониката картата сама следва пътя на групата.</p><a class="btn red" href="#karta">Отвори картата</a> <a class="btn" href="#hronika">Пътят на групата</a></div>
   </div></section>
   ${fresh.length ? `<section class="band" style="padding-top:0"><div class="wrap"><h2 class="sh">Ново след последната сесия</h2><hr class="rule"><div class="chips">${fresh.map(p => `<a class="wl-chip" href="#p-${p.id}">${esc(p.t)}</a>`).join("")}</div></div></section>` : ""}
   <section class="band" style="padding-top:0"><div class="wrap">
    <h2 class="sh">Глави на книгата</h2><hr class="rule">
-   <div class="chap">${chaps.map(([t, d, s]) => `<section><h3><a href="#p-${s.ids[0]}">${t}</a></h3><p>${d}</p><ul>${s.ids.slice(1).map(i => `<li><a href="#p-${i}">${esc(P[i].t)}</a>${isNew(P[i]) ? NEW : ""}</li>`).join("")}</ul></section>`).join("")}</div>
+   <div class="chap">${chaps.map(([t, d, s, hub]) => `<section><h3><a href="#p-${s.ids[0]}">${t}</a></h3><p>${d}</p><ul>${s.ids.slice(hub).map(i => `<li><a href="#p-${i}">${esc(P[i].t)}</a>${isNew(P[i]) ? NEW : ""}</li>`).join("")}</ul></section>`).join("")}</div>
    <p class="foot">Съдържанието е от трезора на играчите. <a href="#kniga">Цялата хроника като книга за печат →</a></p>
   </div></section>`;
   scrollTo(0, 0);
 }
 function heroCard(h) {
-  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.жив ? h.жив : "стар другар"))}</div></div></a>`;
+  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.статус === "спътник" ? "спътник" : h.жив ? h.жив : "стар другар"))}</div></div></a>`;
 }
 
 // ---------- хроника на картата ----------
@@ -207,23 +211,56 @@ function showHero(id) {
   scrollTo(0, 0);
 }
 
+// ---------- познати лица (бившето „Кой кой е“) ----------
+const ST_LABEL = { "жив": "Жив", "мъртъв": "Мъртъв", "не се знае": "Не се знае" };
+function faceCard(n) {
+  return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(ST_LABEL[n.st] || n.st)}</span>` : ""}</div></a>`;
+}
+const F = { g: "", q: "" };
+function showFaces(openId) {
+  setTab("faces"); document.title = "Познати лица – Legends of Greyhawk";
+  const groups = [...new Set(D.npcs.map(n => n.g))];
+  if (!$("faces")) {
+    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали – приятели, врагове и такива, за които още не е ясно. Натисни портрет, за да прочетеш повече.</p></div><hr class="rule">
+     <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fg"><button data-g="" aria-pressed="true">Всички</button>${groups.map(g => `<button data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("")}</div></div>
+     <div id="faces"></div></div></section><dialog class="facedlg" id="fdlg" aria-labelledby="fdn"></dialog>`;
+    const draw = () => {
+      const q = norm(F.q.trim());
+      const html = groups.filter(g => !F.g || g === F.g).map(g => { const ls = D.npcs.filter(n => n.g === g && (!q || norm(n.n).includes(q))); return ls.length ? `<h2 class="hsec">${esc(g)} <small>${ls.length}</small></h2><hr class="rule"><div class="faces">${ls.map(faceCard).join("")}</div>` : "" }).join("");
+      $("faces").innerHTML = html || "<p>Няма такова лице.</p>";
+    };
+    $("fq").addEventListener("input", e => { F.q = e.target.value; draw() });
+    $("fg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.g = b.dataset.g; for (const x of $("fg").children) x.setAttribute("aria-pressed", x === b); draw() });
+    $("fdlg").addEventListener("close", () => { if (location.hash.startsWith("#lice-")) history.replaceState(null, "", "#lica") });
+    $("fdlg").addEventListener("click", e => { if (e.target === $("fdlg") || e.target.closest("[data-close]")) $("fdlg").close() });
+    draw(); scrollTo(0, 0);
+  }
+  const n = openId && D.npcs.find(x => x.id === openId), dlg = $("fdlg");
+  if (!n) { if (dlg.open) dlg.close(); return }
+  const hero = D.party.find(h => h.име === n.n);
+  dlg.innerHTML = `<button class="x" data-close aria-label="Затвори">✕</button><div class="fd">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}
+    <div><h2 id="fdn">${esc(n.n)}</h2><p class="meta">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(ST_LABEL[n.st] || n.st)}</span> ` : ""}${esc(n.g)}${n.s ? " · за пръв път в " + sesLink(n.s, "сесия " + n.s) : ""}</p>
+    <p class="fdesc">${esc(n.d)}</p>
+    ${n.ss.length ? `<h3>Споменат в сесии</h3><div class="sesschips">${n.ss.map(s => sesLink(s)).join("")}</div>` : ""}
+    ${hero ? `<p><a class="btn red" href="#geroi-${hero.id}">В залата на героите →</a></p>` : ""}</div></div>`;
+  if (!dlg.open) dlg.showModal();
+}
+
 // ---------- задачи, слухове, трофеи, цитати ----------
 function trophy(t) { return `<div class="troph"><div class="ic" aria-hidden="true">${esc(t.i)}</div><b>${esc(t.t)}</b><small>${esc(t.w)}</small><div class="sn">Сесия ${sesLink(t.s)}</div></div>` }
 function showBoard(which) {
-  setTab("board"); const tabs = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["trofei", "Трофеи"], ["czitati", "Златни цитати"]];
+  setTab("board"); const tabs = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["trofei", "Трофеи"]];
   document.title = tabs.find(t => t[0] === which)[1] + " – Legends of Greyhawk";
   const rot = i => `--r:${((i * 37) % 7 - 3) * .5}deg`;
   let body = "";
   if (which === "zadachi") {
     const main = D.quests.filter(q => q.k !== "leads"), leads = D.quests.find(q => q.k === "leads");
-    body = `<div class="board">${main.map((q, i) => `<article class="qcard ${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3><ul>${q.items.map(it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`).join("")}</ul></article>`).join("")}</div>
+    body = `<div class="board">${main.map((q, i) => `<article class="qcard q-${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3><ul>${q.items.map(it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`).join("")}</ul></article>`).join("")}</div>
      ${leads ? `<h2 class="hsec">Следи и дългове</h2><hr class="rule"><div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>` : ""}`;
   } else if (which === "sluhove") {
     let m = ""; body = `<div class="cork"><div class="rum">${D.rumors.map((r, i) => { const head = r.m !== m ? `<h3>${esc(r.m)}</h3>` : ""; m = r.m; return head + `<div class="note2" style="${rot(i)}"><b>${esc(r.d)}</b>${esc(r.t)}${r.w ? `<small>Чува се: ${esc(r.w)}</small>` : ""}</div>` }).join("")}</div></div><p class="foot">Не всичко, което се говори по кръчмите, е вярно.</p>`;
-  } else if (which === "trofei") {
-    body = `<div class="trophies">${D.trophies.map(trophy).join("")}</div>`;
   } else {
-    body = D.quotes.length ? `<div class="quotes" style="max-width:820px">${D.quotes.map(q => `<blockquote>${esc(q.q)}<cite>${esc(q.who)} · Сесия ${q.s}</cite></blockquote>`).join("")}</div><p class="foot">Добавяйте нови реплики в „Златни цитати“ след всяка сесия.</p>` : "<p>Още няма записани цитати.</p>";
+    body = `<div class="trophies">${D.trophies.map(trophy).join("")}</div>`;
   }
   view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${tabs.find(t => t[0] === which)[1]}</h1></div><nav class="subtabs" aria-label="Табло">${tabs.map(([k, t]) => `<a href="#${k}"${k === which ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${body}</div></section>`;
   scrollTo(0, 0);
