@@ -1,4 +1,5 @@
 // Legends of Greyhawk – сайтът за играчите. Всичко идва от data.json (сглобява го tools/build.py).
+document.documentElement.classList.add("js");
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
