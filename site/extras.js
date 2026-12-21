@@ -21,7 +21,7 @@ window.openRecap = function (D, n) {
     if (playing) timer = setTimeout(() => i < lines.length - 1 ? show(i + 1) : end(), Math.max(4500, lines[i].length * 62));
   };
   const end = () => { kick.textContent = "Следва…"; h2.style.opacity = 1; h2.textContent = "Сесия " + (s.s.n + 1); p.classList.add("out") };
-  const close = () => { clearTimeout(timer); cancelAnimationFrame(raf); audio?.pause(); el.remove(); document.documentElement.style.overflow = ""; removeEventListener("keydown", key) };
+  const close = () => { clearTimeout(timer); cancelAnimationFrame(raf); audio?.pause(); document.getElementById("tune")?.remove(); el.remove(); document.documentElement.style.overflow = ""; removeEventListener("keydown", key) };
   el.querySelector(".bar").addEventListener("click", e => {
     const a = e.target.closest("button")?.dataset.a; if (!a) return;
     if (a === "close") close();

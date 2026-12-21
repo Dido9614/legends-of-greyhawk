@@ -505,3 +505,12 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,s
 .tune iframe{display:block;width:100%;height:170px;border:0}
 .tune audio{display:block;width:100%}
 @media (max-width:640px){.tune{left:8px;right:8px;bottom:8px;width:auto}.tune iframe{height:120px}}
+
+/* в рекапа плейърът е малък и стои горе вдясно, под бутоните, за да не закрива текста */
+body:has(.cine) .tune{left:auto;right:16px;top:80px;bottom:auto;width:200px}
+body:has(.cine) .tune iframe{height:113px}
+body:has(.cine) .tune-h{padding:4px 4px 4px 8px}
+body:has(.cine) .tune-h button{min-width:36px;min-height:36px}
+.cine .bar span{display:flex;gap:4px}
+.cine .bar button{white-space:nowrap}
+@media (max-width:640px){.cine .bar{padding:16px 8px;gap:4px}.cine .bar button{padding:8px;min-width:36px;font-size:14px}}
