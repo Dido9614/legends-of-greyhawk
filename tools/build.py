@@ -667,7 +667,7 @@ threats = []
 for t in load("threats.json")["заплахи"]:
     fc = next((n for n in npcs if n["n"] == t.get("лице")), None)
     threats.append(dict(id=slug(t["име"]), n=t["име"], g=t["вид"], ic=ic(t["икона"]), c=t["цвят"], ss=t["сесии"], o=t["изход"], end=t["край"], d=t["опис"], know=t.get("знаем", []),
-                        img=portrait(t["име"] + ".webp") or (fc["img"] if fc else None), face=fc["id"] if fc else None, fx=fid.get(t.get("фракция")), **pin_of(t.get("място"), t["име"])))
+                        img=portrait(t["име"] + ".webp") or (fc["img"] if fc else None), face=fc["id"] if fc else None, art=ART.get(t["име"]) or (fc or {}).get("art"), fx=fid.get(t.get("фракция")), **pin_of(t.get("място"), t["име"])))
 GD = load("gods.json"); gods = []; gp = pages.get("Богове на Грейхоук")
 def god(name, epithet, group, key, realm="", folk="", sym="", d="", icon=None, x=None):
     x = x if x is not None else GD["богове"].get(key)

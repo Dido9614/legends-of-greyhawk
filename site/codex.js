@@ -26,7 +26,7 @@ window.makeCodex = E => {
       return shell(f, crest(f, 1), `<p class="fnick">${esc(f.nick)}</p><p class="ftags"><span class="st rel ${r[2]}">${r[1]}</span></p>`, row("Познати членове", String(f.who.length + h.length || "Няма")) + row("Първа среща", sesLink(f.h[0].s, "Сесия " + f.h[0].s)),
         `<p class="fdesc">${esc(f.d)}</p>${list("Какво знаете", f.know)}${story("Какво стана между вас", f.h)}${chips("Членове, които познавате", h.map(heroChip).join("") + faces(f.who))}`) },
     zaplahi: t => shell(t, plate(t, 1), `<p class="ftags"><span class="st rel ${OUT[t.o][1]}">${OUT[t.o][0]}</span></p>`, row("Вид", esc(t.g)) + row("Срещи", seen(t.ss)),
-        `<p class="fdesc">${esc(t.d)}</p><h3>Как завърши</h3><p>${esc(t.end)}</p>${list("Какво научихте", t.know)}${t.face ? chips("Досие", faces([t.face])) : ""}${t.fx ? chips("Фракция", facs([t.fx])) : ""}`),
+        `<p class="fdesc">${esc(t.d)}</p><h3>Как завърши</h3><p>${esc(t.end)}</p>${list("Какво научихте", t.know)}${t.face ? chips("Досие", faces([t.face])) : ""}${t.fx ? chips("Фракция", facs([t.fx])) : ""}${t.art ? `<p class="meta">Картина: ${esc(t.art)}</p>` : ""}`),
     bogove: g => shell(g, coin(g, 1), g.e ? `<p class="fnick">${esc(g.e)}</p>` : "", row("Сфера", esc(g.sf)) + row("Царство", esc(g.realm)) + row("Почитащи", esc(g.folk)) + row("Символ", esc(g.sym)),
         `${g.d ? `<p class="fdesc">${esc(g.d)}</p>` : ""}${story("Във вашата история", g.h) || "<p>Пътят ви още не се е пресичал с тази сила.</p>"}${chips("Свързани лица", faces(g.who))}${chips("Свързани фракции", facs(g.fx))}`)
   };
