@@ -549,6 +549,24 @@ for n in npcs:
 for k in set(FC) - {n["n"] for n in npcs}:
     print("досие без лице:", k)
 
+# ---------- посетени места (data/visited.json): непосетените остават само с име ----------
+VIS = {k: set(v) for k, v in load("visited.json")["места"].items()}
+for r in route:
+    VIS.setdefault(f"{r['m']}|{r['n']}", set()).add(r["s"])
+for k in set(VIS) - {f"{x['m']}|{x['n']}" for x in mk + quarters}:
+    print("посетено място без щифт:", k)
+for x in mk + quarters:
+    v = VIS.get(f"{x['m']}|{x['n']}")
+    if v:
+        x["v"] = sorted(v)
+    else:
+        if x.get("p"):
+            x["w"] = x["p"]
+            if x.get("a"):
+                x["wa"] = x["a"]
+        for k in ("s", "f", "p", "a"):
+            x.pop(k, None)
+
 data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))

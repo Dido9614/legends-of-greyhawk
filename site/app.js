@@ -166,9 +166,9 @@ function showPage(id, anchor) {
   for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
   if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");
   markNpcs(pr);
-  const here = MK.filter(m => m.p === id), pageLevel = [];
+  const here = MK.filter(m => (m.p || m.w) === id), pageLevel = [];
   for (const m of here) {
-    const hd = m.a && pr.querySelector("#" + CSS.escape(m.a));
+    const ma = m.a || m.wa, hd = ma && pr.querySelector("#" + CSS.escape(ma));
     if (hd && !hd.querySelector(".pinbtn")) { const b = document.createElement("a"); b.className = "pinbtn"; b.href = "#karta-" + m.m + "-" + MK.indexOf(m); b.innerHTML = PIN + "На картата"; hd.appendChild(b) }
     else if (!hd) pageLevel.push(m);
   }
@@ -458,9 +458,9 @@ const KIND = { City: "Град", Town: "Градче", Village: "Село", Port
 const FIELDS = ["Официално име", "Владетел", "Управление", "Основни селища", "Население", "Ресурси", "Уклон", "Съюзници", "Врагове"];
 const svg = g => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${G[g][2]}"/></svg>`;
 const gOf = m => T2G[m.t] || "civic";
-const M = { off: new Set(), offR: new Set(), q: "", route: false };
-const shown = m => !M.off.has(gOf(m)) && !(m.r && M.offR.has(m.r));
-const colOf = m => m.r ? D.regions[m.r] : G[gOf(m)][1];
+const M = { off: new Set(), offR: new Set(), q: "", route: false, seen: false };
+const shown = m => !(M.seen && !m.v) && !M.off.has(gOf(m)) && !(m.r && M.offR.has(m.r));
+const colOf = m => !m.v ? "var(--unseen)" : m.r ? D.regions[m.r] : G[gOf(m)][1];
 // статията за място от картата: цялата бележка или само разделът ѝ от пътеводителя
 function placeArticle(m) {
   const p = m.p && P[m.p]; if (!p) return null;
@@ -485,7 +485,7 @@ function showMap(arg) {
   view.innerHTML = `<div class="mapv"><aside class="mside" id="mside"><button class="msheet" id="msheet" aria-expanded="false" aria-controls="panel"><span class="mg" aria-hidden="true"></span><span id="mscount">Търси място</span><span class="chev" aria-hidden="true"></span></button><div class="mfind"><input id="mq" type="search" placeholder="Търси място…" autocomplete="off" aria-label="Търси място на картата"><div class="cats" id="cats"></div></div><div class="mscroll" id="panel"></div></aside><div id="stage"><div class="mapbar" id="mtabs">${Object.keys(MAPS).map(k => `<button data-m="${k}" aria-selected="false">${MAPS[k].label}</button>`).join("")}<button class="party" id="toParty">Къде са героите</button><button id="tRoute" aria-pressed="false">Пътят</button></div>
    <div class="zoom"><button id="zin" aria-label="Приближи">+</button><button id="zout" aria-label="Отдалечи">−</button><button id="zfit" aria-label="Цялата карта">⤢</button></div><div class="load" id="load" hidden></div></div></div>`;
   atlas = createAtlas($("stage"), { tiles: TL, maps: MAPS, onPin: m => openPlace(m), onLoad: left => { const l = $("load"); if (!l) return; l.hidden = !left; l.textContent = `Зареждам картата… остават ${left}` } });
-  const pins = () => MK.filter(shown).map(m => Object.assign(m, { cls: (gOf(m) === "adv" ? "adv " : "") + (m.p ? "wk" : ""), color: colOf(m), icon: svg(gOf(m)) }));
+  const pins = () => MK.filter(shown).map(m => Object.assign(m, { cls: (gOf(m) === "adv" ? "adv " : "") + (m.p ? "wk" : "") + (m.v ? "" : " un"), color: colOf(m), icon: svg(gOf(m)) }));
   atlas.setLabels(D.quarters);
   M.refresh = () => { atlas.setPins(pins()); renderCats(); };
   const setMap = k => { atlas.setMap(k); for (const b of $("mtabs").querySelectorAll("[data-m]")) b.setAttribute("aria-selected", b.dataset.m === k); M.refresh(); applyRoute(); renderList() };
@@ -494,7 +494,7 @@ function showMap(arg) {
   $("tRoute").onclick = () => { M.route = !M.route; applyRoute() };
   $("toParty").onclick = () => { const v = MK.find(m => m.m === "world" && m.n === "Хомлет"); if (v) { setMap("world"); openPlace(v, true) } };
   $("zin").onclick = () => atlas.zoomBy(1.6); $("zout").onclick = () => atlas.zoomBy(1 / 1.6); $("zfit").onclick = () => atlas.fit();
-  $("cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const S = b.dataset.r ? M.offR : M.off, g = b.dataset.r || b.dataset.g; S.has(g) ? S.delete(g) : S.add(g); M.refresh(); renderList() });
+  $("cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if ("seen" in b.dataset) { M.seen = !M.seen; M.refresh(); renderList(); return } const S = b.dataset.r ? M.offR : M.off, g = b.dataset.r || b.dataset.g; S.has(g) ? S.delete(g) : S.add(g); M.refresh(); renderList() });
   $("mq").addEventListener("input", e => { M.q = e.target.value; renderList() });
   const narrow = () => matchMedia("(max-width:860px)").matches;
   // на телефон полето с местата е прибрано надолу и се вдига при търсене или при избрано място
@@ -506,23 +506,24 @@ function showMap(arg) {
   $("stage").addEventListener("pointerdown", e => { down = { x: e.clientX, y: e.clientY } });
   $("stage").addEventListener("click", e => { if (!narrow() || !view.querySelector(".mapv.read") || e.target.closest(".pin,.qlabel,.zoom,.mapbar") || !down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 8) return; renderList(); sheet(false) });
   function renderCats() { const have = new Set(MK.filter(m => m.m === atlas.cur).map(gOf)); const hr = new Set(MK.filter(m => m.m === atlas.cur && m.r).map(m => m.r));
-    $("cats").innerHTML = Object.keys(D.regions).filter(r => hr.has(r)).map(r => `<button data-r="${esc(r)}" aria-pressed="${!M.offR.has(r)}"><i style="background:${D.regions[r]}"></i>${esc(r)}</button>`).join("") + (hr.size ? "" : Object.keys(G).filter(g => have.has(g)).map(g => `<button data-g="${g}" aria-pressed="${!M.off.has(g)}"><i style="background:${G[g][1]}">${svg(g)}</i>${G[g][0]}</button>`).join("")) }
+    $("cats").innerHTML = `<button data-seen aria-pressed="${M.seen}">Само посетените</button>` + Object.keys(D.regions).filter(r => hr.has(r)).map(r => `<button data-r="${esc(r)}" aria-pressed="${!M.offR.has(r)}"><i style="background:${D.regions[r]}"></i>${esc(r)}</button>`).join("") + (hr.size ? "" : Object.keys(G).filter(g => have.has(g)).map(g => `<button data-g="${g}" aria-pressed="${!M.off.has(g)}"><i style="background:${G[g][1]}">${svg(g)}</i>${G[g][0]}</button>`).join("")) }
   function renderList() {
     atlas.select(null); $("mside").classList.remove("open"); view.querySelector(".mapv").classList.remove("read"); const qq = M.q.trim().toLowerCase(), seen = new Set();
     const items = (qq ? MK.filter(m => m.n.toLowerCase().includes(qq) && shown(m)) : MK.filter(m => m.m === atlas.cur && shown(m))).filter(m => { const k = m.m + "|" + m.n; if (seen.has(k)) return false; seen.add(k); return true }).sort((a, b) => a.n.localeCompare(b.n, "bg"));
     $("mscount").textContent = qq ? `Търси място · ${items.length} намерени` : `Търси място · ${items.length} на тази карта`;
-    $("panel").innerHTML = `<p class="count">${qq ? `${items.length} намерени на всички карти` : `${items.length} места на тази карта`} · <span style="color:var(--red)">◆</span> има статия в уикито</p><ul class="mlist">${items.map(m => `<li><button data-i="${MK.indexOf(m)}">${m.p ? '<span class="w"></span>' : ""}${esc(m.n)}<small>${qq && m.m !== atlas.cur ? MAPS[m.m].label : esc(m.r && m.t === "Region" ? m.r.replace(/ ?Фланаес| ?Старият /g, "") : KIND[m.t] || "")}</small></button></li>`).join("")}</ul><p class="mnote">На картата са само общоизвестни сведения – каквото знае всеки пътешественик. Останалото предстои да откриете.</p>`;
+    $("panel").innerHTML = `<p class="count">${qq ? `${items.length} намерени на всички карти` : `${items.length} места на тази карта`} · посетени ${items.filter(m => m.v).length}</p><ul class="mlist">${items.map(m => `<li><button data-i="${MK.indexOf(m)}"${m.v ? "" : ` class="un"`}>${m.p ? '<span class="w"></span>' : ""}${esc(m.n)}<small>${qq && m.m !== atlas.cur ? MAPS[m.m].label : esc(m.r && m.t === "Region" ? m.r.replace(/ ?Фланаес| ?Старият /g, "") : KIND[m.t] || "")}</small></button></li>`).join("")}</ul><p class="mnote">Сивите места още не сте ги посещавали. Какво има там, се разкрива, когато стигнете до тях.</p>`;
   }
   function openPlace(m, fly) {
     const side = $("mside"), g = gOf(m), f = m.f || {}, art = placeArticle(m);
     side.classList.add("open"); view.querySelector(".mapv").classList.add("read"); sheet(true); atlas.select(m.t === "Quarter" ? null : m);
     const lead = m.s && !(art && art.txt.includes(m.s.slice(0, 60))) ? `<p class="lead">${esc(m.s)}</p>` : "";
-    $("panel").innerHTML = `<div class="mcard${m.b ? " hasb" : ""}"><button class="mback back">${narrow() ? "✕ Затвори" : "← Всички места"}</button>${m.b || m.c ? `<div class="mban${m.c ? " wc" : ""}">${m.b ? `<img class="mhero" src="banners/${esc(m.b)}" width="1200" height="380" alt="">` : ""}${m.c ? `<img class="mcrest" src="crests/${esc(m.c)}" alt="Герб: ${esc(m.n)}">` : ""}</div>` : ""}<h2>${esc(m.n)}</h2><div class="kind">${m.t === "Quarter" ? "" : `<i style="background:${colOf(m)}">${svg(g)}</i>`}${esc(KIND[m.t] || "")} · ${esc(m.r || MAPS[m.m].label)}</div>
-     ${lead || (art ? "" : `<p class="mnote" style="border:0;padding:0">Знае се само името – засега.</p>`)}
+    $("panel").innerHTML = `<div class="mcard${m.b ? " hasb" : ""}"><button class="mback back">${narrow() ? "✕ Затвори" : "← Всички места"}</button>${m.b || m.c ? `<div class="mban${m.c ? " wc" : ""}${m.v ? "" : " un"}">${m.b ? `<img class="mhero" src="banners/${esc(m.b)}" width="1200" height="380" alt="">` : ""}${m.c ? `<img class="mcrest" src="crests/${esc(m.c)}" alt="Герб: ${esc(m.n)}">` : ""}</div>` : ""}<h2>${esc(m.n)}</h2><div class="kind">${m.t === "Quarter" ? "" : `<i style="background:${colOf(m)}">${svg(g)}</i>`}${esc(KIND[m.t] || "")} · ${esc(m.r || MAPS[m.m].label)}</div>
+     ${m.v ? `<p class="mseen"><span>Били сте тук</span>${m.v.map(n => sesLink(n, "Сесия " + n)).join("")}</p>` : `<div class="munseen"><b>Още не сте били тук</b><p>Какво има на това място, ще разберете, когато стигнете до него.</p></div>`}
+     ${lead || (art || !m.v ? "" : `<p class="mnote" style="border:0;padding:0">Знае се само името – засега.</p>`)}
      ${FIELDS.some(k => f[k]) && !(art && art.html.includes("<table")) ? (dl => art ? `<details class="mfacts"><summary>Накратко: владетел, население, съюзници</summary>${dl}</details>` : dl)(`<dl>${FIELDS.filter(k => f[k]).map(k => `<dt>${k}</dt><dd>${esc(f[k])}</dd>`).join("")}</dl>`) : ""}
      ${art && art.img ? `<img class="mpic" src="${esc(art.img)}" alt="" loading="lazy">` : ""}
      ${art ? `<div class="mart prose nodrop">${art.html}</div>` : ""}
-     ${(ls => ls.length ? `<h3>Лица, свързани с мястото</h3><div class="fchips">${ls.map(faceChip).join("")}</div>` : "")(D.npcs.filter(n => n.mk === MK.indexOf(m)))}
+     ${(ls => ls.length ? `<h3>Лица, свързани с мястото</h3><div class="fchips">${ls.map(faceChip).join("")}</div>` : "")(m.v ? D.npcs.filter(n => n.mk === MK.indexOf(m)) : [])}
      <div class="acts">${placeTune(m) ? `<button class="btn" data-tune="${esc(m.n)}">♪ Музиката на мястото</button>` : ""}${m.g && MAPS[m.g] ? `<button class="btn red" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}${art ? `<a class="btn" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Отвори в уикито</a>` : ""}</div></div>`;
     $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6)); else atlas.keep(m.x, m.y);
   }
