@@ -280,35 +280,53 @@ function showHistory() {
 function faceCard(n) {
   return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}</div></a>`;
 }
-const F = { g: "", q: "" };
+const F = { g: "", q: "", st: "" };
+// досието: банер и портрет отгоре, картон със сведенията отстрани, историята до него
+const REL = { "спътник": "ally", "съюзник": "ally", "познат": "known", "съмнителен": "", "враг": "foe" };
+const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
+const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : ""}${esc(h.име)}</a>`;
+function dossier(n) {
+  const f = n.f || {}, m = n.mk !== undefined ? MK[n.mk] : null, self = D.party.find(h => h.име === n.n), q = n.q !== undefined ? D.quests[n.q] : null;
+  const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
+  const rel = [...(f.герои || []).map(x => D.party.find(h => h.име === x)).filter(Boolean).map(heroChip), ...(n.rel || []).map(id => D.npcs.find(x => x.id === id)).filter(Boolean).map(faceChip)];
+  const said = D.quotes.filter(x => x.who === n.n);
+  return `<button class="x" data-close aria-label="Затвори">✕</button>${m && m.b ? `<img class="fban" src="banners/${esc(m.b)}" width="1200" height="380" alt="">` : ""}
+   <div class="fd${m && m.b ? " hasb" : ""}"><aside class="fside">${n.img ? `<img class="fpic" src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}</aside>
+    <header class="fhead"><h2 id="fdn">${esc(n.n)}</h2>${f.прозвище ? `<p class="fnick">${esc(f.прозвище)}</p>` : ""}<p class="ftags">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}${f.отношение ? `<span class="st rel ${REL[f.отношение] || ""}">${esc(f.отношение[0].toUpperCase() + f.отношение.slice(1))}</span>` : ""}${f.бележка ? `<span class="meta">${esc(f.бележка)}</span>` : ""}</p></header>
+    <div class="ffacts"><dl>${row("Раса", esc(f.раса))}${row("Занимание", esc(f.занимание))}${row("Фракция", esc(f.фракция))}${row("Къде е", esc(f.къде))}${row("Първа поява", n.ss[0] ? sesLink(n.ss[0], "Сесия " + n.ss[0]) : n.s ? sesLink(n.s, "Сесия " + n.s) : "")}</dl>${m ? `<a class="btn" href="#karta-${m.m}-${n.mk}">Покажи на картата</a>` : ""}</div>
+    <div class="fbody"><p class="fdesc">${esc(n.d)}</p>
+    ${f.знаем ? `<h3>Какво знаем</h3><ul class="fknow">${f.знаем.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${n.mt && n.mt.length ? `<h3>Срещите ни</h3><ol class="fmeet">${n.mt.map(x => `<li>${sesLink(x.s)}<span>${esc(x.t)}</span></li>`).join("")}</ol>` : ""}
+    ${said.length ? `<h3>Казано</h3>${said.map(x => `<blockquote>${esc(x.q)}</blockquote>`).join("")}` : ""}
+    ${q ? `<h3>Отворена нишка</h3><ul class="fknow">${q.items.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul><p><a href="#zadachi">Към задачите →</a></p>` : ""}
+    ${rel.length ? `<h3>Свързани лица</h3><div class="fchips">${rel.join("")}</div>` : ""}
+    ${self ? `<p><a class="btn red" href="#geroi-${self.id}">В залата на героите →</a></p>` : ""}${n.art ? `<p class="meta">Картина: ${esc(n.art)}</p>` : ""}</div></div>`;
+}
 function showFaces(openId) {
   setTab("faces"); document.title = "Познати лица – Legends of Greyhawk";
-  const NPCS = D.npcs.filter(n => !n.minor), groups = [...new Set(NPCS.map(n => n.g))];
+  const dead = n => n.st === "мъртъв", last = n => n.ss.length ? n.ss[n.ss.length - 1] : 0;
+  const NPCS = [...D.npcs].sort((a, b) => dead(a) - dead(b) || !a.img - !b.img || last(b) - last(a) || a.n.localeCompare(b.n, "bg")), groups = ["Спътници", "Съюзници", "Познати", "Съмнителни", "Врагове"].filter(g => NPCS.some(n => n.g === g));
   if (!$("faces")) {
-    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали – приятели, врагове и такива, за които още не е ясно. Натисни портрет, за да прочетеш повече.</p></div><hr class="rule">
-     <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fg"><button data-g="" aria-pressed="true">Всички</button>${groups.map(g => `<button data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("")}</div></div>
+    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали, подредени по това какви са ви. Натисни портрет, за да отвориш досието.</p></div><hr class="rule">
+     <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fg"><button data-g="" aria-pressed="true">Всички</button>${groups.map(g => `<button data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("")}</div><div class="fgroups" id="fs" aria-label="Състояние">${[["", "Живи и мъртви"], ["жив", "Живи"], ["мъртъв", "Мъртви"], ["не се знае", "Не се знае"]].map(([k, t]) => `<button data-st="${k}" aria-pressed="${k === F.st}">${t}</button>`).join("")}</div></div>
      <div id="faces"></div></div></section><dialog class="facedlg" id="fdlg" aria-labelledby="fdn"></dialog>`;
     const draw = () => {
       const q = norm(F.q.trim());
-      const html = groups.filter(g => !F.g || g === F.g).map(g => { const ls = NPCS.filter(n => n.g === g && (!q || norm(n.n).includes(q))); return ls.length ? `<h2 class="hsec">${esc(g)} <small>${ls.length}</small></h2><hr class="rule"><div class="faces">${ls.map(faceCard).join("")}</div>` : "" }).join("");
+      const html = groups.filter(g => !F.g || g === F.g).map(g => { const ls = NPCS.filter(n => n.g === g && (!F.st || n.st === F.st) && (!q || norm(n.n).includes(q))); return ls.length ? `<h2 class="hsec">${esc(g)} <small>${ls.length}</small></h2><hr class="rule"><div class="faces">${ls.map(faceCard).join("")}</div>` : "" }).join("");
       $("faces").innerHTML = html || "<p>Няма такова лице.</p>";
     };
     $("fq").addEventListener("input", e => { F.q = e.target.value; draw() });
     $("fg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.g = b.dataset.g; for (const x of $("fg").children) x.setAttribute("aria-pressed", x === b); draw() });
+    $("fs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.st = b.dataset.st; for (const x of $("fs").children) x.setAttribute("aria-pressed", x === b); draw() });
     $("fdlg").addEventListener("close", () => { if (location.hash.startsWith("#lice-")) history.replaceState(null, "", "#lica") });
     $("fdlg").addEventListener("click", e => { if (e.target === $("fdlg") || e.target.closest("[data-close]")) $("fdlg").close() });
     draw(); scrollTo(0, 0);
   }
   const n = openId && NPCS.find(x => x.id === openId), dlg = $("fdlg");
   if (!n) { if (dlg.open) dlg.close(); return }
-  const hero = D.party.find(h => h.име === n.n);
-  dlg.innerHTML = `<button class="x" data-close aria-label="Затвори">✕</button><div class="fd">${n.img ? `<img src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}
-    <div><h2 id="fdn">${esc(n.n)}</h2><p class="meta">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}${esc(n.g)}${n.s ? " · за пръв път в " + sesLink(n.s, "сесия " + n.s) : ""}</p>
-    <p class="fdesc">${esc(n.d)}</p>
-    ${n.ss.length ? `<h3>Появява се в сесии</h3><div class="sesschips">${n.ss.map(s => sesLink(s)).join("")}</div>` : ""}
-    ${n.art ? `<p class="meta">Картина: ${esc(n.art)}</p>` : ""}
-    ${hero ? `<p><a class="btn red" href="#geroi-${hero.id}">В залата на героите →</a></p>` : ""}</div></div>`;
+  dlg.innerHTML = dossier(n);
   if (!dlg.open) dlg.showModal();
+  dlg.scrollTop = 0;
 }
 
 // ---------- задачи, слухове, трофеи, цитати ----------
@@ -375,7 +393,7 @@ function preview(id, a) {
   const txt = nodes.map(n => `<p>${esc(n.textContent.trim().slice(0, 420))}</p>`).join("");
   return `<h5>${esc(start ? start.textContent.replace("На картата", "") : p.s ? p.s.name : p.t)}</h5>${txt || `<p>${esc(p.txt.slice(0, 380))}…</p>`}`;
 }
-function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(n.img)}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p></div></div>` }
+function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(n.img)}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p><a href="#lice-${n.id}">Към досието →</a></div></div>` }
 function showPop(a, h) {
   pop.innerHTML = h; pop.hidden = false; const r = a.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
   let x = Math.min(innerWidth - w - 12, Math.max(12, r.left)); let y = r.bottom + 10; if (y + ht > innerHeight - 8) y = r.top - ht - 10;
@@ -504,6 +522,7 @@ function showMap(arg) {
      ${FIELDS.some(k => f[k]) && !(art && art.html.includes("<table")) ? (dl => art ? `<details class="mfacts"><summary>Накратко: владетел, население, съюзници</summary>${dl}</details>` : dl)(`<dl>${FIELDS.filter(k => f[k]).map(k => `<dt>${k}</dt><dd>${esc(f[k])}</dd>`).join("")}</dl>`) : ""}
      ${art && art.img ? `<img class="mpic" src="${esc(art.img)}" alt="" loading="lazy">` : ""}
      ${art ? `<div class="mart prose nodrop">${art.html}</div>` : ""}
+     ${(ls => ls.length ? `<h3>Лица, свързани с мястото</h3><div class="fchips">${ls.map(faceChip).join("")}</div>` : "")(D.npcs.filter(n => n.mk === MK.indexOf(m)))}
      <div class="acts">${placeTune(m) ? `<button class="btn" data-tune="${esc(m.n)}">♪ Музиката на мястото</button>` : ""}${m.g && MAPS[m.g] ? `<button class="btn red" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}${art ? `<a class="btn" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Отвори в уикито</a>` : ""}</div></div>`;
     $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6)); else atlas.keep(m.x, m.y);
   }

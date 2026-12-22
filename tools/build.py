@@ -284,6 +284,7 @@ def st_label(nm, st):
     return w[1 if nm in SHE else 2 if nm in THEY else 0] if w else (st[:1].upper() + st[1:])
 ART = load("art_credits.json")["автори"]
 KEEP_FACES = {"Ренуик", "Дардю Прокудения", "Гарик Кейпшмолик", "Деридер Фаншен"}
+REMOVED = {"Боби-Джон", "Конг"}  # махнати от сайта по желание на DM-а
 HIDE_FACES = {"Олаф и Сиван Ал-Азул", "Фиджет", "Боби-Джон", "Конг", "Рилард Старши", "Еликс Светеца", "Гуиш", "Мортиша", "Шарвин Хюкрел"}
 # лица, които ги няма в „Кой кой е“, но трябва да са в „Лица“ (data/faces_extra.json)
 for x in load("faces_extra.json").get("лица", []):
@@ -497,6 +498,53 @@ for x in mk + quarters:
         print("място без банер:", k)
     if x["m"] in ("world", "environs") and x["n"] in BN["гербове"]:
         x["c"] = BN["гербове"][x["n"]]
+
+# ---------- досиета на лицата (data/faces.json) ----------
+FC = load("faces.json")["лица"]
+REL = {"спътник": "Спътници", "съюзник": "Съюзници", "познат": "Познати", "съмнителен": "Съмнителни", "враг": "Врагове"}
+for nm, f in FC.items():  # лица от хрониката, които ги няма в „Кой кой е“
+    if not any(n["n"] == nm for n in npcs):
+        w = ST_WORD.get(f["състояние"]); g = {"ж": 1, "мн": 2}.get(f.get("род"), 0)
+        npcs.append(dict(n=nm, d=f["опис"], s=None, st=f["състояние"], g="", img=portrait(nm + ".webp"), id=slug(nm), ss=[], minor=True,
+                         sl=w[g] if w else "Не се знае"))
+def told(h):
+    """Изреченията от рекапа без заглавията и без карето „Накратко“."""
+    h = re.split(r"📌", h)[0]
+    h = re.sub(r"<h[1-6].*?</h[1-6]>|<p>\s*(?:<strong>)?[^\w\s<„(–-][^<]*<strong>.*?</p>", " ", h, flags=re.S)
+    t = html.unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(?:p|li)>", " ", h)))
+    return [x.strip() for x in re.split(r"(?<=[.!?…])\s+", re.sub(r"\s+", " ", t)) if len(x) > 30]
+TOLD = {r["s"]["n"]: told(r["html"]) for r in sessions}
+npcs = [n for n in npcs if n["n"] not in REMOVED]
+for n in npcs:  # авторите и за новите лица
+    if n["n"] in ART and n["img"]:
+        n["art"] = ART[n["n"]]
+for n in npcs:
+    f = FC.get(n["n"], {})
+    if f.get("състояние"):
+        n["st"] = f["състояние"]; w = ST_WORD.get(n["st"]); n["sl"] = w[{"ж": 1, "мн": 2}.get(f.get("род"), 1 if n["n"] in SHE else 0)] if w else "Не се знае"
+    if n["n"] in FC or not n["minor"]:
+        k = n["n"].split()[0]
+        rx = re.compile(f.get("търси") or r"(?<!\w)" + re.escape(k[:max(4, len(k) - 2)]))
+        meet = {s: next((x for x in tt if rx.search(x)), None) for s, tt in TOLD.items() if f.get("търси") or s in n["ss"]}
+        meet.update({int(s): t for s, t in f.get("срещи", {}).items()})
+        if "срещи" in f:
+            meet = {s: t for s, t in meet.items() if str(s) in f["срещи"]}
+        n["mt"] = [dict(s=s, t=t) for s, t in sorted(meet.items()) if t]
+        n["ss"] = sorted({m["s"] for m in n["mt"]} | (set() if "срещи" in f else set(n["ss"])))
+    if not f:
+        print("лице без досие:", n["n"])
+    n["g"] = REL[f.get("отношение", "познат")]
+    if f:
+        n["d"] = f.get("опис", n["d"])
+        n["f"] = {k: f[k] for k in ("прозвище", "раса", "занимание", "фракция", "къде", "отношение", "бележка", "знаем", "герои") if f.get(k)}
+        n["rel"] = [next(x["id"] for x in npcs if x["n"] == r) for r in f.get("свързани", [])]
+        if f.get("място"):
+            mm, _, nm = f["място"].partition("|")
+            n["mk"] = next(i for i, x in enumerate(mk) if x["m"] == mm and x["n"] == nm)
+        if f.get("задача"):
+            n["q"] = next(i for i, q in enumerate(quests) if f["задача"] in q["t"])
+for k in set(FC) - {n["n"] for n in npcs}:
+    print("досие без лице:", k)
 
 data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
