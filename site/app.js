@@ -25,6 +25,7 @@ Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.jso
   const last = D.sessions[0]; D.newSince = last ? last.mt - 12 * 3600e3 : Infinity;
   if (P[d.whos]) P[d.whos].t = "Познати лица";
   D.npcByName = new Map(); for (const n of d.npcs) D.npcByName.set(n.n.toLowerCase(), n);
+  More.init();
   if (d.today) $("today").innerHTML = `Днес в света: <b>${esc(d.today)}</b>`;
   route();
 }).catch(e => { view.innerHTML = `<p class="loading">Не успях да заредя сайта: ${esc(e.message)}</p>` });
@@ -34,13 +35,13 @@ document.addEventListener("keydown", e => {
   const a = document.querySelector(".crumb .snav a" + (e.key === "ArrowLeft" ? ":first-child" : ":last-child"));
   if (a && a.textContent.includes(e.key === "ArrowLeft" ? "←" : "→")) location.hash = a.getAttribute("href");
 });
-window.addEventListener("hashchange", () => { const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); const cx = Codex.match(h.slice(1)); if (cx && Codex.on === cx[0] && $("cxl")) return Codex.open(cx[1]); route() });
+window.addEventListener("hashchange", () => { More.moved(); const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); const cx = Codex.match(h.slice(1)); if (cx && Codex.on === cx[0] && $("cxl")) return Codex.open(cx[1]); route() });
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
 const isNew = p => p && p.mt && p.mt >= D.newSince && (!p.s || p.s.n === D.sessions[0].s.n);
 const NEW = '<span class="newb">Ново</span>';
 
-function setTab(v) { document.body.dataset.v = v || ""; for (const a of $("tabs").children) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
+function setTab(v) { document.body.dataset.v = v || ""; for (const a of [...$("tabs").children, ...$("dock").querySelectorAll("a")]) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
 function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); atlas = null; $("prog").style.width = 0 }
 function route() {
   if (!D) return; leave();
@@ -50,6 +51,8 @@ function route() {
   if (h.startsWith("geroi-")) return showHero(h.slice(6));
   if (h.startsWith("lice-")) return showFaces(h.slice(5));
   const cx = Codex.match(h); if (cx) return Codex.show(...cx);
+  if (h === "propusnah" || h.startsWith("propusnah-")) return More.missed(+h.slice(10) || 0);
+  if (h === "chisla") return More.stats();
   const V = { hronika: showChron, letopis: showLetopis, hronologiya: showHistory, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
   if (V[h]) return V[h]();
   showHome();
@@ -73,7 +76,7 @@ function showHome() {
   <section class="band hero"><div class="wrap">
    <div><h1>Легендите на Грейхоук</h1><p class="sub">Годината е 576 CY. Всичко, което героите знаят за Свободния град и земите около него – събрано в една книга.</p>
     <div class="note"><h3>Преди следващата сесия</h3>${nextHTML}</div>
-    <div class="acts"><button class="btn red" data-recap="${last.s.n}">▶ Пусни рекапа</button><a class="btn" href="#p-${last.id}">Прочети сесия ${last.s.n}</a><a class="btn" href="#hronika">Хрониката на картата</a></div></div>
+    <div class="acts"><button class="btn red" data-recap="${last.s.n}">▶ Пусни рекапа</button><a class="btn" href="#p-${last.id}">Прочети сесия ${last.s.n}</a><a class="btn" href="#propusnah">Какво пропуснах?</a><a class="btn" href="#hronika">Хрониката на картата</a></div></div>
    <figure class="frame latest" style="margin:0"><span class="tag">Сесия ${last.s.n}</span>${last.s.img ? `<img src="${esc(last.s.img)}" alt="${esc(last.s.name)}">` : ""}<figcaption><b>${esc(last.s.name)}</b>${esc(last.s.played)}${last.s.world ? " · " + esc(last.s.world) : ""}</figcaption></figure>
   </div></section>
   <section class="band" style="padding-top:0"><div class="wrap" style="max-width:980px">
@@ -135,7 +138,7 @@ function showChron() {
 // ---------- страница от уикито ----------
 function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
 function showPage(id, anchor) {
-  const p = P[id]; setTab("wiki"); document.title = p.t + " – Legends of Greyhawk";
+  const p = P[id]; setTab(p.s ? "chron" : "wiki"); document.title = p.t + " – Legends of Greyhawk";
   const sec = p.s ? null : sectionOf(id);
   const grp = (t, ids, open) => `<details${open ? " open" : ""}><summary>${esc(t)}</summary><ul>${ids.map(i => `<li><a href="#p-${i}"${i === id ? ' aria-current="page"' : ""}>${esc(P[i].s ? P[i].s.n + ". " + P[i].s.name : P[i].t)}${isNew(P[i]) ? NEW : ""}</a></li>`).join("")}</ul></details>`;
   const tocHTML = `<h4>Съдържание</h4>` + D.nav.map(s => grp(s.t, s.ids, s.ids.includes(id))).join("") + grp("Сесии", D.sessions.map(s => s.id), !!p.s);
@@ -166,7 +169,7 @@ function showPage(id, anchor) {
   }
   for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
   if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");
-  markNpcs(pr);
+  if (!p.s) markNpcs(pr);
   const here = MK.filter(m => (m.p || m.w) === id), pageLevel = [];
   for (const m of here) {
     const ma = m.a || m.wa, hd = ma && pr.querySelector("#" + CSS.escape(ma));
@@ -287,6 +290,7 @@ const REL = { "спътник": "ally", "съюзник": "ally", "познат"
 const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
 const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : ""}${esc(h.име)}</a>`;
 const Codex = window.makeCodex({ get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab });
+const More = window.makeMore({ get D() { return D }, get MK() { return MK }, $, view, esc, sesLink, sessByN, faceCard, faceChip, setTab, Codex, dossier: n => dossier(n), hidePop: () => hidePop(), board: () => BOARD });
 function dossier(n) {
   const f = n.f || {}, m = n.mk !== undefined ? MK[n.mk] : null, self = D.party.find(h => h.име === n.n), q = n.q !== undefined ? D.quests[n.q] : null;
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
@@ -333,8 +337,9 @@ function showFaces(openId) {
 
 // ---------- задачи, слухове, трофеи, цитати ----------
 function trophy(t) { return `<div class="troph"><div class="ic" aria-hidden="true">${esc(t.i)}</div><b>${esc(t.t)}</b><small>${esc(t.w)}</small><div class="sn">Сесия ${sesLink(t.s)}</div></div>` }
+const BOARD = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["trofei", "Трофеи"], ["chisla", "В числа"]];
 function showBoard(which) {
-  setTab("board"); const tabs = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["trofei", "Трофеи"]];
+  setTab("board"); const tabs = BOARD;
   document.title = tabs.find(t => t[0] === which)[1] + " – Legends of Greyhawk";
   const rot = i => `--r:${((i * 37) % 7 - 3) * .5}deg`;
   let body = "";
@@ -347,7 +352,7 @@ function showBoard(which) {
   } else {
     body = `<div class="trophies">${D.trophies.map(trophy).join("")}</div>`;
   }
-  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${tabs.find(t => t[0] === which)[1]}</h1></div><nav class="subtabs" aria-label="Табло">${tabs.map(([k, t]) => `<a href="#${k}"${k === which ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${body}</div></section>`;
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${tabs.find(t => t[0] === which)[1]}</h1></div><nav class="subtabs cxtabs" aria-label="Табло">${tabs.map(([k, t]) => `<a href="#${k}"${k === which ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${body}</div></section>`;
   scrollTo(0, 0);
 }
 
@@ -403,6 +408,7 @@ function showPop(a, h) {
 }
 if (matchMedia("(hover:hover) and (pointer:fine)").matches) {
   document.addEventListener("pointerover", e => {
+    const nl = e.target.closest("a.nl[href^='#lice-']"); if (nl) { const n = D.npcs.find(x => "#lice-" + x.id === nl.getAttribute("href")); clearTimeout(popT); if (n) popT = setTimeout(() => showPop(nl, npcCard(n)), 350); return }
     const s = e.target.closest(".npc"); if (s) { clearTimeout(popT); popT = setTimeout(() => showPop(s, npcCard(D.npcByName.get(s.dataset.npc.toLowerCase()))), 250); return }
     const a = e.target.closest("a.wl, a.wl-chip, .chap a, .pager a"); if (!a) return;
     const m = (a.getAttribute("href") || "").match(/^#p-([a-z0-9-]+?)(?:--([a-z0-9-]+))?$/); if (!m) return;

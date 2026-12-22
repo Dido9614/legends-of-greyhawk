@@ -1,7 +1,7 @@
 # Сглобява сайта за играчите от бележките в content/ и данните в data/.
 # Пуска се от GitHub Actions при всяко качване; може и на ръка:  python tools/build.py
 # Изход: папка _site/ (тя се качва в GitHub Pages).
-import re, json, os, glob, shutil, html, subprocess, time
+import re, json, os, sys, glob, shutil, html, subprocess, time
 from urllib.parse import unquote
 from markdown_it import MarkdownIt
 
@@ -699,7 +699,83 @@ with open(OUT + "/icons.svg", "w", encoding="utf-8") as fo:
 if gp and gods:
     LOCK[slug("Богове на Грейхоук")] = "bogove"
 
-data = dict(factions=factions, threats=threats, gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
+# ---------- живите имена в рекапите ----------
+LK = load("links.json")
+SOLO = {"сър", "лорд", "барон", "стария", "майка", "червеният", "двойникът", "ледения", "скръбния", "лъжливият", "пиратската", "калиграф"}
+def forms(w):
+    return re.escape(w[:-1] if w[-1] in "аеиоуя" else w) + "[а-я]{0,3}"
+def name_rx(nm):
+    if nm in LK["лица"]:
+        return LK["лица"][nm]
+    w = nm.split()
+    if w[0].lower() in SOLO:
+        return r"\s+".join(map(re.escape, w))
+    return forms(w[0]) + "".join(r"(?:\s+" + forms(x) for x in w[1:]) + ")?" * (len(w) - 1)
+rx_of = lambda p: re.compile(r"(?<![\w-])(?:%s)(?![\w-])" % p)
+rec_no = lambda s, k: next((x for x in s if x == k), None)
+TG = []  # (сесии, шаблон, адрес)
+for n in npcs:
+    if not n["minor"] or n["n"] in FC:
+        TG.append((set(n["ss"]), rx_of(name_rx(n["n"])), "lice-" + n["id"], n["n"]))
+for t in threats:
+    if not t["face"] or t["n"] == "Култистите край Нулб":
+        if t["n"] in LK["заплахи"]: TG.append((set(t["ss"]), rx_of(LK["заплахи"][t["n"]]), "zaplaha-" + t["id"], t["n"]))
+        else: print("заплаха без шаблон в links.json:", t["n"])
+for f in factions:
+    if f["n"] in LK["фракции"]: TG.append(({x["s"] for x in f["h"]}, rx_of(LK["фракции"][f["n"]]), "frakciya-" + f["id"], f["n"]))
+for g in gods:
+    if g["h"] and g["n"] in LK["богове"]: TG.append(({x["s"] for x in g["h"]}, rx_of(LK["богове"][g["n"]]), "bog-" + g["id"], g["n"]))
+for k, p in LK["места"].items():
+    i = keys.get(k)
+    if i is None: print("място без щифт в links.json:", k)
+    elif mk[i].get("v"): TG.append((set(mk[i]["v"]), rx_of(p), pin(i), k))
+linked = 0; LINKS_LEFT = {}
+for r in out:
+    if "s" not in r:
+        continue
+    s = r["s"]["n"]; todo = [t for t in TG if s in t[0]]; skip = 0; res = []
+    for seg in re.split(r"(<h[1-6].*?</h[1-6]>|<a\s.*?</a>|<p>(?:(?!</p>).)*</p>)", r["html"], flags=re.S):
+        plain_t = text_of(seg).strip()
+        if re.match(r"<(?:h[1-6]|a\s)", seg) or not plain_t or (seg.startswith("<p>") and len(plain_t) < 160 and not re.match(r"[\w„(–-]", plain_t)):
+            res.append(seg); continue
+        parts = re.split(r"(<a\s.*?</a>|<[^>]+>)", seg, flags=re.S)
+        for j in range(0, len(parts), 2):
+            tx = parts[j].replace("&#x27;", "'"); hits = []
+            for t in todo:
+                m = t[1].search(tx)
+                if m: hits.append((m.start(), -m.end(), t))
+            hits.sort(key=lambda h: h[:2]); o, buf = 0, []
+            for a, e, t in hits:
+                if a < o: continue
+                buf += [tx[o:a], f'<a class="nl" href="#{t[2]}">{tx[a:-e]}</a>']; o = -e; todo.remove(t); linked += 1
+            if buf: parts[j] = "".join(buf) + tx[o:]
+        res.append("".join(parts))
+    r["html"] = "".join(res); LINKS_LEFT[s] = [t[3] for t in todo]
+print(linked, "живи имена в рекапите")
+if "-v" in sys.argv:
+    for s in sorted(LINKS_LEFT): print("  без връзка в сесия", s, LINKS_LEFT[s])
+
+for r in out:  # отворените въпроси от „Накратко“ – за „Какво пропуснах“
+    if "s" in r:
+        m = re.search(r"Отворени въпроси:\s*(.+?)\s*$", text_of(r["html"]), re.S)
+        r["s"]["ask"] = [x.strip() for x in re.split(r"(?<=[.!?…])\s+(?=[А-Я„])", m[1]) if len(x.strip()) > 4] if m else []
+# ---------- кампанията в числа ----------
+ST = load("stats.json")
+hid = {h["име"]: "geroi-" + h["id"] for h in party} if isinstance(party, list) else {}
+def who_link(nm, w):
+    x = next((n for n in npcs if n["n"] == nm), None)
+    a = hid.get(nm) or (("lice-" + x["id"]) if x else "")
+    if not a: print("няма такова лице в stats.json:", nm, w)
+    return dict(n=nm, h=a, img=next((h.get("img") for h in party if h["име"] == nm), None) or (x["img"] if x else None))
+blows = {}
+for b in ST["удари"]:
+    blows.setdefault(b["кой"], []).append(dict(t=b["кого"], s=b["s"]))
+stats = dict(blows=sorted([dict(who_link(k, "удари"), l=v) for k, v in blows.items()], key=lambda x: -len(x["l"])),
+             lost=[dict(who_link(x["кой"], "загинали"), s=x["s"]) for x in ST["загинали"]],
+             rec=[dict(t=x["т"], d=x["д"], s=x["s"]) for x in ST["рекорди"]],
+             said=sorted([dict(who_link(k, "герои"), c=sum(len(re.findall(v, " ".join(t))) for t in TOLD.values())) for k, v in ST["герои"].items()], key=lambda x: -x["c"]))
+
+data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut"]}, stats=stats, factions=factions, threats=threats, gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -715,8 +791,11 @@ open(OUT + "/.nojekyll", "w").close()
 # версия в адресите, за да не показва браузърът стария сайт от кеша
 v = str(data["built"])
 ix = open(OUT + "/index.html", encoding="utf-8").read()
-for f in ("app.css", "map.js", "extras.js", "codex.js", "app.js"):
+for f in ("app.css", "map.js", "extras.js", "codex.js", "more.js", "app.js"):
     ix = ix.replace(f'"{f}"', f'"{f}?v={v}"')
+ix = re.sub(r"\{\{ico:([\w-]+)\}\}", lambda m: f'<svg viewBox="0 0 512 512" aria-hidden="true">{IC[m[1]]}</svg>', ix)
+sw = open(OUT + "/sw.js", encoding="utf-8").read().replace("__BUILD__", v)
+open(OUT + "/sw.js", "w", encoding="utf-8").write(sw)
 ix = ix.replace("<script src=", f'<script>window.BUILD="{v}"</script>\n<script src=', 1)
 open(OUT + "/index.html", "w", encoding="utf-8").write(ix)
 

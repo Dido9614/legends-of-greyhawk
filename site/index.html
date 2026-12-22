@@ -9,6 +9,10 @@
 <meta property="og:title" content="Legends of Greyhawk">
 <meta property="og:description" content="Хрониките на „Розовите фъстъци на Джафар“ – сесии, герои, карта и уики.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2358180d'/%3E%3Cpath d='M16 4l3 9h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z' fill='%23e8c15a'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Грейхоук">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
@@ -35,11 +39,21 @@
 </header>
 <div class="prog" id="prog"></div>
 <main id="view"><p class="loading" id="boot">Разгръщам хрониките на Грейхоук…</p></main>
+<nav class="dock" id="dock" aria-label="Меню за телефон">
+ <a href="#nachalo" data-v="home">{{ico:castle}}Начало</a>
+ <a href="#hronika" data-v="chron">{{ico:open-book}}Хроника</a>
+ <a href="#karta" data-v="map">{{ico:treasure-map}}Карта</a>
+ <a href="#lica" data-v="faces">{{ico:hood}}Лица</a>
+ <button type="button" id="moreb" aria-haspopup="dialog">{{ico:hamburger-menu}}Още</button>
+</nav>
+<dialog class="moredlg" id="moredlg" aria-label="Още раздели"></dialog>
+<dialog class="facedlg" id="peek" aria-label="Досие"></dialog>
 <div class="pop" id="pop" hidden></div>
 <button class="totop" id="totop" aria-label="Към началото на страницата" hidden>↑</button>
 <script src="map.js"></script>
 <script src="extras.js"></script>
 <script src="codex.js"></script>
+<script src="more.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

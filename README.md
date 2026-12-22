@@ -21,6 +21,8 @@
 ## Обновяване след сесия
 Новите и променените бележки от трезора на играчите се копират в `content/vault/` (Claude го прави с „обнови сайта“), а при нова сесия се добавя ред в `data/places.json`.
 
+При нова сесия се допълват и: `data/visited.json` (места), `data/faces.json` (лица), `data/factions.json`, `data/threats.json`, `data/gods.json` (хроника на боговете), `data/links.json` (шаблони за живите имена – `python tools/build.py -v` показва кое не е намерено) и `data/stats.json` (последни удари, загинали). „Какво пропуснах“ се пълни само.
+
 ## Локален преглед
 ```bash
 pip install markdown-it-py

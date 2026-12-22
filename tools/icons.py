@@ -41,7 +41,8 @@ SAME = {"Нерул": "reaper-scythe", "Пелор": "sun", "Рао": "hearts", 
         "Сирул": "snake-tongue", "Тритерон": "heavy-thorny-triskelion", "Зилкус": "swap-bag", "Ксербо": "tortoise", "Загиг": "jester-hat"}
 out = {k if k == "elemental" else "б-" + k: v for k, v in OWN.items()}
 out |= {"б-" + k: (f'<g color="{RED}">{b(v)}</g>' if k == "Еритхнул" else b(v)) for k, v in SAME.items()}
-used = {x["икона"] for x in L("factions")["фракции"] + L("threats")["заплахи"] + L("gods")["сили"] + L("peoples")["народи"]}
+UI = ["castle", "open-book", "treasure-map", "hood", "hamburger-menu", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "peanut"]
+used = set(UI) | {x["икона"] for x in L("factions")["фракции"] + L("threats")["заплахи"] + L("gods")["сили"] + L("peoples")["народи"]}
 for k in sorted(used):
     if k[0] != "@":
         out[k] = b(k)

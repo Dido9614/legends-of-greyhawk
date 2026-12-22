@@ -57,6 +57,8 @@ window.makeCodex = E => {
       if (!x) { if (dlg.open) dlg.close(); return }
       dlg.innerHTML = DOS[api.on](x); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0;
     },
+    // само съдържанието на досието – за прозореца върху хрониката
+    html(k, id) { const x = items[k]().find(y => y.id === id); return x ? DOS[k](x) : "" },
     find(t) {
       const out = [], add = (l, kind, k) => { for (const x of l) if (norm(x.n).includes(t)) out.push({ cx: k + (x.id ? "-" + x.id : ""), kind, t: x.n, snip: x.d || x.sf || x.t || "", sc: 26 }) };
       add(E.D.factions, "Фракция", "frakciya"); add(E.D.threats, "Заплаха", "zaplaha"); add(E.D.gods, "Бог", "bog"); add(E.D.peoples, "Народ", "narodi"); return out;
