@@ -4,7 +4,7 @@
 
 /* IDEA: Книгата на играча – пергамент, тъмночервени малки главни, златни линии, зелени бележки, кремави кутии за четене на глас.
    Една палитра и в светла, и в тъмна тема: книгата е хартия. */
-:root{--unseen:#8d8a82;--cork:#8a6a44;color-scheme:light;--parch:#eee5ce;--parch2:#e4d6b0;--page:#fbf7ea;--ink:#1f1a14;--ink2:#4a3e30;--mute:#7a6a52;--red:#58180d;--red2:#9c2b1b;--gold:#c9ad6a;--gold2:#d8c495;--note:#e0e5c1;--desc:#faf7ea;--link:#8a2a12;--sc:"Cormorant SC","Alegreya SC",Georgia,serif;--serif:"EB Garamond",Georgia,serif;--sans:"Alegreya Sans",system-ui,sans-serif;--amber-mid:#a0783c;--amber-ink:#503714;--amber-ink-2:#3c3214;--amber-ink-3:#140e08;--amber-mid-2:#ecd98a;--amber-ink-4:#2e2a1f;--red-ink:#3d0f07;--amber-paper:#f6efdd;--red-ink-2:#6e2011;--grey-paper:#fffdf8;--amber-mid-3:#e8d79e;--amber-ink-5:#2b241c;--amber-mid-4:#e8c15a;--green-mid:#4e7a3a;--amber-ink-6:#3a2f22;--amber-mid-5:#8a6d2a;--red-mid:#e05a4a;--red-ink-3:#7a1a10;--amber-mid-6:#8a5a10;--violet-ink:#4b2a6b;--blue-ink:#1f4f6a;--grey-ink:#3a3a3a;--green-ink:#2f5a3a;--grey-ink-2:#000000;--amber-ink-7:#140c06;--amber-ink-8:#5a3e22;--amber-paper-2:#f7efd9;--amber-mid-7:#d8c07a;--amber-ink-9:#6a5420;--amber-paper-3:#fff6d8;--amber-mid-8:#d9b85a;--amber-mid-9:#8a6a1e;--amber-mid-10:#b9a26a;--red-ink-4:#0b0806}
+:root{--unseen:#8d8a82;--t-red:#8a2318;--t-blue:#274b73;--t-green:#38592f;--t-black:#2e2925;--t-violet:#54336b;--t-amber:#96640f;--t-teal:#1f5f60;--t-brown:#6a4426;--t-rose:#96405a;--t-gold:#7a5a14;--t-ink:#f6eacb;--cork:#8a6a44;color-scheme:light;--parch:#eee5ce;--parch2:#e4d6b0;--page:#fbf7ea;--ink:#1f1a14;--ink2:#4a3e30;--mute:#7a6a52;--red:#58180d;--red2:#9c2b1b;--gold:#c9ad6a;--gold2:#d8c495;--note:#e0e5c1;--desc:#faf7ea;--link:#8a2a12;--sc:"Cormorant SC","Alegreya SC",Georgia,serif;--serif:"EB Garamond",Georgia,serif;--sans:"Alegreya Sans",system-ui,sans-serif;--amber-mid:#a0783c;--amber-ink:#503714;--amber-ink-2:#3c3214;--amber-ink-3:#140e08;--amber-mid-2:#ecd98a;--amber-ink-4:#2e2a1f;--red-ink:#3d0f07;--amber-paper:#f6efdd;--red-ink-2:#6e2011;--grey-paper:#fffdf8;--amber-mid-3:#e8d79e;--amber-ink-5:#2b241c;--amber-mid-4:#e8c15a;--green-mid:#4e7a3a;--amber-ink-6:#3a2f22;--amber-mid-5:#8a6d2a;--red-mid:#e05a4a;--red-ink-3:#7a1a10;--amber-mid-6:#8a5a10;--violet-ink:#4b2a6b;--blue-ink:#1f4f6a;--grey-ink:#3a3a3a;--green-ink:#2f5a3a;--grey-ink-2:#000000;--amber-ink-7:#140c06;--amber-ink-8:#5a3e22;--amber-paper-2:#f7efd9;--amber-mid-7:#d8c07a;--amber-ink-9:#6a5420;--amber-paper-3:#fff6d8;--amber-mid-8:#d9b85a;--amber-mid-9:#8a6a1e;--amber-mid-10:#b9a26a;--red-ink-4:#0b0806}
 *{box-sizing:border-box;min-width:0}
 html{height:100%;overflow-x:clip}body{min-height:100%}
 body{margin:0;color:var(--ink);font:18px/1.55 var(--serif);overflow-x:clip;background-color:var(--parch);background-image:radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--page) 55%,transparent),transparent 60%),radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--amber-mid) 16%,transparent),transparent 55%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-attachment:fixed}
@@ -648,3 +648,30 @@ a.lk{color:var(--mute);text-decoration:underline dotted;text-underline-offset:3p
  .hs-ev,.hs-ev:nth-child(even){width:auto;margin:0;padding:0 0 16px 28px}
  .hs-ev::after,.hs-ev:nth-child(even)::after{left:1px;right:auto}
 }
+
+/* фракции, заплахи, богове, народи */
+.t-red{--t:var(--t-red)}.t-blue{--t:var(--t-blue)}.t-green{--t:var(--t-green)}.t-black{--t:var(--t-black)}.t-violet{--t:var(--t-violet)}.t-amber{--t:var(--t-amber)}.t-teal{--t:var(--t-teal)}.t-brown{--t:var(--t-brown)}.t-rose{--t:var(--t-rose)}.t-gold{--t:var(--t-gold)}
+.ico{display:block;color:var(--t-ink);width:100%;height:100%}
+.cxcrest{position:relative;display:block;width:72px;flex:none;aspect-ratio:100/120}.cxcrest.big{width:100%;max-width:220px;margin:0 auto;filter:drop-shadow(0 6px 12px color-mix(in srgb,var(--grey-ink-2) 45%,transparent))}
+.cxcrest .shield{position:absolute;inset:0;width:100%;height:100%}.cxcrest .s0{fill:var(--t)}.cxcrest .s1{fill:color-mix(in srgb,var(--t) 78%,var(--grey-ink-2))}.cxcrest .s2{fill:none;stroke:var(--gold);stroke-width:5}
+.cxcrest .ico{position:absolute;left:21%;top:17%;width:58%;height:auto;aspect-ratio:1}
+.cxcoin>.ico{width:64%;height:64%}
+.cxcoin{display:grid;place-items:center;width:96px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 28%,color-mix(in srgb,var(--t) 82%,var(--t-ink)),var(--t) 62%);box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--gold);box-sizing:border-box}
+.cxcoin.big{width:calc(100% - 12px);max-width:200px;margin:6px auto}
+.fchip>.cxcoin{width:44px;height:44px;box-shadow:none;border-radius:0}
+.cxplate{display:block;width:100%;height:100%;box-sizing:border-box;padding:14%;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--t) 80%,var(--t-ink)),var(--t) 70%)}
+.cxplate.big{aspect-ratio:4/5;height:auto;display:grid;place-items:center;box-shadow:0 0 0 3px var(--page),0 0 0 5px var(--gold)}.cxplate .ico{height:100%}.cxplate.big .ico{height:auto;aspect-ratio:1}
+.threat .pic{aspect-ratio:1}
+.cxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin:16px 0 24px}
+.cxrow{display:flex;gap:16px;align-items:center;padding:12px 16px;text-decoration:none;color:var(--ink);background:var(--page);box-shadow:0 0 0 1px var(--gold2)}
+.cxrow b{display:block;font:700 22px/1.15 var(--sc);color:var(--red)}.cxrow small{display:block;margin-top:4px;font:16px/1.3 var(--sans);color:var(--ink2)}
+.cxrow:hover,.cxgod:hover .cxcoin{box-shadow:0 0 0 3px var(--page),0 0 0 6px var(--red)}
+.cxgods{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:24px 12px;margin:24px 0}
+.cxgod{position:relative;text-align:center;text-decoration:none;color:var(--ink)}.cxgod .cxcoin{margin:0 auto 14px}
+.cxgod b{display:block;font:700 20px/1.1 var(--sc);color:var(--red)}.cxgod small{display:block;margin-top:4px;font:15px/1.25 var(--sans);color:var(--ink2)}
+.cxgod i{position:absolute;left:calc(50% + 26px);top:-6px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:16px/1 var(--sans);background:var(--red);color:var(--t-ink);box-shadow:0 0 0 2px var(--page)}
+.cxhow{max-width:70ch}
+.cxfolk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:8px 40px}
+.cxfolk section{display:flex;gap:20px;align-items:center;padding:16px 6px;border-bottom:1px solid var(--gold2)}.cxfolk .cxcoin{width:72px;flex:none}
+.cxfolk h2{font-size:24px;margin:0 0 4px}.cxfolk p{margin:0;font-size:18px;line-height:1.45}
+@media (max-width:640px){.cxtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cxtabs a{padding:8px 10px;font-size:17px;white-space:nowrap}.cxgrid{grid-template-columns:1fr;gap:12px}.cxgods{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 8px}.cxgod .cxcoin{width:80px}.cxgod b{font-size:18px}.cxcoin.big{width:100px}}

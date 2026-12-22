@@ -414,6 +414,7 @@ for h in party:
 
 # ---------- маркери и места на сесиите ----------
 mk = load("markers.json")
+mk.sort(key=lambda x: x["m"] == "hommlet")  # картата на Хомлет е скрита в сайта; щифтовете ѝ са последни, за да не местят номерата
 anchors = {r["id"]: set(re.findall(r'<h[1-6] id="([^"]+)"', r["html"])) for r in out}
 for x in mk:
     u = x.pop("u", None)
@@ -630,7 +631,75 @@ for x in mk:
     if k and (k in LOCK or (x.get("wa") and f"{k}--{x['wa']}" in LOCK)):
         x.pop("w"); x.pop("wa", None)
 
-data = dict(lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
+# ---------- фракции, заплахи, богове, народи ----------
+IC = load("icons.json")["икони"]
+def ic(k):
+    k = k.lstrip("@")
+    if k not in IC:
+        print("липсва икона (пусни tools/icons.py):", k)
+    return "i" + str(list(IC).index(k)) if k in IC else ""
+def face_ids(names, where):
+    r = []
+    for nm in names:
+        x = next((n for n in npcs if n["n"] == nm), None)
+        r.append(x["id"]) if x else print("няма такова лице:", nm, "–", where)
+    return list(dict.fromkeys(r))
+def pin_of(key, where):
+    if not key:
+        return {}
+    i = keys.get(key)
+    if i is None or not mk[i].get("v"):
+        print("мястото липсва или не е посетено:", key, "–", where); return {}
+    return dict(mk=i)
+def tale(h):
+    return [dict(s=s, t=t) for s, t in h]
+factions = []
+for f in load("factions.json")["фракции"]:
+    own = [n["n"] for n in npcs if f["име"] in (n.get("f") or {}).get("фракция", "")]
+    factions.append(dict(id=slug(f["име"]), n=f["име"], ic=ic(f["икона"]), c=f["цвят"], r=f["отношение"], nick=f.get("прозвище", ""), d=f["опис"], know=f.get("знаем", []),
+                         h=tale(f["история"]), who=face_ids(own + f.get("членове", []), f["име"]), pc=f.get("герои", False), **pin_of(f.get("място"), f["име"])))
+fid = {f["n"]: f["id"] for f in factions}
+for n in npcs:
+    fx = [f["id"] for f in factions if n["id"] in f["who"]]
+    if fx:
+        n["fx"] = fx
+threats = []
+for t in load("threats.json")["заплахи"]:
+    fc = next((n for n in npcs if n["n"] == t.get("лице")), None)
+    threats.append(dict(id=slug(t["име"]), n=t["име"], g=t["вид"], ic=ic(t["икона"]), c=t["цвят"], ss=t["сесии"], o=t["изход"], end=t["край"], d=t["опис"], know=t.get("знаем", []),
+                        img=portrait(t["име"] + ".webp") or (fc["img"] if fc else None), face=fc["id"] if fc else None, fx=fid.get(t.get("фракция")), **pin_of(t.get("място"), t["име"])))
+GD = load("gods.json"); gods = []; gp = pages.get("Богове на Грейхоук")
+def god(name, epithet, group, key, realm="", folk="", sym="", d="", icon=None, x=None):
+    x = x if x is not None else GD["богове"].get(key)
+    if x is None:
+        print("бог без допълнение в gods.json:", name); x = {}
+    gods.append(dict(id=slug(name), n=name, e=epithet, g=group, ic=ic(icon or "б-" + key), c=x.get("цвят", "brown"), sf=x.get("сфера", ""), realm=realm, folk=folk, sym=x.get("символ", sym), d=d,
+                     h=tale(x.get("хроника", [])), who=face_ids(x.get("лица", []), name), fx=[fid[f] for f in x.get("фракции", [])], **pin_of(x.get("място"), name)))
+gods_how = []
+if gp:
+    cur = ""
+    for l in gp["raw"].split("\n"):
+        if l.startswith("#"):
+            cur = l.lstrip("# ").strip()
+        elif l.startswith("|") and not l.startswith("| Име") and not l.startswith("| -"):
+            c = [plain(q).strip().rstrip("*+") for q in l.strip().strip("|").split("|")]
+            key = next((k for k in GD["богове"] if c[0].startswith(k)), c[0])
+            god(key, c[0][len(key):].lstrip(", ").strip(), cur, key, *c[1:4])
+        elif l.startswith("- **"):
+            m = re.match(r"- \*\*(.+?)\*\*\s*[–-]\s*(.+)", l)
+            t = re.split(r"\s*Символ:\s*", m[2]); sym = re.match(r"([^.]*)\.?\s*(.*)", t[1]) if len(t) > 1 else None
+            god(m[1], "", "Градски богове", m[1], sym=sym[1][:1].upper() + sym[1][1:] if sym else "", d=plain((t[0][:1].upper() + t[0][1:] + " " + (sym[2] if sym else "")).strip()))
+        elif cur.startswith("Как се") and l.startswith("- "):
+            gods_how.append(plain(l[2:]).strip())
+for x in GD["сили"]:
+    god(x["име"], x["епитет"], "Други сили, с които се сблъскахте", x["име"], icon=x["икона"], x=x)
+peoples = [dict(n=x["име"], ic=ic(x["икона"]), c=x["цвят"], t=x["текст"]) for x in load("peoples.json")["народи"]]
+with open(OUT + "/icons.svg", "w", encoding="utf-8") as fo:
+    fo.write('<svg xmlns="http://www.w3.org/2000/svg">' + "".join(f'<symbol id="i{i}" viewBox="0 0 512 512">{v}</symbol>' for i, v in enumerate(IC.values())) + "</svg>")
+if gp and gods:
+    LOCK[slug("Богове на Грейхоук")] = "bogove"
+
+data = dict(factions=factions, threats=threats, gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -646,7 +715,7 @@ open(OUT + "/.nojekyll", "w").close()
 # версия в адресите, за да не показва браузърът стария сайт от кеша
 v = str(data["built"])
 ix = open(OUT + "/index.html", encoding="utf-8").read()
-for f in ("app.css", "map.js", "extras.js", "app.js"):
+for f in ("app.css", "map.js", "extras.js", "codex.js", "app.js"):
     ix = ix.replace(f'"{f}"', f'"{f}?v={v}"')
 ix = ix.replace("<script src=", f'<script>window.BUILD="{v}"</script>\n<script src=', 1)
 open(OUT + "/index.html", "w", encoding="utf-8").write(ix)

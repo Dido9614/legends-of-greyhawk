@@ -34,7 +34,7 @@ document.addEventListener("keydown", e => {
   const a = document.querySelector(".crumb .snav a" + (e.key === "ArrowLeft" ? ":first-child" : ":last-child"));
   if (a && a.textContent.includes(e.key === "ArrowLeft" ? "←" : "→")) location.hash = a.getAttribute("href");
 });
-window.addEventListener("hashchange", () => { const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); route() });
+window.addEventListener("hashchange", () => { const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); const cx = Codex.match(h.slice(1)); if (cx && Codex.on === cx[0] && $("cxl")) return Codex.open(cx[1]); route() });
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
 const isNew = p => p && p.mt && p.mt >= D.newSince && (!p.s || p.s.n === D.sessions[0].s.n);
@@ -45,10 +45,11 @@ function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); a
 function route() {
   if (!D) return; leave();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); const lk = !P[id] ? D.lock[id] : a ? D.lock[id + "--" + a] : 0; if (lk) return location.replace("#" + lk); if (id === "vsichki-sesii") return showChron(); if (D.board[id]) return showBoard(D.board[id]); if (id === D.whos) return showFaces(); if (P[id]) return showPage(id, a) }
+  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); const lk = !P[id] || D.lock[id] ? D.lock[id] : a ? D.lock[id + "--" + a] : 0; if (lk) return location.replace("#" + lk); if (id === "vsichki-sesii") return showChron(); if (D.board[id]) return showBoard(D.board[id]); if (id === D.whos) return showFaces(); if (P[id]) return showPage(id, a) }
   if (h.startsWith("karta")) return showMap(h.slice(6));
   if (h.startsWith("geroi-")) return showHero(h.slice(6));
   if (h.startsWith("lice-")) return showFaces(h.slice(5));
+  const cx = Codex.match(h); if (cx) return Codex.show(...cx);
   const V = { hronika: showChron, letopis: showLetopis, hronologiya: showHistory, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
   if (V[h]) return V[h]();
   showHome();
@@ -285,6 +286,7 @@ const F = { g: "", q: "", st: "" };
 const REL = { "спътник": "ally", "съюзник": "ally", "познат": "known", "съмнителен": "", "враг": "foe" };
 const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
 const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : ""}${esc(h.име)}</a>`;
+const Codex = window.makeCodex({ get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab });
 function dossier(n) {
   const f = n.f || {}, m = n.mk !== undefined ? MK[n.mk] : null, self = D.party.find(h => h.име === n.n), q = n.q !== undefined ? D.quests[n.q] : null;
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
@@ -293,7 +295,7 @@ function dossier(n) {
   return `<button class="x" data-close aria-label="Затвори">✕</button>${m && m.b ? `<img class="fban" src="banners/${esc(m.b)}" width="1200" height="380" alt="">` : ""}
    <div class="fd${m && m.b ? " hasb" : ""}"><aside class="fside">${n.img ? `<img class="fpic" src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}</aside>
     <header class="fhead"><h2 id="fdn">${esc(n.n)}</h2>${f.прозвище ? `<p class="fnick">${esc(f.прозвище)}</p>` : ""}<p class="ftags">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}${f.отношение ? `<span class="st rel ${REL[f.отношение] || ""}">${esc(n.rl)}</span>` : ""}${f.бележка ? `<span class="meta">${esc(f.бележка)}</span>` : ""}</p></header>
-    <div class="ffacts"><dl>${row("Раса", esc(f.раса))}${row("Занимание", esc(f.занимание))}${row("Фракция", esc(f.фракция))}${row("Къде е", esc(f.къде))}${row(f.чут ? "За пръв път" : "Първа поява", n.ss[0] ? sesLink(n.ss[0], "Сесия " + n.ss[0]) : n.s ? sesLink(n.s, "Сесия " + n.s) : "")}</dl>${m ? `<a class="btn" href="#karta-${m.m}-${n.mk}">Покажи на картата</a>` : ""}</div>
+    <div class="ffacts"><dl>${row("Раса", esc(f.раса))}${row("Занимание", esc(f.занимание))}${row("Фракция", n.fx ? n.fx.map(id => { const x = D.factions.find(y => y.id === id); return `<a href="#frakciya-${id}">${esc(x.n)}</a>` }).join(", ") : esc(f.фракция))}${row("Къде е", esc(f.къде))}${row(f.чут ? "За пръв път" : "Първа поява", n.ss[0] ? sesLink(n.ss[0], "Сесия " + n.ss[0]) : n.s ? sesLink(n.s, "Сесия " + n.s) : "")}</dl>${m ? `<a class="btn" href="#karta-${m.m}-${n.mk}">Покажи на картата</a>` : ""}</div>
     <div class="fbody"><p class="fdesc">${esc(n.d)}</p>
     ${f.знаем ? `<h3>Какво знаем</h3><ul class="fknow">${f.знаем.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${n.mt && n.mt.length ? `<h3>${f.чут ? "Чували сме" : "Срещите ни"}</h3><ol class="fmeet">${n.mt.map(x => `<li>${sesLink(x.s)}<span>${esc(x.t)}</span></li>`).join("")}</ol>` : ""}
@@ -307,7 +309,7 @@ function showFaces(openId) {
   const dead = n => n.st === "мъртъв", last = n => n.ss.length ? n.ss[n.ss.length - 1] : 0;
   const NPCS = [...D.npcs].sort((a, b) => dead(a) - dead(b) || !a.img - !b.img || last(b) - last(a) || a.n.localeCompare(b.n, "bg")), groups = ["Спътници", "Съюзници", "Познати", "Съмнителни", "Врагове"].filter(g => NPCS.some(n => n.g === g));
   if (!$("faces")) {
-    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали, подредени по това какви са ви. Натисни портрет, за да отвориш досието.</p></div><hr class="rule">
+    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали, подредени по това какви са ви. Натисни портрет, за да отвориш досието.</p></div>${Codex.tabs("lica")}
      <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fg"><button data-g="" aria-pressed="true">Всички</button>${groups.map(g => `<button data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("")}</div><div class="fgroups" id="fs" aria-label="Състояние">${[["", "Живи и мъртви"], ["жив", "Живи"], ["мъртъв", "Мъртви"], ["не се знае", "Не се знае"]].map(([k, t]) => `<button data-st="${k}" aria-pressed="${k === F.st}">${t}</button>`).join("")}</div></div>
      <div id="faces"></div></div></section><dialog class="facedlg" id="fdlg" aria-labelledby="fdn"></dialog>`;
     const draw = () => {
@@ -424,11 +426,12 @@ function search(s, n) {
     if (sc > 0) { const i = X.indexOf(words[0]); out.push({ p, sc, snip: i < 0 ? p.txt.slice(0, 150) : p.txt.slice(Math.max(0, i - 60), i + 130) }) }
   }
   for (const h of D.party) if (norm(h.име).includes(t)) out.push({ hero: h, sc: 30, snip: h.описание || [h.раса, h.клас].filter(Boolean).join(" · ") });
+  out.push(...Codex.find(t));
   return out.sort((a, b) => b.sc - a.sc).slice(0, n);
 }
 function mark(s, t) { let h = esc(s); for (const w of t.trim().split(/\s+/).filter(w => w.length > 1)) h = h.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), m => `<mark>${m}</mark>`); return h }
 const label = p => p.s ? `Сесия ${p.s.n}: ${p.s.name}` : p.t;
-const hitHTML = h => h.hero ? `<a href="#geroi-${h.hero.id}"><span class="kind">Герой</span><b>${esc(h.hero.име)}</b><small>${esc(h.snip)}</small></a>` : `<a href="#p-${h.p.id}"><span class="kind">${esc(kindOf(h.p))}</span><b>${esc(label(h.p))}</b><small>…${mark(h.snip, lastQ)}…</small></a>`;
+const hitHTML = h => h.cx ? `<a href="#${h.cx}"><span class="kind">${esc(h.kind)}</span><b>${esc(h.t)}</b><small>${esc(h.snip)}</small></a>` : h.hero ? `<a href="#geroi-${h.hero.id}"><span class="kind">Герой</span><b>${esc(h.hero.име)}</b><small>${esc(h.snip)}</small></a>` : `<a href="#p-${h.p.id}"><span class="kind">${esc(kindOf(h.p))}</span><b>${esc(label(h.p))}</b><small>…${mark(h.snip, lastQ)}…</small></a>`;
 q.addEventListener("input", () => {
   if (!D) return; lastQ = q.value; hits = search(lastQ, 7); sel = -1;
   drop.hidden = !lastQ.trim(); drop.innerHTML = hits.map(hitHTML).join("") + (lastQ.trim().length > 1 ? `<a class="all" href="#tarsene">${hits.length ? "Всички резултати →" : "Нищо в заглавията – виж всички резултати →"}</a>` : "");
