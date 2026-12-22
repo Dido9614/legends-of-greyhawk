@@ -292,11 +292,11 @@ function dossier(n) {
   const said = D.quotes.filter(x => x.who === n.n);
   return `<button class="x" data-close aria-label="Затвори">✕</button>${m && m.b ? `<img class="fban" src="banners/${esc(m.b)}" width="1200" height="380" alt="">` : ""}
    <div class="fd${m && m.b ? " hasb" : ""}"><aside class="fside">${n.img ? `<img class="fpic" src="${esc(n.img)}" alt="${esc(n.n)}">` : `<div class="mono big" aria-hidden="true">${esc(n.n[0])}</div>`}</aside>
-    <header class="fhead"><h2 id="fdn">${esc(n.n)}</h2>${f.прозвище ? `<p class="fnick">${esc(f.прозвище)}</p>` : ""}<p class="ftags">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}${f.отношение ? `<span class="st rel ${REL[f.отношение] || ""}">${esc(f.отношение[0].toUpperCase() + f.отношение.slice(1))}</span>` : ""}${f.бележка ? `<span class="meta">${esc(f.бележка)}</span>` : ""}</p></header>
-    <div class="ffacts"><dl>${row("Раса", esc(f.раса))}${row("Занимание", esc(f.занимание))}${row("Фракция", esc(f.фракция))}${row("Къде е", esc(f.къде))}${row("Първа поява", n.ss[0] ? sesLink(n.ss[0], "Сесия " + n.ss[0]) : n.s ? sesLink(n.s, "Сесия " + n.s) : "")}</dl>${m ? `<a class="btn" href="#karta-${m.m}-${n.mk}">Покажи на картата</a>` : ""}</div>
+    <header class="fhead"><h2 id="fdn">${esc(n.n)}</h2>${f.прозвище ? `<p class="fnick">${esc(f.прозвище)}</p>` : ""}<p class="ftags">${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}${f.отношение ? `<span class="st rel ${REL[f.отношение] || ""}">${esc(n.rl)}</span>` : ""}${f.бележка ? `<span class="meta">${esc(f.бележка)}</span>` : ""}</p></header>
+    <div class="ffacts"><dl>${row("Раса", esc(f.раса))}${row("Занимание", esc(f.занимание))}${row("Фракция", esc(f.фракция))}${row("Къде е", esc(f.къде))}${row(f.чут ? "За пръв път" : "Първа поява", n.ss[0] ? sesLink(n.ss[0], "Сесия " + n.ss[0]) : n.s ? sesLink(n.s, "Сесия " + n.s) : "")}</dl>${m ? `<a class="btn" href="#karta-${m.m}-${n.mk}">Покажи на картата</a>` : ""}</div>
     <div class="fbody"><p class="fdesc">${esc(n.d)}</p>
     ${f.знаем ? `<h3>Какво знаем</h3><ul class="fknow">${f.знаем.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    ${n.mt && n.mt.length ? `<h3>Срещите ни</h3><ol class="fmeet">${n.mt.map(x => `<li>${sesLink(x.s)}<span>${esc(x.t)}</span></li>`).join("")}</ol>` : ""}
+    ${n.mt && n.mt.length ? `<h3>${f.чут ? "Чували сме" : "Срещите ни"}</h3><ol class="fmeet">${n.mt.map(x => `<li>${sesLink(x.s)}<span>${esc(x.t)}</span></li>`).join("")}</ol>` : ""}
     ${said.length ? `<h3>Казано</h3>${said.map(x => `<blockquote>${esc(x.q)}</blockquote>`).join("")}` : ""}
     ${q ? `<h3>Отворена нишка</h3><ul class="fknow">${q.items.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul><p><a href="#zadachi">Към задачите →</a></p>` : ""}
     ${rel.length ? `<h3>Свързани лица</h3><div class="fchips">${rel.join("")}</div>` : ""}
