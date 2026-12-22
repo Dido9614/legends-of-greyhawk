@@ -45,7 +45,7 @@ function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); a
 function route() {
   if (!D) return; leave();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); if (id === "vsichki-sesii") return showChron(); if (D.board[id]) return showBoard(D.board[id]); if (id === D.whos) return showFaces(); if (P[id]) return showPage(id, a) }
+  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); const lk = !P[id] ? D.lock[id] : a ? D.lock[id + "--" + a] : 0; if (lk) return location.replace("#" + lk); if (id === "vsichki-sesii") return showChron(); if (D.board[id]) return showBoard(D.board[id]); if (id === D.whos) return showFaces(); if (P[id]) return showPage(id, a) }
   if (h.startsWith("karta")) return showMap(h.slice(6));
   if (h.startsWith("geroi-")) return showHero(h.slice(6));
   if (h.startsWith("lice-")) return showFaces(h.slice(5));

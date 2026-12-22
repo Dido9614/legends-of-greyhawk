@@ -566,6 +566,8 @@ body:has(.cine) .tune-h button{min-width:36px;min-height:36px}
 .mpic{display:block;max-width:100%;height:auto;margin:16px auto;box-shadow:0 0 0 1px var(--gold)}
 @media (min-width:861px){.mapv.read .mban{margin:0 -32px}.mcrest{right:32px;height:128px}.mban.wc+h2{padding-right:128px}}
 
+/* връзка към непосетено място: води към картата */
+a.lk{color:var(--mute);text-decoration:underline dotted;text-underline-offset:3px}a.lk:hover{color:var(--red)}
 /* непосетени места: сив щифт, избелял банер, без сведения */
 .pin.un{opacity:.78}.pin:not(.un){z-index:2}.pin.un:hover,.pin.un:focus-visible,.pin.un.sel{opacity:1}
 .mban.un .mhero{filter:grayscale(1) contrast(.75) brightness(1.18);opacity:.55}

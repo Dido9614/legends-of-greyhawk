@@ -567,7 +567,70 @@ for x in mk + quarters:
         for k in ("s", "f", "p", "a"):
             x.pop(k, None)
 
-data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
+# ---------- непосетеното излиза и от уикито; връзките към него водят към щифта на картата ----------
+VJ = load("visited.json"); LOCK = {}  # страница или страница--раздел -> адрес на картата ("" = само текст)
+keys = {f"{x['m']}|{x['n']}": i for i, x in reversed(list(enumerate(mk)))}
+pin = lambda i: f"karta-{mk[i]['m']}-{i}"
+page = {r["id"]: r for r in out}
+HX = re.compile(r'(?=<h[1-6][^>]*\bid=)')
+HEAD = re.compile(r'<h([1-6])[^>]*\bid="([^"]+)"[^>]*>(.*?)</h\1>', re.S)
+for r in out:
+    if "s" in r:
+        continue
+    here = [(x.get("p") or x.get("w"), x.get("a") or x.get("wa"), bool(x.get("v")), i) for i, x in enumerate(mk)]
+    here = [h for h in here if h[0] == r["id"]]
+    seen_a = {a for _, a, v, _ in here if v}
+    drop = {a: pin(i) for _, a, v, i in here if a and not v and a not in seen_a}
+    whole = [i for _, a, v, i in here if not a and not v]
+    if whole and None not in seen_a:
+        LOCK[r["id"]] = pin(whole[0]); continue
+    keep, cut_lv, gone = [], 0, 0
+    for seg in HX.split(r["html"]):
+        m = HEAD.match(seg)
+        if m:
+            lv, a, t = int(m[1]), m[2], text_of(m[3]).strip()
+            if cut_lv and lv <= cut_lv:
+                cut_lv = 0
+            if not cut_lv and t not in VJ["остават_в_уикито"]:
+                to = drop.get(a)
+                if to is None and t in VJ["раздели_за_уикито"]:
+                    k = VJ["раздели_за_уикито"][t]
+                    if k not in VIS:
+                        to = pin(keys[k]) if k else ""
+                if to is not None:
+                    cut_lv = lv; LOCK[r["id"] + "--" + a] = to
+            elif cut_lv:
+                LOCK[r["id"] + "--" + a] = ""
+        if cut_lv:
+            gone += len(seg)
+        else:
+            keep.append(seg)
+    if gone > .7 * len(r["html"]):
+        LOCK[r["id"]] = "karta-world"; continue
+    h = "".join(keep)
+    for q in quarters:
+        if not q.get("v") and r["t"].startswith("Пътеводител на Региона"):
+            h = re.sub(r"<li>\s*<p><strong>%s(?:\.</strong>|</strong>\.)(?:(?!</li>).)*</li>\s*" % re.escape(q["n"]), "", h, flags=re.S)
+    r["html"] = h
+out = [r for r in out if r["id"] not in LOCK]
+def relink(m):
+    k = m[1] if m[1] in LOCK else m[1].split("--")[0]
+    if k not in LOCK:
+        return m[0]
+    return f'<a class="lk" href="#{LOCK[k]}" title="Още не сте били там">{m[2]}</a>' if LOCK[k] else m[2]
+for r in out:
+    r["html"] = re.sub(r"<li>\s*(?:<p>)?\s*<a class=\"wl\" href=\"#p-(%s)\">[^<]*</a>\s*(?:</p>)?\s*</li>\s*" % "|".join(map(re.escape, sorted((k for k in LOCK if k.startswith(r["id"] + "--")), key=len, reverse=True)) or ["-"]), "", r["html"])
+    r["html"] = re.sub(r'<a class="wl" href="#p-([a-z0-9-]+)">(.*?)</a>', relink, r["html"], flags=re.S)
+    r["txt"] = text_of(r["html"]); r["bl"] = [b for b in r["bl"] if b not in LOCK]
+for s in nav:
+    s["ids"] = [i for i in s["ids"] if i not in LOCK]
+nav = [s for s in nav if s["ids"]]
+for x in mk:
+    k = x.get("w")
+    if k and (k in LOCK or (x.get("wa") and f"{k}--{x['wa']}" in LOCK)):
+        x.pop("w"); x.pop("wa", None)
+
+data = dict(lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
