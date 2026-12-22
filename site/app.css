@@ -553,9 +553,18 @@ body:has(.cine) .tune-h button{min-width:36px;min-height:36px}
  .mapv.read .mfind,.mapv.read .msheet{display:none}
  .mapv.read .mside{position:absolute;left:0;top:0;bottom:0;z-index:20;width:min(86vw,440px);height:auto;max-height:none;grid-template-rows:minmax(0,1fr);border-top:0;border-right:3px double var(--gold);box-shadow:8px 0 24px color-mix(in srgb,var(--grey-ink-2) 45%,transparent);animation:mslide .22s ease-out}
  .mapv.read .mscroll{display:block;padding:0 16px 24px}
- .mapv.read .mback{position:sticky;top:0;z-index:1;width:100%;text-align:left;background:var(--page);font-size:16px}
+ .mapv.read .mback{font-size:16px}
 }
 @keyframes mslide{from{transform:translateX(-100%)}}
+
+/* банер на мястото: от ръб до ръб най-горе, гербът виси от долния му край */
+.mban{position:relative;margin:0 -16px;border-bottom:3px double var(--gold)}
+.mban .mhero{height:auto;max-height:none;aspect-ratio:1200/380;box-shadow:none}
+.mcrest{position:absolute;right:16px;bottom:-44px;height:112px;width:auto;filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--grey-ink-2) 55%,transparent))}
+.mban.wc+h2{padding-right:112px;min-height:52px}
+.mcard.hasb .mback{position:sticky;top:8px;z-index:2;display:block;width:fit-content;margin:0 0 -52px;transform:translateY(8px);height:44px;padding:0 12px;background:var(--page);box-shadow:0 0 0 1px var(--gold)}
+.mpic{display:block;max-width:100%;height:auto;margin:16px auto;box-shadow:0 0 0 1px var(--gold)}
+@media (min-width:861px){.mapv.read .mban{margin:0 -32px}.mcrest{right:32px;height:128px}.mban.wc+h2{padding-right:128px}}
 
 /* ===== хронология на света ===== */
 .hs-bar{position:sticky;top:calc(var(--hh,70px) + 8px);z-index:5;background:var(--page);padding:12px 16px;box-shadow:0 0 0 1px var(--gold2),0 4px 12px color-mix(in srgb,var(--amber-ink) 14%,transparent);display:grid;gap:12px}

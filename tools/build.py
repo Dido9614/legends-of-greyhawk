@@ -483,6 +483,21 @@ for e in TLN["събития"]:
     history.append(dict(y=year(e["y"]), k=e["y"] + " CY", t=e["t"], d=e["d"], w=e["w"]))
 history.sort(key=lambda e: e["y"])
 
+# ---------- банери и гербове на местата (data/banners.json, рисува ги tools/banners/make.py) ----------
+BN = load("banners.json")
+for d in ("banners", "crests"):
+    shutil.copytree(f"{ROOT}/content/{d}", f"{OUT}/{d}", dirs_exist_ok=True)
+nth = {}
+for x in mk + quarters:
+    k = f"{x['m']}|{x['n']}"; nth[k] = i = nth.get(k, 0) + 1
+    f = BN["места"].get(k if i == 1 else f"{k}#{i}") or BN["места"].get(k)
+    if f and os.path.exists(f"{ROOT}/content/banners/{f}"):
+        x["b"] = f
+    else:
+        print("място без банер:", k)
+    if x["m"] in ("world", "environs") and x["n"] in BN["гербове"]:
+        x["c"] = BN["гербове"][x["n"]]
+
 data = dict(home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, trophies=trophies, quotes=quotes,
             rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))

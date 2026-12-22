@@ -499,9 +499,10 @@ function showMap(arg) {
     const side = $("mside"), g = gOf(m), f = m.f || {}, art = placeArticle(m);
     side.classList.add("open"); view.querySelector(".mapv").classList.add("read"); sheet(true); atlas.select(m.t === "Quarter" ? null : m);
     const lead = m.s && !(art && art.txt.includes(m.s.slice(0, 60))) ? `<p class="lead">${esc(m.s)}</p>` : "";
-    $("panel").innerHTML = `<div class="mcard"><button class="mback back">${narrow() ? "✕ Затвори" : "← Всички места"}</button>${art && art.img ? `<img class="mhero" src="${esc(art.img)}" alt="">` : ""}<h2>${esc(m.n)}</h2><div class="kind">${m.t === "Quarter" ? "" : `<i style="background:${colOf(m)}">${svg(g)}</i>`}${esc(KIND[m.t] || "")} · ${esc(m.r || MAPS[m.m].label)}</div>
+    $("panel").innerHTML = `<div class="mcard${m.b ? " hasb" : ""}"><button class="mback back">${narrow() ? "✕ Затвори" : "← Всички места"}</button>${m.b || m.c ? `<div class="mban${m.c ? " wc" : ""}">${m.b ? `<img class="mhero" src="banners/${esc(m.b)}" width="1200" height="380" alt="">` : ""}${m.c ? `<img class="mcrest" src="crests/${esc(m.c)}" alt="Герб: ${esc(m.n)}">` : ""}</div>` : ""}<h2>${esc(m.n)}</h2><div class="kind">${m.t === "Quarter" ? "" : `<i style="background:${colOf(m)}">${svg(g)}</i>`}${esc(KIND[m.t] || "")} · ${esc(m.r || MAPS[m.m].label)}</div>
      ${lead || (art ? "" : `<p class="mnote" style="border:0;padding:0">Знае се само името – засега.</p>`)}
      ${FIELDS.some(k => f[k]) && !(art && art.html.includes("<table")) ? (dl => art ? `<details class="mfacts"><summary>Накратко: владетел, население, съюзници</summary>${dl}</details>` : dl)(`<dl>${FIELDS.filter(k => f[k]).map(k => `<dt>${k}</dt><dd>${esc(f[k])}</dd>`).join("")}</dl>`) : ""}
+     ${art && art.img ? `<img class="mpic" src="${esc(art.img)}" alt="" loading="lazy">` : ""}
      ${art ? `<div class="mart prose nodrop">${art.html}</div>` : ""}
      <div class="acts">${placeTune(m) ? `<button class="btn" data-tune="${esc(m.n)}">♪ Музиката на мястото</button>` : ""}${m.g && MAPS[m.g] ? `<button class="btn red" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}${art ? `<a class="btn" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Отвори в уикито</a>` : ""}</div></div>`;
     $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6)); else atlas.keep(m.x, m.y);
