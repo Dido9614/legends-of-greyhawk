@@ -66,7 +66,7 @@ window.openRecap = function (D, n) {
 
 // ---------- мрежа на връзките (d3-force) ----------
 let d3p = null;
-const loadD3 = () => d3p ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"; s.onload = ok; s.onerror = () => no(new Error("d3")); document.head.appendChild(s) });
+const loadD3 = () => d3p ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = "d3.js?v=" + (window.BUILD || ""); s.onload = ok; s.onerror = () => no(new Error("d3")); document.head.appendChild(s) });
 window.buildWeb = async function (D, view, h) {
   view.innerHTML = `<div class="webv"><div id="wsvg"><p class="loading">Подреждам нишките…</p></div><aside class="webside" id="wside"></aside></div>`;
   try { await loadD3() } catch { document.getElementById("wsvg").innerHTML = `<p class="loading">Не успях да заредя мрежата. Провери връзката с интернет.</p>`; return }

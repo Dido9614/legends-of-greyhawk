@@ -39,6 +39,59 @@ window.makeMore = E => {
     if (back && pos[h]) { const y = pos[h]; requestAnimationFrame(() => requestAnimationFrame(() => scrollTo(0, y))) }
   }
 
+  // ---------- дългите страници: разделите са сгънати ----------
+  const LV = el => /^H[1-6]$/.test(el.tagName) ? +el.tagName[1] : 0;
+  function foldPage(pr, p) {
+    if (p.s || p.html.length < 6000) return false;
+    const heads = [...pr.children].filter(LV), n = l => heads.filter(h => LV(h) === l).length;
+    const L = n(2) > 3 ? 2 : [1, 2, 3].find(l => n(l) > 3); if (!L) return false;
+    let done = 0;
+    for (const h of heads) {
+      if (LV(h) > L) continue;
+      const body = []; let x = h.nextSibling; while (x && !(x.nodeType === 1 && LV(x) && LV(x) <= L)) { body.push(x); x = x.nextSibling }
+      if (!body.some(b => b.textContent.trim() || b.querySelector?.("img") || b.tagName === "IMG")) { h.classList.add("fgroup"); continue }
+      const d = document.createElement("details"), s = document.createElement("summary"), c = document.createElement("div");
+      d.className = "fold pf l" + LV(h); h.before(d); s.append(h); c.append(...body); d.append(s, c); done++;
+    }
+    for (const d of pr.querySelectorAll("details.co")) if (/Съдържание/.test(d.querySelector("summary")?.textContent)) d.remove();
+    const b = document.createElement("p"); b.className = "noprint pfall"; b.innerHTML = `<button class="btn">Отвори всички раздели</button>`;
+    pr.querySelector("details.pf").before(b);
+    b.firstChild.onclick = () => { const all = [...pr.querySelectorAll("details.pf")], on = all.some(d => !d.open); all.forEach(d => d.open = on); b.firstChild.textContent = on ? "Затвори всички раздели" : "Отвори всички раздели" };
+    return done > 0;
+  }
+  // от търсачката се отваря разделът, в който е намереното
+  function jump(pr, q) {
+    const w = q.toLowerCase().trim().split(/\s+/).filter(x => x.length > 1); if (!w.length) return false;
+    const all = [...pr.querySelectorAll("details.pf")], T = d => d.textContent.toLowerCase();
+    const d = all.find(d => w.every(x => d.querySelector("summary").textContent.toLowerCase().includes(x))) || all.find(d => w.every(x => T(d).includes(x)));
+    if (!d) return false; d.open = true; d.scrollIntoView(); return true;
+  }
+
+  // ---------- цените на магическите предмети: търсачка вместо пет дълги таблици ----------
+  function prices(pr, anchor) {
+    const R = [], rar = [];
+    for (const h of pr.querySelectorAll("h2")) {
+      let t = h.nextElementSibling; while (t && !t.querySelector("tbody") && t.tagName !== "H2") t = t.nextElementSibling;
+      if (!t || t.tagName === "H2") continue;
+      const nm = h.textContent.replace("На картата", "").replace(/\s*\(.*$/, "").trim(); rar.push([nm, h.id]);
+      for (const tr of t.querySelectorAll("tbody tr")) { const c = [...tr.cells].map(x => x.textContent.trim()); R.push({ n: c[0], p: c[1], v: +c[1].replace(/[^\d]/g, "") || 0, k: c[2], a: !!c[3], r: nm }) }
+    }
+    if (R.length < 50) return false;
+    const S = { q: "", r: (rar.find(x => x[1] === anchor) || [""])[0], s: "p", n: 25 };
+    pr.innerHTML = `<p>Всички предмети се продават в магазините. Цените са в жълтици.</p><div class="ffilter prf"><input id="pq" type="search" placeholder="Търси предмет, например ring…" autocomplete="off" aria-label="Търси магически предмет"><div class="fgroups" id="pr" aria-label="Рядкост">${[["", "Всички"], ...rar.map(x => [x[0], x[0]])].map(([k, t]) => `<button data-r="${esc(k)}">${esc(t)}</button>`).join("")}</div><div class="fgroups" id="ps" aria-label="Подредба"><button data-s="p">По цена</button><button data-s="n">По име</button></div></div><p class="meta" id="pc" aria-live="polite"></p><ul class="plist" id="pl"></ul><p><button class="btn" id="pm">Покажи още</button></p>`;
+    pr.classList.add("nodrop");
+    const draw = () => {
+      const q = S.q.trim().toLowerCase(), l = R.filter(x => (!S.r || x.r === S.r) && (!q || (x.n + " " + x.k).toLowerCase().includes(q))).sort((a, b) => S.s === "p" ? a.v - b.v || a.n.localeCompare(b.n) : a.n.localeCompare(b.n));
+      $("pc").textContent = l.length ? `${l.length} ${l.length === 1 ? "предмет" : "предмета"}` : "Няма такъв предмет в списъка.";
+      $("pl").innerHTML = l.slice(0, S.n).map(x => `<li><span><b>${esc(x.n)}</b><small>${esc([x.k, S.r ? "" : x.r, x.a ? "изисква настройка" : ""].filter(Boolean).join(" · "))}</small></span><strong>${esc(x.p)} зм</strong></li>`).join("");
+      $("pm").hidden = l.length <= S.n;
+      for (const b of $("pr").children) b.setAttribute("aria-pressed", b.dataset.r === S.r); for (const b of $("ps").children) b.setAttribute("aria-pressed", b.dataset.s === S.s);
+    };
+    $("pq").oninput = e => { S.q = e.target.value; S.n = 25; draw() }; $("pm").onclick = () => { S.n += 50; draw() };
+    $("pr").onclick = e => { const b = e.target.closest("button"); if (b) { S.r = b.dataset.r; S.n = 25; draw() } }; $("ps").onclick = e => { const b = e.target.closest("button"); if (b) { S.s = b.dataset.s; draw() } };
+    draw(); return true;
+  }
+
   // ---------- „Още“ ----------
   let ask = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
@@ -98,5 +151,5 @@ window.makeMore = E => {
 
   // ---------- приложение: работи и при слаб интернет ----------
   if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  return { init() { document.body.classList.add("ready") }, moved, missed, stats };
+  return { init() { document.body.classList.add("ready") }, moved, missed, stats, foldPage, jump, prices };
 };

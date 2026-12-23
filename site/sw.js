@@ -1,6 +1,6 @@
 // Кеш за офлайн: страницата се търси първо в мрежата, а ако тя се бави или липсва – от телефона.
 const B = "__BUILD__", CORE = "core-" + B, PICS = "pics", v = "?v=" + B;
-const FILES = ["./", "app.css" + v, "map.js" + v, "extras.js" + v, "codex.js" + v, "more.js" + v, "app.js" + v, "data.json" + v, "markers.json" + v, "icons.svg" + v, "t/tiles.json"];
+const FILES = ["./", "app.css" + v, "map.js" + v, "extras.js" + v, "codex.js" + v, "more.js" + v, "d3.js" + v, "app.js" + v, "data.json" + v, "markers.json" + v, "icons.svg" + v, "t/tiles.json"];
 self.addEventListener("install", e => e.waitUntil(caches.open(CORE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("core-") && k !== CORE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

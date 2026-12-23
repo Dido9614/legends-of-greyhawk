@@ -631,6 +631,7 @@ def relink(m):
         return f'<a href="#{MOVED[k]}">{m[2]}</a>' if MOVED[k] else m[2]
     return f'<a class="lk" href="#{LOCK[k]}" title="Още не сте били там">{m[2]}</a>' if LOCK[k] else m[2]
 for r in out:
+    r["html"] = re.sub(r"\[🔍[^\]]*\]\(https://legends-of-greyhawk\.forestry\.md/[^)\s]*\)", '<p><a href="#karta">Отвори голямата карта</a></p>', r["html"])  # картинките от стария сайт
     r["html"] = re.sub(r"<li>\s*(?:<p>)?\s*<a class=\"wl\" href=\"#p-(%s)\">[^<]*</a>\s*(?:</p>)?\s*</li>\s*" % "|".join(map(re.escape, sorted((k for k in LOCK if k.startswith(r["id"] + "--")), key=len, reverse=True)) or ["-"]), "", r["html"])
     r["html"] = re.sub(r'<a class="wl" href="#p-([a-z0-9-]+)">(.*?)</a>', relink, r["html"], flags=re.S)
     if r["t"] == "Светът":  # без скритите държави

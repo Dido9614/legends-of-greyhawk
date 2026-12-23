@@ -104,6 +104,7 @@ window.createAtlas = function (root, opt) {
   }
   A.keep = (x, y) => { const px = sx({ x }), py = sy({ y }), w = root.clientWidth, h = root.clientHeight; if (px < 40 || py < 60 || px > w - 60 || py > h - 40) A.flyTo(x, y, null, 500); else draw() };
   A.setPins = list => { A.pins = list || []; renderPins() };
+  A.setNow = now => { A.now = now; pinsEl.querySelector(".pulse")?.remove(); if (now && now.m === A.cur) pinsEl.insertAdjacentHTML("beforeend", `<i class="pulse"></i>`); draw() };
   A.setRoute = (pts, now) => {
     A.route = pts || []; A.now = now || null;
     pinsEl.querySelector(".pulse")?.remove();

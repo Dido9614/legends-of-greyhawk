@@ -119,6 +119,8 @@ function showChron() {
 
 // ---------- страница от уикито ----------
 function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
+let jumpQ = "";
+const tocMenu = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
 function showPage(id, anchor) {
   const p = P[id]; setTab(p.s ? "chron" : "wiki"); document.title = p.t + " – Legends of Greyhawk";
   const sec = p.s ? null : sectionOf(id);
@@ -150,6 +152,8 @@ function showPage(id, anchor) {
     for (const im of pr.querySelectorAll("img")) if (im.getAttribute("src") === p.s.img) { const par = im.parentElement; im.remove(); if (par.tagName === "P" && !par.textContent.trim()) par.remove() }
   }
   for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
+  const back = pr.querySelector(":scope>p"); if (!p.s && back && back === pr.firstElementChild && /^←/.test(back.textContent.trim())) back.remove();
+  if (/^czeni-na/.test(id)) { if (More.prices(pr, anchor)) { $("aside").innerHTML = ""; $("menu").onclick = tocMenu; scrollTo(0, 0); return } }
   if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");
   if (!p.s) markNpcs(pr);
   const here = MK.filter(m => (m.p || m.w) === id), pageLevel = [];
@@ -158,12 +162,14 @@ function showPage(id, anchor) {
     if (hd && !hd.querySelector(".pinbtn")) { const b = document.createElement("a"); b.className = "pinbtn"; b.href = "#karta-" + m.m + "-" + MK.indexOf(m); b.innerHTML = PIN + "На картата"; hd.appendChild(b) }
     else if (!hd) pageLevel.push(m);
   }
+  const folded = More.foldPage(pr, p) && (pr.classList.add("nodrop"), true), jq = jumpQ; jumpQ = "";
   const heads = [...pr.querySelectorAll("h2[id],h3[id]")];
   $("aside").innerHTML = (heads.length > 1 ? `<h4>В тази глава</h4><ul id="spy">${heads.slice(0, 50).map(h => `<li class="${h.tagName === "H3" ? "l3" : ""}"><a href="#p-${id}--${h.id}" data-h="${h.id}">${esc(h.textContent.replace("На картата", "").trim())}</a></li>`).join("")}</ul>` : "") +
     (pageLevel.length ? `<h4>На картата</h4><ul>${pageLevel.slice(0, 10).map(m => `<li><a href="#karta-${m.m}-${MK.indexOf(m)}">${esc(m.n)}</a></li>`).join("")}</ul>` : "");
   if (heads.length > 1) { spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) for (const a of $("aside").querySelectorAll("a[data-h]")) a.classList.toggle("on", a.dataset.h === e.target.id) }, { rootMargin: "-90px 0px -70% 0px" }); heads.forEach(h => spy.observe(h)) }
-  $("menu").onclick = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
+  $("menu").onclick = tocMenu;
   if (anchor) { const el = pr.querySelector("#" + CSS.escape(anchor)); if (el) { let d = el.closest("details"); while (d) { d.open = true; d = d.parentElement.closest("details") } el.scrollIntoView(); return } }
+  if (folded && jq && More.jump(pr, jq)) return;
   scrollTo(0, 0); $("toc").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
 }
 // удебелените имена на познати лица получават карта при посочване
@@ -180,7 +186,7 @@ function showHeroes() {
   setTab("heroes"); document.title = "Залата на героите – Legends of Greyhawk";
   const g = st => D.party.filter(h => h.статус === st);
   view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Залата на героите</h1><p>„Розовите фъстъци на Джафар“ – тези, които вървят напред, и тези, които останаха по пътя.</p></div><hr class="rule">
-   <div class="heroes">${g("в групата").map(heroCard).join("")}</div>
+   <div class="heroes main">${g("в групата").map(heroCard).join("")}</div>
    <h2 class="hsec">Спътници</h2><hr class="rule"><div class="heroes">${g("спътник").map(heroCard).join("")}</div>
    <h2 class="hsec">Стари другари</h2><hr class="rule"><div class="heroes">${g("бивш").map(heroCard).join("")}</div></div></section>`;
   scrollTo(0, 0);
@@ -323,10 +329,14 @@ function showBoard(which) {
   let body = "";
   if (which === "zadachi") {
     const main = D.quests.filter(q => q.k !== "leads"), leads = D.quests.find(q => q.k === "leads");
-    body = `<div class="board">${main.map((q, i) => `<article class="qcard q-${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3><ul>${q.items.map(it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`).join("")}</ul></article>`).join("")}</div>
-     ${leads ? `<h2 class="hsec">Следи и дългове</h2><hr class="rule"><div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>` : ""}${D.done.map(g => fold(g.t, g.items.length, `<ul class="fknow">${g.items.map(it => `<li>${esc(it.t)} ${it.s.map(n => sesLink(n, "С" + n)).join(" ")}</li>`).join("")}</ul>`)).join("")}`;
+    const li = it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`;
+    // видима е само чакащата следа; останалото се отваря
+    const thread = q => { const a = [...q.items].reverse().find(it => it.t.includes("?")) || q.items[0], r = q.items.filter(it => it !== a); return `<ul class="qask">${li(a)}</ul>${r.length ? `<details class="qmore"><summary>Какво знаем (${r.length})</summary><ul>${r.map(li).join("")}</ul></details>` : ""}` };
+    body = `<div class="board">${main.map((q, i) => `<article class="qcard q-${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3>${thread(q)}</article>`).join("")}</div>
+     ${leads ? fold("Следи и дългове", leads.items.length, `<div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>`) : ""}${D.done.map(g => fold(g.t, g.items.length, `<ul class="fknow">${g.items.map(it => `<li>${esc(it.t)} ${it.s.map(n => sesLink(n, "С" + n)).join(" ")}</li>`).join("")}</ul>`)).join("")}`;
   } else if (which === "sluhove") {
-    let m = ""; body = `<div class="cork"><div class="rum">${D.rumors.map((r, i) => { const head = r.m !== m ? `<h3>${esc(r.m)}</h3>` : ""; m = r.m; return head + `<div class="note2" style="${rot(i)}"><b>${esc(r.d)}</b>${esc(r.t)}${r.w ? `<small>Чува се: ${esc(r.w)}</small>` : ""}</div>` }).join("")}</div></div><p class="foot">Не всичко, което се говори по кръчмите, е вярно.</p>`;
+    const note = (r, i) => `<div class="note2" style="${rot(i)}"><b>${esc(r.d)}</b>${esc(r.t)}${r.w ? `<small>Чува се: ${esc(r.w)}</small>` : ""}</div>`, cork = l => `<div class="cork"><div class="rum">${l.map(note).join("")}</div></div>`, old = D.rumors.slice(5);
+    body = `<h2 class="hsec">Най-новите</h2>${cork(D.rumors.slice(0, 5))}${[...new Set(old.map(r => r.m))].map(m => { const l = old.filter(r => r.m === m); return fold(m, l.length, cork(l)) }).join("")}<p class="foot">Не всичко, което се говори по кръчмите, е вярно.</p>`;
   }
   view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${tabs.find(t => t[0] === which)[1]}</h1></div><nav class="subtabs cxtabs" aria-label="Табло">${tabs.map(([k, t]) => `<a href="#${k}"${k === which ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${body}</div></section>`;
   scrollTo(0, 0);
@@ -421,11 +431,12 @@ q.addEventListener("input", () => {
 q.addEventListener("keydown", e => {
   const items = [...drop.querySelectorAll("a")];
   if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; sel = (sel + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length; items.forEach((a, i) => a.classList.toggle("on", i === sel)) }
-  if (e.key === "Enter") { e.preventDefault(); const a = items[sel] || items[0]; if (a) { const h = a.getAttribute("href"); if (h === "#tarsene" && location.hash === "#tarsene") showResults(lastQ); else location.hash = h } drop.hidden = true; q.blur() }
+  if (e.key === "Enter") { e.preventDefault(); const a = items[sel] || items[0]; if (a) { const h = a.getAttribute("href"); if (h === "#tarsene" && location.hash === "#tarsene") showResults(lastQ); else { jumpQ = lastQ; location.hash = h } } drop.hidden = true; q.blur() }
   if (e.key === "Escape") { drop.hidden = true; q.blur() }
 });
 drop.addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return; drop.hidden = true; if (a.getAttribute("href") === "#tarsene" && location.hash === "#tarsene") { e.preventDefault(); showResults(lastQ) } });
 document.addEventListener("pointerdown", e => { if (!e.target.closest(".find")) drop.hidden = true });
+document.addEventListener("click", e => { const a = e.target.closest(".find a,.results a"); if (a && a.getAttribute("href").startsWith("#p-")) jumpQ = lastQ }, true);
 document.addEventListener("keydown", e => {
   if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey) || e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); q.focus(); q.select() }
   if (e.key === "Escape") document.querySelector(".lb")?.remove();
@@ -477,7 +488,8 @@ function showMap(arg) {
   const applyRoute = () => { atlas.setRoute(M.route ? D.route : [], M.route ? D.route[D.route.length - 1] : null); $("tRoute").setAttribute("aria-pressed", M.route); $("tRoute").style.background = M.route ? "var(--red)" : ""; $("tRoute").style.color = M.route ? "#f6efdd" : "" };
   $("mtabs").addEventListener("click", e => { const b = e.target.closest("button[data-m]"); if (b) { setMap(b.dataset.m); history.replaceState(null, "", "#karta-" + b.dataset.m) } });
   $("tRoute").onclick = () => { M.route = !M.route; applyRoute() };
-  $("toParty").onclick = () => { const v = MK.find(m => m.m === "world" && m.n === "Хомлет"); if (v) { setMap("world"); openPlace(v, true) } };
+  const now = D.route[D.route.length - 1], toNow = ms => { if (atlas.cur !== now.m) setMap(now.m); atlas.setNow(now); const at = MK.find(m => m.m === now.m && m.n === now.n); if (at) atlas.flyTo(at.x, at.y, now.m === "world" ? .3 : .6, ms); else atlas.fit() };
+  $("toParty").onclick = () => { renderList(); sheet(false); toNow() };
   $("zin").onclick = () => atlas.zoomBy(1.6); $("zout").onclick = () => atlas.zoomBy(1 / 1.6); $("zfit").onclick = () => atlas.fit();
   $("cats").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if ("seen" in b.dataset) { M.seen = !M.seen; M.refresh(); renderList(); return } const S = b.dataset.r ? M.offR : M.off, g = b.dataset.r || b.dataset.g; S.has(g) ? S.delete(g) : S.add(g); M.refresh(); renderList() });
   $("mq").addEventListener("input", e => { M.q = e.target.value; renderList() });
@@ -514,7 +526,7 @@ function showMap(arg) {
   }
   const m0 = idx !== undefined && MK[+idx] ? MK[+idx] : null;
   setMap(m0 ? m0.m : id);
-  if (m0) requestAnimationFrame(() => openPlace(m0, true));
+  if (m0) requestAnimationFrame(() => openPlace(m0, true)); else if (!arg) requestAnimationFrame(() => toNow(0));
 }
 
 // ---------- мрежа на връзките ----------
