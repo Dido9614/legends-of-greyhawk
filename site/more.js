@@ -70,7 +70,7 @@ window.makeMore = E => {
     view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Какво пропуснах?</h1><p>${one ? `Всичко ново от последната игра, сесия ${last}.` : `Всичко ново от сесия ${from} до сесия ${last}.`}</p></div>
      <div class="fgroups miss-n" aria-label="Колко сесии">${opt.map(k => `<a href="#propusnah-${last - k + 1}"${last - k + 1 === from ? ' aria-current="true"' : ""}>${k === 1 ? "Последната" : "Последните " + k}</a>`).join("")}</div>
      ${ses.map(s => `<article class="miss-s"><a class="pic" href="#p-${s.id}">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</a><div><p class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</p><h2><a href="#p-${s.id}">${esc(s.s.name)}</a></h2><p>${esc(s.s.recap)}</p><p><button class="btn red" data-recap="${s.s.n}">▶ Пусни рекапа</button> <a class="btn" href="#p-${s.id}">Цялата история</a></p></div></article>`).join("")}
-     ${sec("Не оцеляха", lost.length, `<div class="fchips">${lost.map(x => `<a class="fchip" href="#${x.h}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}${esc(x.n)}</a>`).join("")}</div>`)}
+     ${sec("Тези, които изгубихме по пътя", lost.length, `<div class="fchips">${lost.map(x => `<a class="fchip" href="#${x.h}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ""}${esc(x.n)}</a>`).join("")}</div>`)}
      ${sec("Какво остана отворено", qs.length, `<ul class="fknow miss-q">${qs.map(([n, t]) => `<li>${esc(t)}${one ? "" : ` <span class="meta">(С${n})</span>`}</li>`).join("")}</ul><p><a href="#zadachi">Всички задачи и следи →</a></p>`)}
      ${sec("Нови лица", faces.length, `<div class="faces">${faces.sort((a, b) => !a.img - !b.img).map(faceCard).join("")}</div>`)}
      ${sec("Нови заплахи", thr.length, `<div class="fchips">${thr.map(t => `<a class="fchip" href="#zaplaha-${t.id}">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy">` : ""}${esc(t.n)}</a>`).join("")}</div>`)}
@@ -91,7 +91,7 @@ window.makeMore = E => {
      <h2 class="hsec">Кой нанася последния удар <small>приблизително</small></h2><hr class="rule"><ol class="blows">${S.blows.map(b => `<li><a class="bw" href="#${b.h}">${img(b)}</a><div><h3>${esc(b.n)} <small>${b.l.length}</small></h3><p>${b.l.map(x => `${esc(x.t)} <span class="meta">(${sesLink(x.s, "С" + x.s)})</span>`).join(" · ")}</p></div></li>`).join("")}</ol>
      <h2 class="hsec">Най-споменавани в хрониката <small>приблизително</small></h2><hr class="rule"><ol class="said">${S.said.map(x => `<li><a class="bw" href="#${x.h}">${img(x)}</a><b>${esc(x.n)}</b><span>${x.c} пъти</span></li>`).join("")}</ol>
      <h2 class="hsec">За спомен</h2><hr class="rule"><div class="recs">${S.rec.map(r => `<section><h3>${esc(r.t)}</h3><p>${esc(r.d)}</p><p class="meta">${sesLink(r.s, "Сесия " + r.s)}</p></section>`).join("")}</div>
-     <h2 class="hsec">Които не оцеляха <small>${S.lost.length}</small></h2><hr class="rule"><div class="fchips">${S.lost.map(x => `<a class="fchip" href="#${x.h}">${img(x)}${esc(x.n)} · С${x.s}</a>`).join("")}</div>
+     <h2 class="hsec">Тези, които изгубихме по пътя <small>${S.lost.length}</small></h2><hr class="rule"><div class="fchips">${S.lost.map(x => `<a class="fchip" href="#${x.h}">${img(x)}${esc(x.n)} · С${x.s}</a>`).join("")}</div>
      </div></section>`;
     scrollTo(0, 0);
   }
