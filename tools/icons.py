@@ -31,7 +31,7 @@ OWN = {
  "Ралишаз": rot(bone, 90) + rot(bone, 30) + rot(bone, -30),
  "Тариздун": ln(spiral, 26),
  "Улаа": b("mountains") + f'<path d="M256 292l52 44-52 84-52-84z" fill="{RED}" stroke="currentColor" stroke-width="10"/>',
- "Векна": b("hand") + '<path d="M170 356q76-78 152 0q-76 78-152 0z" fill="#2b2118"/><circle cx="246" cy="356" r="24" fill="currentColor"/>',
+ "Векна": b("hand") + '<path d="M229 343q86-92 172 0q-86 92-172 0z" fill="#2b2118"/><circle cx="315" cy="343" r="26" fill="currentColor"/>',
  "Уии Жас": f'<g color="{RED}">{b("burning-skull")}</g>',
  "Иуз": ln("M256 46L379 425 57 191H455L133 425z", 18) + '<path d="M166 262q90-84 180 0q-90 84-180 0z" fill="currentColor"/><circle cx="256" cy="262" r="28" fill="#2b2118"/>',
  "Прокан": '<g transform="translate(0 -40) rotate(-135 256 256)">' + b("trident") + '</g>' + ln("M40 380q54-60 108 0t108 0 108 0 108 0M40 440q54-60 108 0t108 0 108 0 108 0", 24),
