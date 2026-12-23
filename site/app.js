@@ -534,5 +534,5 @@ function showMap(arg) {
 }
 
 // ---------- мрежа на връзките ----------
-function showWeb() { setTab("web"); document.title = "Мрежа на връзките – Legends of Greyhawk"; window.buildWeb(D, view, { esc, sesLink, npcCard }) }
+function showWeb() { setTab("web"); document.title = "Връзки – Legends of Greyhawk"; window.buildWeb(D, view, { esc, sesLink, npcCard }) }
 }

@@ -70,84 +70,80 @@ const loadD3 = () => d3p ||= new Promise((ok, no) => { const s = document.create
 window.buildWeb = async function (D, view, h) {
   view.innerHTML = `<div class="webv"><div id="wsvg"><p class="loading">Подреждам нишките…</p></div><aside class="webside" id="wside"></aside></div>`;
   try { await loadD3() } catch { document.getElementById("wsvg").innerHTML = `<p class="loading">Не успях да заредя мрежата. Провери връзката с интернет.</p>`; return }
-  if (!document.getElementById("wsvg")) return;
-  const party = D.party.filter(x => x.статус !== "бивш");
-  const NPCS = D.npcs.filter(n => !n.minor), groups = [...new Set(NPCS.map(n => n.g))];
-  const palette = ["#58180d", "#2f5a3a", "#1f4f6a", "#8a5a10", "#4b2a6b", "#6a4a2a", "#3a5a5a", "#7a3b3b", "#2b4fb3", "#5b4a3a"];
-  const col = g => palette[groups.indexOf(g) % palette.length];
-  const nodes = [], links = [], byName = new Map();
-  for (const x of party) { const nd = { id: x.име, party: true, img: x.img, hero: x }; nodes.push(nd); byName.set(x.име, nd) }
-  for (const n of NPCS) if (!byName.has(n.n)) { const nd = { id: n.n, npc: n, g: n.g }; nodes.push(nd); byName.set(n.n, nd) }
-  const short = s => s.split(/\s+/)[0].slice(0, 5);
-  const add = (a, b) => { if (a !== b && !links.some(l => l.source === a && l.target === b || l.source === b && l.target === a)) links.push({ source: a, target: b }) };
-  for (const nd of nodes) if (nd.npc) {
-    const d = nd.npc.d; let any = false;
-    for (const x of party) if (d.includes(short(x.име))) { add(nd.id, x.име); any = true }
-    for (const o of NPCS) if (o.n !== nd.id && o.n.length > 3 && d.includes(o.n.split(/\s+/)[0])) { add(nd.id, o.n); any = true }
-    if (!any && /груп|герои/.test(d)) for (const x of party.filter(x => x.статус === "в групата")) add(nd.id, x.име);
-    if (!any && !/груп|герои/.test(d)) add(nd.id, party[0].име);
-  }
-  // подредба: героите в средата, всяко място е отделен кръг около тях
-  const RING = 340 + groups.length * 14, ctr = {};
-  groups.forEach((gg, i) => { const a = -Math.PI / 2 + i / groups.length * 2 * Math.PI; ctr[gg] = { x: Math.cos(a) * RING * 1.25, y: Math.sin(a) * RING } });
+  const wrap = document.getElementById("wsvg"), side = document.getElementById("wside"); if (!wrap) return;
+  // същите групи като в „Лица“; героите от групата са в средата
+  const GROUPS = [["Спътници", "gold"], ["Съюзници", "green"], ["Познати", "blue"], ["Съмнителни", "violet"], ["Врагове", "red"]], tint = Object.fromEntries(GROUPS);
+  const nodes = [], links = [], by = new Map();
+  for (const x of D.party.filter(x => x.статус === "в групата")) { const d = { id: x.име, party: true, img: x.img, hero: x, href: "geroi-" + x.id, r: 30 }; nodes.push(d); by.set(x.име, d) }
+  for (const n of D.npcs) if (tint[n.g] && !by.has(n.n)) { const d = { id: n.n, npc: n, g: n.g, img: n.img, href: "lice-" + n.id, r: 24 }; nodes.push(d); by.set(n.n, d); by.set("#" + n.id, d) }
+  const add = (a, b) => { if (a && b && a !== b && !links.some(l => l.source === a && l.target === b || l.source === b && l.target === a)) links.push({ source: a, target: b }) };
+  for (const d of nodes) if (d.npc) { for (const x of d.npc.f?.герои || []) add(d, by.get(x)); for (const id of d.npc.rel || []) add(d, by.get("#" + id)) }
+  const nbr = d => links.filter(l => l.source === d || l.target === d).map(l => l.source === d ? l.target : l.source);
+
+  const groups = GROUPS.map(g => g[0]).filter(g => nodes.some(n => n.g === g)), size = g => nodes.filter(n => n.g === g).length, rad = n => 52 * Math.sqrt(n) * 1.08 + 30;
+  const tall = wrap.clientHeight > wrap.clientWidth, ctr = {}, RP = rad(nodes.filter(n => n.party).length);
+  groups.forEach((g, i) => { const a = -Math.PI / 2 + i / groups.length * 2 * Math.PI, q = RP + rad(size(g)) + 90; ctr[g] = { x: Math.cos(a) * q * (tall ? 1 : 1.25), y: Math.sin(a) * q * (tall ? 1.2 : 1.02) } });
   const home = d => d.party ? { x: 0, y: 0 } : ctr[d.g];
-  const wrap = document.getElementById("wsvg"); wrap.innerHTML = "";
-  const W = wrap.clientWidth || 800, H = wrap.clientHeight || 600;
-  const svg = d3.select(wrap).append("svg").attr("viewBox", [-W / 2, -H / 2, W, H]).attr("aria-label", "Мрежа на връзките");
-  const defs = svg.append("defs");
-  for (const nd of nodes) if (nd.img || nd.npc?.img) defs.append("pattern").attr("id", "im-" + nodes.indexOf(nd)).attr("width", 1).attr("height", 1).attr("patternContentUnits", "objectBoundingBox").append("image").attr("href", nd.img || nd.npc.img).attr("width", 1).attr("height", 1).attr("preserveAspectRatio", "xMidYMid slice");
-  const g = svg.append("g");
-  const hullG = g.append("g").attr("class", "hulls");
-  const hull = hullG.selectAll("g").data(groups).join("g").attr("class", "hull").style("cursor", "pointer");
-  hull.append("circle").attr("fill", gg => col(gg)).attr("stroke", gg => col(gg));
-  hull.append("text").attr("text-anchor", "middle").attr("fill", gg => col(gg)).text(gg => gg);
-  const partyRing = hullG.append("circle").attr("class", "pring").attr("r", 0);
-  svg.call(d3.zoom().scaleExtent([.3, 3]).on("zoom", e => g.attr("transform", e.transform))).on("dblclick.zoom", null);
+  nodes.forEach((d, i) => { const c = home(d); d.x = c.x + Math.cos(i * 2.4) * 40; d.y = c.y + Math.sin(i * 2.4) * 40 });
+  const sim = d3.forceSimulation(nodes).force("collide", d3.forceCollide().radius(d => d.r + 28).strength(.95)).force("x", d3.forceX(d => home(d).x).strength(.14)).force("y", d3.forceY(d => home(d).y).strength(.14)).stop();
+  for (let i = 0; i < 260; i++) sim.tick();
+
+  wrap.innerHTML = "";
+  const svg = d3.select(wrap).append("svg").attr("role", "img").attr("aria-label", "Мрежа на връзките"), defs = svg.append("defs");
+  nodes.forEach((d, i) => { if (d.img) defs.append("pattern").attr("id", "im-" + i).attr("width", 1).attr("height", 1).attr("patternContentUnits", "objectBoundingBox").append("image").attr("href", d.img).attr("width", 1).attr("height", 1.25).attr("preserveAspectRatio", "xMidYMin slice") });
+  const g = svg.append("g"), hulls = g.append("g");
+  const hull = hulls.selectAll("g").data(groups).join("g").attr("class", gg => "hull t-" + tint[gg]); hull.append("circle"); hull.append("text").attr("text-anchor", "middle").text(gg => `${gg} · ${size(gg)}`);
+  const ring = hulls.append("circle").attr("class", "pring");
   const link = g.append("g").selectAll("line").data(links).join("line").attr("class", "link");
-  const R = d => d.party ? 30 : (d.npc.img ? 20 : 9);
-  const node = g.append("g").selectAll("g").data(nodes).join("g").attr("class", d => "node" + (d.party ? " party" : "")).style("cursor", "pointer");
-  node.append("circle").attr("r", R).attr("fill", d => (d.img || d.npc?.img) ? `url(#im-${nodes.indexOf(d)})` : col(d.g))
-    .attr("stroke", d => d.party ? "#c9ad6a" : d.npc?.st === "мъртъв" ? "#3a2f22" : d.npc?.st === "не се знае" ? "#8a6d2a" : col(d.g)).attr("stroke-width", d => d.party ? 4 : 3)
-    .attr("stroke-dasharray", d => d.npc?.st === "мъртъв" ? "3 3" : null).style("filter", d => d.npc?.st === "мъртъв" ? "grayscale(1)" : null);
-  node.append("text").attr("text-anchor", "middle").attr("dy", d => R(d) + 15).text(d => d.id);
-  const sim = d3.forceSimulation(nodes).force("link", d3.forceLink(links).id(d => d.id).distance(90).strength(0))
-    .force("charge", d3.forceManyBody().strength(d => d.party ? -300 : -120).distanceMax(220)).force("collide", d3.forceCollide().radius(d => R(d) + (d.party ? 26 : 30)).strength(.9)).force("x", d3.forceX(d => home(d).x).strength(d => d.party ? .5 : .3)).force("y", d3.forceY(d => home(d).y).strength(d => d.party ? .5 : .3))
-    .on("end", () => { const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), x0 = Math.min(...xs) - 160, y0 = Math.min(...ys) - 60, x1 = Math.max(...xs) + 160, y1 = Math.max(...ys) + 60; svg.transition().duration(700).attr("viewBox", [x0, y0, x1 - x0, y1 - y0]) }).on("tick", () => { drawHulls(); link.attr("x1", d => d.source.x).attr("y1", d => d.source.y).attr("x2", d => d.target.x).attr("y2", d => d.target.y); node.attr("transform", d => `translate(${d.x},${d.y})`) });
-  function drawHulls() {
-    hull.each(function (gg) {
-      const ns = nodes.filter(n => n.g === gg && !n.party); if (!ns.length) return;
-      const cx = d3.mean(ns, n => n.x), cy = d3.mean(ns, n => n.y), r = d3.max(ns, n => Math.hypot(n.x - cx, n.y - cy) + R(n)) + 26;
-      const s = d3.select(this); s.select("circle").attr("cx", cx).attr("cy", cy).attr("r", r); s.select("text").attr("x", cx).attr("y", cy - r - 10);
-    });
-    const ps = nodes.filter(n => n.party), px = d3.mean(ps, n => n.x), py = d3.mean(ps, n => n.y);
-    partyRing.attr("cx", px).attr("cy", py).attr("r", d3.max(ps, n => Math.hypot(n.x - px, n.y - py) + R(n)) + 26);
-  }
-  node.call(d3.drag().on("start", (e, d) => { if (!e.active) sim.alphaTarget(.2).restart(); d.fx = d.x; d.fy = d.y }).on("drag", (e, d) => { d.fx = e.x; d.fy = e.y }).on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = d.fy = null }));
-  const side = document.getElementById("wside");
-  const intro = () => { side.innerHTML = `<h2>Мрежа на връзките</h2><p>Кой кого познава, кому дължите и кой ви дължи. Натисни лице, за да видиш връзките му. Влачи и приближавай с колелцето или с пръсти.</p><p class="meta">В средата са героите. Около тях лицата са събрани в кръгове според това какви са ви. Натисни кръг, за да го видиш отблизо.</p><div class="legend">${groups.map(gg => `<button data-g="${esc(gg)}"><i style="background:${col(gg)}"></i>${esc(gg)} <small>${nodes.filter(n => n.g === gg).length}</small></button>`).join("")}</div><p class="meta">Пунктирана сива рамка – мъртъв. Златиста – не се знае.</p>`; node.classed("dim", false); link.classed("dim", false).classed("hot", false); hull.classed("dim", false) };
-  intro();
-  node.on("click", (e, d) => {
-    e.stopPropagation();
-    const nb = new Set([d.id]); links.forEach(l => { if (l.source.id === d.id) nb.add(l.target.id); if (l.target.id === d.id) nb.add(l.source.id) });
-    node.classed("dim", x => !nb.has(x.id)); link.classed("dim", l => l.source.id !== d.id && l.target.id !== d.id).classed("hot", l => l.source.id === d.id || l.target.id === d.id);
-    if (d.party) { const x = d.hero; side.innerHTML = `<div class="who">${x.img ? `<img src="${esc(x.img)}" alt="">` : ""}<h2>${esc(x.име)}</h2><p class="meta">${esc([x.раса, x.клас, x.ниво ? "ниво " + x.ниво : ""].filter(Boolean).join(" · "))}</p><p><a class="btn red" href="#geroi-${x.id}">Към залата на героите →</a></p><p class="meta">Връзки: ${nb.size - 1}</p><p><button class="btn" id="wback">← Цялата мрежа</button></p></div>` }
-    else { const n = d.npc; side.innerHTML = `<div class="who">${n.img ? `<img src="${esc(n.img)}" alt="">` : ""}<h2>${esc(n.n)}</h2>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от " : ""}</span>${n.s ? h.sesLink(n.s, "сесия " + n.s) : ""}<p style="font-size:18px">${esc(n.d)}</p><p><button class="btn" id="wback">← Цялата мрежа</button></p></div>` }
-    document.getElementById("wback").onclick = intro;
-  });
-  const focusGroup = gg => {
-    const ns = nodes.filter(n => n.g === gg); node.classed("dim", x => x.g !== gg && !x.party); hull.classed("dim", x => x !== gg);
-    link.classed("dim", l => l.source.g !== gg && l.target.g !== gg).classed("hot", l => l.source.g === gg || l.target.g === gg);
-    const xs = ns.map(n => n.x), ys = ns.map(n => n.y), x0 = Math.min(...xs) - 90, y0 = Math.min(...ys) - 90, x1 = Math.max(...xs) + 90, y1 = Math.max(...ys) + 70;
-    svg.transition().duration(700).attr("viewBox", [x0, y0, x1 - x0, y1 - y0]);
-    side.innerHTML = `<h2>${esc(gg)}</h2><ul class="wlist">${ns.map(n => `<li><button data-n="${esc(n.id)}">${esc(n.id)}${n.npc?.st ? ` <span class="st ${n.npc.st.replace(/ /g, "-")}">${esc(n.npc.sl)}</span>` : ""}</button></li>`).join("")}</ul><p><button class="btn" id="wback">← Цялата мрежа</button></p>`;
-    document.getElementById("wback").onclick = () => { intro(); fitAll() };
+  const node = g.append("g").selectAll("g").data(nodes).join("g").attr("class", d => "node" + (d.party ? " party" : " t-" + tint[d.g]) + (d.npc?.st === "мъртъв" ? " dead" : ""));
+  node.append("circle").attr("r", d => d.r).style("fill", (d, i) => d.img ? `url(#im-${i})` : null);
+  node.append("text").attr("text-anchor", "middle").attr("dy", d => d.r + 16).text(d => d.id);
+  let ego = null; const at = d => ego && ego.get(d) || d; // избраното лице е в средата, свързаните – в кръг около него
+  const round = ns => { const x = d3.mean(ns, n => n.x), y = d3.mean(ns, n => n.y); return { x, y, r: d3.max(ns, n => Math.hypot(n.x - x, n.y - y) + n.r) + 30 } };
+  const draw = () => {
+    hull.each(function (gg) { const c = round(nodes.filter(n => n.g === gg)), s = d3.select(this); s.select("circle").attr("cx", c.x).attr("cy", c.y).attr("r", c.r); s.select("text").attr("x", c.x).attr("y", c.y - c.r).attr("dy", "-.45em") });
+    const p = round(nodes.filter(n => n.party)); ring.attr("cx", p.x).attr("cy", p.y).attr("r", p.r);
+    link.attr("x1", d => at(d.source).x).attr("y1", d => at(d.source).y).attr("x2", d => at(d.target).x).attr("y2", d => at(d.target).y); node.attr("transform", d => `translate(${at(d).x},${at(d).y})`);
+    svg.classed("ego", !!ego);
   };
-  const fitAll = () => { const xs = nodes.map(n => n.x), ys = nodes.map(n => n.y), x0 = Math.min(...xs) - 160, y0 = Math.min(...ys) - 80, x1 = Math.max(...xs) + 160, y1 = Math.max(...ys) + 60; svg.transition().duration(700).attr("viewBox", [x0, y0, x1 - x0, y1 - y0]) };
-  hull.on("click", (e, gg) => { e.stopPropagation(); focusGroup(gg) });
-  side.addEventListener("click", e => {
-    const b = e.target.closest("button[data-g]"); if (b) return focusGroup(b.dataset.g);
-    const n = e.target.closest("button[data-n]"); if (n) { const d = nodes.find(x => x.id === n.dataset.n); node.filter(x => x === d).dispatch("click") }
-  });
-  svg.on("click", () => { intro(); fitAll() });
+  draw(); sim.on("tick", draw);
+
+  // мащаб: отдалече се четат кръговете, отблизо – имената
+  let vw = 1000, k = 1;
+  const scale = () => { const u = vw / (wrap.clientWidth || 800) / k; svg.style("--u", u.toFixed(3)).classed("far", u > 1.7).classed("vfar", u > 2.8) };
+  const top = () => { if (matchMedia("(max-width:860px)").matches) scrollTo({ top: 0, behavior: "smooth" }) }; // на телефон картината е над списъка
+  const zoom = d3.zoom().scaleExtent([.5, 8]).on("zoom", e => { g.attr("transform", e.transform); k = e.transform.k; scale() });
+  svg.call(zoom).on("dblclick.zoom", null);
+  const fit = (ns, pad = 70) => {
+    const x0 = Math.min(...ns.map(n => n.x - n.r)) - pad, x1 = Math.max(...ns.map(n => n.x + n.r)) + pad, y0 = Math.min(...ns.map(n => n.y - n.r)) - pad - 20, y1 = Math.max(...ns.map(n => n.y + n.r)) + pad;
+    const A = (wrap.clientWidth || 800) / (wrap.clientHeight || 600), W = Math.max(x1 - x0, (y1 - y0) * A, 420), H = W / A;
+    svg.call(zoom.transform, d3.zoomIdentity).attr("viewBox", [(x0 + x1 - W) / 2, (y0 + y1 - H) / 2, W, H]); vw = W; k = 1; scale();
+  };
+  const all = () => {
+    ego = null; draw();
+    node.classed("dim", false).classed("sel", false); link.classed("dim", false).classed("hot", false); hull.classed("dim", false); fit(nodes);
+    side.innerHTML = `<h2>Връзки</h2><p>В средата са героите, а около тях – всички лица, подредени по това какви са ви. Натисни кръг или лице, за да видиш кой с кого е свързан.</p><div class="legend">${groups.map(gg => `<button data-g="${esc(gg)}"><i class="t-${tint[gg]}"></i>${esc(gg)} <small>${size(gg)}</small></button>`).join("")}</div>`;
+  };
+  const back = `<p><button class="btn" data-all>← Цялата мрежа</button></p>`;
+  const btn = d => `<button class="fchip" data-n="${esc(d.id)}">${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : ""}${esc(d.id)}</button>`;
+  const showGroup = gg => {
+    ego = null; draw();
+    const ns = nodes.filter(n => n.g === gg); node.classed("dim", x => x.g !== gg && !x.party).classed("sel", false); hull.classed("dim", x => x !== gg); link.classed("dim", l => l.source.g !== gg && l.target.g !== gg).classed("hot", false); fit(ns, 85);
+    side.innerHTML = `<h2>${esc(gg)}</h2>${back}<div class="fchips">${ns.map(btn).join("")}</div>`; side.scrollTop = 0; top();
+  };
+  const showNode = d => {
+    const nb = nbr(d), S = new Set([d, ...nb]), n = d.npc, x = d.hero;
+    node.classed("dim", y => !S.has(y)).classed("sel", y => y === d); link.classed("dim", l => l.source !== d && l.target !== d).classed("hot", l => l.source === d || l.target === d); 
+    const o = GROUPS.map(y => y[0]), rn = [...nb].sort((a, b) => o.indexOf(a.g) - o.indexOf(b.g)), A = (wrap.clientWidth || 800) / (wrap.clientHeight || 600), rr = Math.max(150, rn.length * 118 / 2 / Math.PI);
+    ego = new Map([[d, { x: 0, y: 0, r: d.r }]]); rn.forEach((y, i) => { const a = -Math.PI / 2 + i / rn.length * 2 * Math.PI; ego.set(y, { x: Math.cos(a) * rr * Math.max(1, Math.min(1.5, A)), y: Math.sin(a) * rr, r: y.r }) });
+    draw(); fit([...ego.values()], 55);
+    const tie = GROUPS.map(([gg]) => [gg, nb.filter(y => y.g === gg)]).filter(y => y[1].length), her = nb.filter(y => y.party);
+    side.innerHTML = `<div class="whoh">${d.img ? `<img src="${esc(d.img)}" alt="">` : ""}<div><h2>${esc(d.id)}</h2><p class="meta">${n ? esc([n.rl, n.sl].filter(Boolean).join(" · ")) : esc([x.раса, x.клас, x.ниво ? x.ниво + " ниво" : ""].filter(Boolean).join(" · "))}</p></div></div>${n ? `<p>${esc(n.d)}</p>` : ""}<p><a class="btn red" href="#${d.href}">${n ? "Отвори досието" : "Към героя"}</a> <button class="btn" data-all>← Цялата мрежа</button></p>
+     ${her.length ? `<h3>Герои</h3><div class="fchips">${her.map(btn).join("")}</div>` : ""}${tie.map(([gg, l]) => `<h3>${esc(gg)}</h3><div class="fchips">${l.map(btn).join("")}</div>`).join("")}${nb.length ? "" : `<p class="meta">Още не е свързан с друго лице от историята.</p>`}`; side.scrollTop = 0; top();
+  };
+  node.call(d3.drag().clickDistance(6).on("start", e => { if (!e.active) sim.alpha(.3).alphaTarget(.15).restart() }).on("drag", (e, d) => { if (ego) return; d.fx = e.x; d.fy = e.y }).on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = d.fy = null }));
+  node.on("click", (e, d) => { e.stopPropagation(); showNode(d) }); hull.on("click", (e, gg) => { e.stopPropagation(); showGroup(gg) }); svg.on("click", all);
+  side.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.g) showGroup(b.dataset.g); else if (b.dataset.n) showNode(by.get(b.dataset.n)); else if ("all" in b.dataset) all() };
+  all();
 };
 }
