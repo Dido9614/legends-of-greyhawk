@@ -81,7 +81,7 @@ function showHome() {
   scrollTo(0, 0);
 }
 function heroCard(h) {
-  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.статус === "спътник" ? "спътник" : h.жив ? h.жив : "стар другар"))}</div></div></a>`;
+  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div><div class="bd"><h3>${esc(h.име)}</h3>${h.ниво ? `<div class="lv">${h.ниво} ниво</div>` : ""}<div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.статус === "спътник" ? "спътник" : h.жив ? h.жив : "стар другар"))}</div></div></a>`;
 }
 
 // ---------- хроника на картата ----------

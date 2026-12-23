@@ -96,7 +96,7 @@ window.makeMore = E => {
   let ask = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
   const installed = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone;
-  const LINKS = [["propusnah", "hourglass", "Какво пропуснах"], ["geroite", "crossed-swords", "Героите"], ["zadachi", "scroll-unfurled", "Табло"], ["hronologiya", "calendar", "История"], ["vrazki", "spider-web", "Връзки"], ["p-svett", "bookshelf", "Светът"], ["p-pravilata", "abacus", "Правила"]];
+  const LINKS = [["propusnah", "hourglass", "Какво пропуснах"], ["geroite", "crossed-swords", "Героите"], ["zadachi", "scroll-unfurled", "Табло"], ["vrazki", "spider-web", "Връзки"], ["p-svett", "bookshelf", "Светът"], ["p-pravilata", "abacus", "Правила"]];
   $("moreb").onclick = () => {
     if (!E.D) return;
     more.innerHTML = `<div class="moreg">${LINKS.map(([h, i, t]) => `<a href="#${h}">${ico(i)}<span>${t}</span></a>`).join("")}</div>${installed() ? "" : `<button class="btn red" id="inst">Сложи сайта на началния екран</button><p class="meta" id="insth" hidden></p>`}<button class="btn" data-close>Затвори</button>`;
