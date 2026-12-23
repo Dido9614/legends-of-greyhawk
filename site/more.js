@@ -92,6 +92,24 @@ window.makeMore = E => {
     draw(); return true;
   }
 
+  // ---------- „Светът“: входна страница с картини ----------
+  const GUIDE = "p-ptevoditel-na-regiona-grejhouk", CENTRAL = "p-ptevoditel-na-czentralniya-flanaes";
+  const LEGENDS = [["Морденкайнен", "mordenkajnen", GUIDE + "--mordenkajnen-naj-velikiyat-magosnik-na-svremieto"], ["Бигби", "bigbi", GUIDE + "--bigbi-chirakt-na-naj-dobriya"], ["Загиг", "zagig", GUIDE + "--upravlenieto-na-ludiya-arhimag"], ["Дружината на седемте", "druzhinata-na-sedemte", GUIDE + "--druzhinata-na-sedemte"], ["Векна", "vekna-kultt", GUIDE + "--vekna-shepneshhiyat-bog"], ["Кас", "kas-tront-na-predatelya", GUIDE + "--kas-predatelya"], ["Мелф", "melf", CENTRAL + "--melf-princzt-na-plamka"], ["Таша", "tasha", CENTRAL + "--tasha-kraliczata-na-veshhiczite"], ["Физбан", "fizban", CENTRAL + "--fizban-velikolepniya-neochakvaniyat-geroj-ot-bitkata-pri-emridskite-livadi"], ["Дризт", "drizzt", CENTRAL + "--drizt-do-urden-spasitelyat-na-severa"], ["Джарлаксъл", "dzharlaksl", CENTRAL + "--dzharlaksl-baenre-maestroto"]];
+  function world() {
+    const MK = E.MK, ban = n => { const m = MK.find(x => x.n === n && x.b); return m ? "banners/" + m.b : "" };
+    setTab("wiki"); document.title = "Светът – Legends of Greyhawk";
+    const tile = (h, img, t, d) => `<a class="wtile" href="#${h}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span><b>${t}</b><small>${d}</small></span></a>`;
+    const seen = new Set(), been = MK.map((m, i) => [m, i]).filter(([m]) => m.v && m.b && m.t !== "Region" && m.n !== "Свободният град на Грейхоук" && !seen.has(m.n) && seen.add(m.n)).sort((a, b) => Math.max(...b[0].v) - Math.max(...a[0].v));
+    const grp = [["Извън града", "environs world"], ["В града", "city"]].map(([t, k], i) => { const l = been.filter(([m]) => k.includes(m.m)); return l.length ? E.fold(t, l.length, `<div class="wplaces">${l.map(([m, j]) => tile(`karta-${m.m}-${j}`, "banners/" + m.b, esc(m.n), "Сесия " + m.v.join(", "))).join("")}</div>`, !i) : "" }).join("");
+    view.innerHTML = `<section class="band"><div class="wrap world"><div class="pagehead"><h1>Светът</h1><p>Годината е 576 CY. Историята ви се разказва в Свободния град Грейхоук и земите около него.</p></div>
+     <article class="wmain"><a href="#${GUIDE}"><img src="${esc(ban("Свободният град на Грейхоук"))}" width="1200" height="380" alt=""></a><div><h2><a href="#${GUIDE}">Свободният град и околностите</a></h2><p>Пътеводителят на региона: градът, местата около него и заплахите, които ги дебнат.</p><nav class="fgroups" aria-label="Бързи връзки">${[["svobodniyat-grad-grejhouk", "Градът"], ["klyuchovi-mesta-v-grada", "Ключови места"], ["okolnosti-na-svobodniya-grad-grejhouk", "Околностите"], ["konfliktite-v-grejhouk", "Конфликтите"]].map(([a, t]) => `<a href="#${GUIDE}--${a}">${t}</a>`).join("")}</nav></div></article>
+     <div class="wgrid">${tile("karta", "img/karta-na-flanaes.webp", "Картата", "Къде сте и къде сте били")}${tile("p-gildii-i-syuzi-na-grejhouk", ban("Позлатените Врани"), "Гилдии и съюзи", "Кой какво държи в града")}${tile("p-kalendar-i-prazniczi", "img/kalendar-na-grejhouk.webp", "Календар и празници", "Месеците и какво се празнува")}${tile("p-verbobonk", ban("Вербобонк"), "Вербобонк", "Хомлет, Нулб и виконтството")}${tile("bogove", ban("Храма на Сияйното Слънце"), "Богове", "На кого се молят хората")}${tile("narodi", ban("Хардби"), "Народите", "По две думи за всеки")}${tile("hronologiya", ban("Мистмарш"), "История на света", "Какво е станало преди вас")}${tile(CENTRAL, ban("Абор-Алз"), "Централният Фланаес", "Старите империи и загадките им")}</div>
+     <h2 class="hsec">Легендарни имена</h2><hr class="rule"><div class="wleg">${LEGENDS.map(([t, i, h]) => `<a href="#${h}"><img src="img/${i}.webp" alt="" loading="lazy"><b>${t}</b></a>`).join("")}</div>
+     <h2 class="hsec">Места, в които сте били</h2>${grp}
+     <nav class="wrules" aria-label="За игра"><a class="btn" href="#p-osnovna-informacziya">Правила</a><a class="btn" href="#p-sistema-za-downtime">Downtime</a><a class="btn" href="#p-czeni-na-magicheski-predmeti">Цени на предмети</a></nav></div></section>`;
+    scrollTo(0, 0);
+  }
+
   // ---------- „Още“ ----------
   let ask = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
@@ -151,5 +169,5 @@ window.makeMore = E => {
 
   // ---------- приложение: работи и при слаб интернет ----------
   if ("serviceWorker" in navigator && isSecureContext) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-  return { init() { document.body.classList.add("ready") }, moved, missed, stats, foldPage, jump, prices };
+  return { init() { document.body.classList.add("ready") }, moved, missed, stats, world, foldPage, jump, prices };
 };
