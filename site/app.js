@@ -195,7 +195,7 @@ function showHero(id) {
     <div class="sheet" style="max-width:none"><h1 class="title">${esc(h.име)}</h1><hr class="rule">
      ${h.описание ? `<p style="font-size:19px">${esc(h.описание)}</p>` : ""}
      ${st.length ? `<div class="stats">${st.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
-     ${h.сесии.length ? `<h3>В ${h.сесии.length} сесии${first ? ` · за пръв път в сесия ${first}` : ""}</h3><div class="sesschips">${h.сесии.map(n => sesLink(n)).join("")}</div>` : ""}
+     ${h.сесии.length ? `<h3>${h.сесии.length === 1 ? "Появява се в сесия " + first : `В ${h.сесии.length} сесии · за пръв път в сесия ${first}`}</h3><div class="sesschips">${h.сесии.map(n => sesLink(n)).join("")}</div>` : ""}
      ${h.мигове.length ? `<h3>Мигове</h3><ul class="moments">${h.мигове.map(m => `<li>${sesLink(m.s, "Сесия " + m.s)} ${esc(m.t)}</li>`).join("")}</ul>` : ""}
     </div></div></div></section>`;
   scrollTo(0, 0);

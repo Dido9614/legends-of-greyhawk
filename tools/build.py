@@ -406,7 +406,7 @@ for h in party:
     h["цитати"] = [q for q in quotes if h["име"].split()[0] in q["who"]]
     h["трофеи"] = [t for t in trophies if key in t["t"]]
     npc = next((x for x in npcs if x["n"] == h["име"]), None)
-    h["описание"] = npc["d"] if npc else ""
+    h["описание"] = npc["d"] if npc else h.get("описание", "")
     if npc and npc["st"] and h["статус"] == "бивш" and not h.get("жив"):
         h["жив"] = npc["st"]
     moments = []
