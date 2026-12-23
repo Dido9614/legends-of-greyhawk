@@ -678,8 +678,9 @@ a.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);t
 .moredlg{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:560px;margin:auto auto 0;background:var(--page);color:var(--ink);box-shadow:0 -4px 24px color-mix(in srgb,var(--grey-ink-2) 45%,transparent);border-top:3px double var(--gold)}
 .moredlg::backdrop{background:color-mix(in srgb,var(--grey-ink-2) 55%,transparent)}
 .moredlg .btn{display:block;width:100%;margin-top:12px;text-align:center}
-.moreg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.moreg a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:8px 4px;text-align:center;text-decoration:none;font:500 15px/1.2 var(--sans);color:var(--ink);background:var(--desc);box-shadow:0 0 0 1px var(--gold2)}
+.moreg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.rtabs{margin:0 0 16px}
+.moreg a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:8px 4px;text-align:center;text-decoration:none;font:500 14px/1.2 var(--sans);color:var(--ink);background:var(--desc);box-shadow:0 0 0 1px var(--gold2)}
 .moreg .ico{width:30px;height:30px;color:var(--red)}
 .miss-n{margin-top:16px}
 .miss-n a{font:15px var(--sans);padding:8px 14px;border:1px solid var(--gold);background:var(--page);color:var(--ink2);text-decoration:none}.miss-n a[aria-current]{background:var(--red);border-color:var(--red);color:var(--amber-paper)}

@@ -84,7 +84,7 @@ window.createAtlas = function (root, opt) {
     const reduce = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const t0 = performance.now();
     const step = now => {
-      let t = reduce ? 1 : Math.min(1, (now - t0) / ms); t = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+      let t = reduce || !(ms > 0) ? 1 : Math.max(0, Math.min(1, (now - t0) / ms)); t = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
       const kk = k0 * Math.pow(k1 / k0, t), cx = cx0 + (cx1 - cx0) * t, cy = cy0 + (cy1 - cy0) * t;
       v.k = kk; v.x = w / 2 - cx * kk; v.y = h / 2 - cy * kk; draw();
       if (t < 1) anim = requestAnimationFrame(step);

@@ -119,6 +119,7 @@ function showChron() {
 
 // ---------- страница от уикито ----------
 function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
+const RULES = [["osnovna-informacziya", "Пълни правила"], ["pravila-nakratko", "Накратко"]];
 let jumpQ = "";
 const tocMenu = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
 function showPage(id, anchor) {
@@ -131,7 +132,7 @@ function showPage(id, anchor) {
   if (p.s) { const i = D.sessions.indexOf(p); next = D.sessions[i - 1]; prev = D.sessions[i + 1] }
   else { const i = D.order.indexOf(id); if (i >= 0) { prev = P[D.order[i - 1]]; next = P[D.order[i + 1]] } }
   const nm = x => x.s ? `Сесия ${x.s.n}: ${x.s.name}` : x.t;
-  const title = p.s ? p.s.name : p.t.replace(/^[\p{Extended_Pictographic}\s]+/u, "");
+  const title = RULES.some(r => r[0] === id) ? "Правила" : p.s ? p.s.name : p.t.replace(/^[\p{Extended_Pictographic}\s]+/u, "");
   view.innerHTML = `<div class="wiki"><button class="menu" id="menu" aria-expanded="false">☰ Съдържание</button><nav class="toc" id="toc" aria-label="Съдържание">${tocHTML}</nav>
    <article class="sheet" id="art">
     ${p.s && p.s.img ? `<div class="shero"><img src="${esc(p.s.img)}" alt=""></div>` : ""}
@@ -139,6 +140,7 @@ function showPage(id, anchor) {
     <h1 class="title">${esc(title)}${isNew(p) ? NEW : ""}</h1>
     ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? ` · в света: <a href="#letopis">${esc(p.s.world)}</a>` : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> </p>` : ""}
     <hr class="rule">
+    ${RULES.some(r => r[0] === id) ? `<nav class="subtabs rtabs" aria-label="Правила">${RULES.map(([k, t]) => `<a href="#p-${k}"${k === id ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     <div class="prose" id="prose">${p.html}</div>
     ${bl.length ? `<div class="blk"><h4>Споменато в</h4><div class="chips">${bl.map(i => `<a class="wl-chip" href="#p-${i}">${esc(nm(P[i]))}</a>`).join("")}</div></div>` : ""}
     <nav class="pager" aria-label="Съседни страници">${prev ? `<a href="#p-${prev.id}"><small>← Предишна</small><b>${esc(nm(prev))}</b></a>` : "<span></span>"}${next ? `<a class="nx" href="#p-${next.id}"><small>Следваща →</small><b>${esc(nm(next))}</b></a>` : ""}</nav>
@@ -153,6 +155,7 @@ function showPage(id, anchor) {
   }
   for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
   const back = pr.querySelector(":scope>p"); if (!p.s && back && back === pr.firstElementChild && /^←/.test(back.textContent.trim())) back.remove();
+  if (id === RULES[0][0]) pr.querySelector(".co-summary")?.remove(); // има го в „Накратко“
   if (/^czeni-na/.test(id)) { if (More.prices(pr, anchor)) { $("aside").innerHTML = ""; $("menu").onclick = tocMenu; scrollTo(0, 0); return } }
   if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");
   if (!p.s) markNpcs(pr);

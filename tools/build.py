@@ -620,7 +620,7 @@ for r in out:
     r["html"] = h
 # страници, които вече ги има като раздел на сайта: старите линкове водят натам ("" = махнато)
 MOVED = {slug(k): v for k, v in {"Богове на Грейхоук": "bogove", "Кой кой е": "lica", "Задачи и следи": "zadachi", "Слухове по кръчмите": "sluhove", "Всички сесии": "hronika", "Кампанията": "nachalo",
-         "Хронология на света": "hronologiya", "Календарът на героите": "letopis", "Трофеи": "", "Златни цитати": ""}.items()}
+         "Хронология на света": "hronologiya", "Календарът на героите": "letopis", "Правилата": "p-osnovna-informacziya", "Трофеи": "", "Златни цитати": ""}.items()}
 LOCK.update({k: v or "nachalo" for k, v in MOVED.items()})
 out = [r for r in out if r["id"] not in LOCK]
 def relink(m):
@@ -788,7 +788,12 @@ stats = dict(blows=sorted([dict(who_link(k, "удари"), l=v) for k, v in blow
              rec=[dict(t=x["т"], d=x["д"], s=x["s"]) for x in ST["рекорди"]],
              said=sorted([dict(who_link(k, "герои"), c=sum(len(re.findall(v, " ".join(t))) for t in TOLD.values())) for k, v in ST["герои"].items()], key=lambda x: -x["c"]))
 
-data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut"]}, stats=stats, factions=factions, threats=threats, gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
+for r in out:  # пълните правила: на сайта се казват така, както ги търсят играчите
+    if r["id"] == slug("Основна информация"): r["t"] = "Пълни правила"
+for s in nav:
+    s["ids"].sort(key=lambda i: i != slug("Основна информация"))
+
+data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut", "two-coins", "camping-tent"]}, stats=stats, factions=factions, threats=threats, gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
             done=done, rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
