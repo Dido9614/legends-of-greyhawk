@@ -91,7 +91,7 @@ window.makeMore = E => {
      <h2 class="hsec">Кой нанася последния удар <small>приблизително</small></h2><hr class="rule"><ol class="blows">${S.blows.map(b => `<li><a class="bw" href="#${b.h}">${img(b)}</a><div><h3>${esc(b.n)} <small>${b.l.length}</small></h3><p>${b.l.map(x => `${esc(x.t)} <span class="meta">(${sesLink(x.s, "С" + x.s)})</span>`).join(" · ")}</p></div></li>`).join("")}</ol>
      <h2 class="hsec">Най-споменавани в хрониката <small>приблизително</small></h2><hr class="rule"><ol class="said">${S.said.map(x => `<li><a class="bw" href="#${x.h}">${img(x)}</a><b>${esc(x.n)}</b><span>${x.c} пъти</span></li>`).join("")}</ol>
      <h2 class="hsec">За спомен</h2><hr class="rule"><div class="recs">${S.rec.map(r => `<section><h3>${esc(r.t)}</h3><p>${esc(r.d)}</p><p class="meta">${sesLink(r.s, "Сесия " + r.s)}</p></section>`).join("")}</div>
-     <h2 class="hsec">Другари, които не оцеляха <small>${S.lost.length}</small></h2><hr class="rule"><div class="fchips">${S.lost.map(x => `<a class="fchip" href="#${x.h}">${img(x)}${esc(x.n)} · С${x.s}</a>`).join("")}</div>
+     <h2 class="hsec">Които не оцеляха <small>${S.lost.length}</small></h2><hr class="rule"><div class="fchips">${S.lost.map(x => `<a class="fchip" href="#${x.h}">${img(x)}${esc(x.n)} · С${x.s}</a>`).join("")}</div>
      </div></section>`;
     scrollTo(0, 0);
   }
