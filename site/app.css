@@ -281,8 +281,6 @@ a.wl:hover{border-bottom-color:var(--link);background:color-mix(in srgb,var(--go
 .where{position:absolute;left:12px;bottom:12px;z-index:7;background:var(--desc);box-shadow:0 0 0 2px var(--page),0 0 0 3px var(--gold),0 4px 12px color-mix(in srgb,var(--grey-ink-2) 40%,transparent);padding:8px 16px;max-width:calc(100% - 24px)}
 .where small{display:block;font:13px var(--sans);color:var(--mute)}
 .where b{font:700 20px var(--sc);color:var(--red)}
-@media(max-width:980px){.chron2{grid-template-columns:1fr}.chron2 .mapcol{order:-1;top:var(--hh,64px);height:40vh;z-index:5;border-left:0;border-bottom:3px double var(--gold)}.chron2 .list{padding-bottom:30vh}.chron2 .tl a{grid-template-columns:minmax(0,110px) minmax(0,1fr)}}
-@media(max-width:520px){.chron2 .tl a{grid-template-columns:1fr}.chron2 .tl .pic{aspect-ratio:16/8;min-height:0}}
 
 /* ===== атлас (общ за картата и хрониката) ===== */
 .atlas{position:relative;overflow:hidden;background:var(--amber-ink-5);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -683,6 +681,7 @@ a.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);t
 .moredlg::backdrop{background:color-mix(in srgb,var(--grey-ink-2) 55%,transparent)}
 .moredlg .btn{display:block;width:100%;margin-top:12px;text-align:center}
 .moreg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.moreg a:first-child{grid-column:1/-1;flex-direction:row;min-height:56px}
 .moreg a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:8px 4px;text-align:center;text-decoration:none;font:500 15px/1.2 var(--sans);color:var(--ink);background:var(--desc);box-shadow:0 0 0 1px var(--gold2)}
 .moreg .ico{width:30px;height:30px;color:var(--red)}
 .miss-n{margin-top:16px}
@@ -705,6 +704,30 @@ a.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);t
  .dock a,.dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-top:3px solid transparent;background:none;padding:0;font:500 13px/1 var(--sans);color:var(--ink2);text-decoration:none;cursor:pointer}
  .dock svg{width:24px;height:24px}.dock [aria-current=page]{color:var(--red);border-top-color:var(--red);font-weight:700}
  .mapv{height:calc(100dvh - var(--hh,70px) - var(--dk))}.totop{bottom:calc(var(--dk) + 12px)}.tune{bottom:calc(var(--dk) + 8px)}
- .miss-s{grid-template-columns:1fr;gap:16px}.said{grid-template-columns:repeat(3,1fr)}.nums{grid-template-columns:repeat(3,1fr);gap:8px}.nums b{font-size:36px}.nums a{padding:12px 4px}.nums span{font-size:14px}
+ .miss-s{grid-template-columns:1fr;gap:16px}.said{grid-template-columns:repeat(3,1fr)}.nums{grid-template-columns:repeat(2,1fr);gap:8px}.nums b{font-size:36px}.nums a{padding:12px 4px}.nums span{font-size:14px}
 }
 @media print{.dock{display:none!important}}
+
+/* опростяване: начална страница, хроника отгоре надолу, сгънати групи */
+a.latest{display:block;text-decoration:none;color:var(--ink)}.latest .cap{display:block;text-align:center;font:italic 16px var(--serif);color:var(--ink2);padding:8px 0 2px}.latest .cap b{display:block;font:700 24px/1.15 var(--sc);color:var(--red)}
+.hero .acts{margin:16px 0}.sh a{color:inherit;text-decoration:none}.sh a:hover{text-decoration:underline}
+.crew{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;max-width:760px;margin-top:16px}.crew a{text-align:center;text-decoration:none;color:var(--ink)}
+.crew img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 15%;box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--gold)}.crew a:hover img{box-shadow:0 0 0 2px var(--page),0 0 0 4px var(--red)}
+.crew b{display:block;margin-top:12px;font:700 19px/1.1 var(--sc);color:var(--red)}.crew small{display:block;margin-top:4px;font:14px var(--sans);color:var(--ink2)}
+.fold{border-bottom:1px solid var(--gold)}.fold>summary{display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{font-size:26px;margin:0}.fold>summary small{font:15px var(--sans);color:var(--ink2)}
+.fold>summary::after{content:"";margin:0 8px 0 auto;width:10px;height:10px;border:solid var(--red);border-width:0 3px 3px 0;transform:rotate(45deg)}.fold[open]>summary::after{transform:rotate(-135deg)}
+.fold>:not(summary){margin-top:8px;margin-bottom:24px}
+.cmapb{display:none;margin:16px 0}
+@media (max-width:980px){
+ .chron2{grid-template-columns:1fr}.chron2 .mapcol{display:none}.cmapb{display:block}
+ .chron2.showmap .mapcol{display:block;order:-1;top:var(--hh,64px);height:40vh;z-index:5;border-left:0;border-bottom:3px double var(--gold)}
+ .chron2 .list{padding-bottom:32px}.chron2.showmap .list{padding-bottom:40vh}
+ .chron2:not(.showmap) .tl li.on a{box-shadow:0 0 0 1px var(--gold2),0 4px 14px color-mix(in srgb,var(--amber-ink) 16%,transparent)}
+}
+@media (max-width:640px){
+ .chron2 .tl{padding-left:0}.chron2 .tl::before,.chron2 .tl>li::before{display:none}.chron2 .tl>li{margin-bottom:12px}
+ .chron2 .tl a{grid-template-columns:104px minmax(0,1fr)}.chron2 .tl .pic{min-height:104px;aspect-ratio:auto;position:relative}.chron2 .tl .pic img{position:absolute;inset:0}.chron2 .tl p{display:none}.chron2 .tl .bd{padding:12px;align-self:center}.chron2 .tl h3{font-size:19px;line-height:1.15}
+ .faces{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.face .bd{padding:6px 4px 8px}.face h3{font-size:15px}.face .st{font-size:11px;padding:2px 6px}
+ .crew{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.crew b{font-size:14px;margin-top:8px}.crew small{font-size:12px}
+}

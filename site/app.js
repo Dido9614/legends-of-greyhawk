@@ -46,14 +46,14 @@ function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); a
 function route() {
   if (!D) return; leave();
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); const lk = !P[id] || D.lock[id] ? D.lock[id] : a ? D.lock[id + "--" + a] : 0; if (lk) return location.replace("#" + lk); if (id === "vsichki-sesii") return showChron(); if (D.board[id]) return showBoard(D.board[id]); if (id === D.whos) return showFaces(); if (P[id]) return showPage(id, a) }
+  if (h.startsWith("p-")) { const [id, a] = h.slice(2).split("--"); if (id === D.home) return showHome(); const lk = !P[id] || D.lock[id] ? D.lock[id] : a ? D.lock[id + "--" + a] : 0; if (lk) return location.replace("#" + lk); if (P[id]) return showPage(id, a) }
   if (h.startsWith("karta")) return showMap(h.slice(6));
   if (h.startsWith("geroi-")) return showHero(h.slice(6));
   if (h.startsWith("lice-")) return showFaces(h.slice(5));
   const cx = Codex.match(h); if (cx) return Codex.show(...cx);
   if (h === "propusnah" || h.startsWith("propusnah-")) return More.missed(+h.slice(10) || 0);
   if (h === "chisla") return More.stats();
-  const V = { hronika: showChron, letopis: showLetopis, hronologiya: showHistory, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), trofei: () => showBoard("trofei"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
+  const V = { hronika: showChron, letopis: showLetopis, hronologiya: showHistory, geroite: showHeroes, zadachi: () => showBoard("zadachi"), sluhove: () => showBoard("sluhove"), lica: showFaces, vrazki: showWeb, kniga: showBook, tarsene: () => showResults(lastQ) };
   if (V[h]) return V[h]();
   showHome();
 }
@@ -66,41 +66,17 @@ function showHome() {
   const tmp = document.createElement("div"); tmp.innerHTML = P[D.home].html;
   const next = tmp.querySelector(".co-tip"); const nextHTML = next ? next.querySelector(".cb").innerHTML : "";
   const last = D.sessions[0];
-  const card = s => `<a class="card" href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a>`;
   const party = D.party.filter(h => h.статус === "в групата");
-  const fresh = D.pages.filter(p => isNew(p) && p.id !== D.home && !p.s && p.id !== "vsichki-sesii");
-  const nv = t => D.nav.find(s => s.t === t);
-  const chaps = [["Кампанията", "Кого сте срещнали, какво е недовършено и кога какво се е случило.", nv("Кампанията"), 1], ["Светът", "Свободният град, земите наоколо, боговете и гилдиите.", nv("Светът"), 1], ["Държави и области", "Държавите около Грейхоук – всяка на отделна страница, отделно от града.", nv("Държави и области"), 0], ["Правилата", "Правилата накратко, домашните правила, Downtime и цените.", nv("Правилата"), 1]].filter(c => c[2]);
-  const hom = MK.findIndex(m => m.m === "world" && m.n === "Хомлет");
   view.innerHTML = `
   <section class="band hero"><div class="wrap">
-   <div><h1>Легендите на Грейхоук</h1><p class="sub">Годината е 576 CY. Всичко, което героите знаят за Свободния град и земите около него – събрано в една книга.</p>
-    <div class="note"><h3>Преди следващата сесия</h3>${nextHTML}</div>
-    <div class="acts"><button class="btn red" data-recap="${last.s.n}">▶ Пусни рекапа</button><a class="btn" href="#p-${last.id}">Прочети сесия ${last.s.n}</a><a class="btn" href="#propusnah">Какво пропуснах?</a><a class="btn" href="#hronika">Хрониката на картата</a></div></div>
-   <figure class="frame latest" style="margin:0"><span class="tag">Сесия ${last.s.n}</span>${last.s.img ? `<img src="${esc(last.s.img)}" alt="${esc(last.s.name)}">` : ""}<figcaption><b>${esc(last.s.name)}</b>${esc(last.s.played)}${last.s.world ? " · " + esc(last.s.world) : ""}</figcaption></figure>
-  </div></section>
-  <section class="band" style="padding-top:0"><div class="wrap" style="max-width:980px">
-   <h2 class="sh">Досега в кампанията</h2><hr class="rule">
-   <div class="aloud"><p style="margin:0">${esc(last.s.recap)}</p></div>
+   <a class="frame latest" href="#p-${last.id}"><span class="tag">Сесия ${last.s.n}</span>${last.s.img ? `<img src="${esc(last.s.img)}" alt="">` : ""}<span class="cap"><b>${esc(last.s.name)}</b>${esc(last.s.played)}${last.s.world ? " · " + esc(last.s.world) : ""}</span></a>
+   <div><h1>Легендите на Грейхоук</h1>
+    <div class="acts"><button class="btn red" data-recap="${last.s.n}">▶ Пусни рекапа</button><a class="btn" href="#propusnah">Какво пропуснах?</a></div>
+    ${nextHTML ? `<div class="note"><h3>Преди следващата сесия</h3>${nextHTML}</div>` : ""}</div>
   </div></section>
   <section class="band" style="padding-top:0"><div class="wrap">
-   <h2 class="sh">Розовите фъстъци на Джафар</h2><hr class="rule">
-   <div class="heroes">${party.map(heroCard).join("")}</div>
-   <p style="margin-top:14px"><a class="wl" href="#geroite">Залата на героите – спътници и стари другари →</a></p>
-  </div></section>
-  <section class="band" style="padding-top:0"><div class="wrap">
-   <h2 class="sh">Последни сесии</h2><hr class="rule">
-   <div class="cards">${D.sessions.slice(0, 3).map(card).join("")}</div>
-  </div></section>
-  <section class="band mapband" style="padding-top:0"><div class="wrap">
-   <a class="frame" href="#karta${hom >= 0 ? "-world-" + hom : ""}" aria-label="Отвори картата при Хомлет"><img src="t/world/1/1-1.webp" alt="Картата на Фланаес около Нир Див" loading="lazy" style="object-position:30% 40%"></a>
-   <div><h2 class="sh">Картата на Фланаес</h2><hr class="rule"><p>Континентът, регионът около Грейхоук, и самият град – с всички общоизвестни места. Ромбчето значи, че мястото има статия в уикито. В хрониката картата сама следва пътя на групата.</p><a class="btn red" href="#karta">Отвори картата</a> <a class="btn" href="#hronika">Пътят на групата</a></div>
-  </div></section>
-  ${fresh.length ? `<section class="band" style="padding-top:0"><div class="wrap"><h2 class="sh">Ново след последната сесия</h2><hr class="rule"><div class="chips">${fresh.map(p => `<a class="wl-chip" href="#p-${p.id}">${esc(p.t)}</a>`).join("")}</div></div></section>` : ""}
-  <section class="band" style="padding-top:0"><div class="wrap">
-   <h2 class="sh">Глави на книгата</h2><hr class="rule">
-   <div class="chap">${chaps.map(([t, d, s, hub]) => `<section><h3><a href="#p-${s.ids[0]}">${t}</a></h3><p>${d}</p><ul>${s.ids.slice(hub).map(i => `<li><a href="#p-${i}">${esc(P[i].t)}</a>${isNew(P[i]) ? NEW : ""}</li>`).join("")}</ul></section>`).join("")}</div>
-   <p class="foot">Съдържанието е от трезора на играчите. <a href="#kniga">Цялата хроника като книга за печат →</a></p>
+   <h2 class="sh"><a href="#geroite">Розовите фъстъци на Джафар</a></h2><hr class="rule">
+   <div class="crew">${party.map(h => `<a href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="">` : ""}<b>${esc(h.име)}</b>${h.ниво ? `<small>${h.ниво} ниво</small>` : ""}</a>`).join("")}</div>
   </div></section>`;
   scrollTo(0, 0);
 }
@@ -109,19 +85,21 @@ function heroCard(h) {
 }
 
 // ---------- хроника на картата ----------
+const TIME = on => `<nav class="subtabs cxtabs" aria-label="Хроника">${[["hronika", "По сесии"], ["letopis", "По дати"], ["hronologiya", "История на света"]].map(([k, t]) => `<a href="#${k}"${k === on ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 function showChron() {
   setTab("chron"); document.title = "Хроника – Legends of Greyhawk";
-  const asc = [...D.sessions].reverse();
-  view.innerHTML = `<div class="chron2"><div class="list"><div class="pagehead"><h1>Хроника на героите</h1><p>${D.sessions.length} сесии. Превъртай – картата следва пътя на групата.</p>${D.letopis && D.letopis.length ? `<p><a class="btn" href="#letopis">Летопис по датите в света →</a> <a class="btn" href="#hronologiya">Хронология на Фланаес →</a></p>` : ""}</div><hr class="rule">
-   <ol class="tl" id="tl">${asc.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}${s.s.world ? " · " + esc(s.s.world) : ""}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol></div>
-   <div class="mapcol"><div id="cmap" style="height:100%"><div class="where" id="where"><small>Сесия 1</small><b>Свободният град</b></div></div></div></div>`;
-  atlas = createAtlas($("cmap"), { tiles: TL, maps: MAPS });
+  view.innerHTML = `<div class="chron2" id="chr"><div class="list"><div class="pagehead"><h1>Хроника</h1></div>${TIME("hronika")}<p class="noprint cmapb"><button class="btn" id="cmb" aria-expanded="false">Покажи пътя на картата</button></p>
+   <ol class="tl" id="tl">${D.sessions.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol><p class="foot"><a href="#kniga">Цялата хроника като книга за печат →</a></p></div>
+   <div class="mapcol"><div id="cmap" style="height:100%"><div class="where" id="where"></div></div></div></div>`;
+  const small = matchMedia("(max-width:980px)").matches, build = () => { atlas = createAtlas($("cmap"), { tiles: TL, maps: MAPS }) };
+  if (!small) build();
   const R = D.route;
   let curN = 0;
   const go = n => {
     if (n === curN) return; curN = n;
     for (const li of $("tl").children) li.classList.toggle("on", +li.dataset.n === n);
     const stops = R.filter(r => r.s === n); if (!stops.length) return;
+    if (!atlas) return;
     const now = stops[stops.length - 1];
     atlas.setMap(now.m);
     const upto = R.filter(r => r.s <= n && r.m === now.m);
@@ -129,9 +107,13 @@ function showChron() {
     atlas.flyTo(now.x, now.y, now.m === "world" ? .16 : .24);
     const s = sessByN(n); $("where").innerHTML = `<small>Сесия ${n} · ${esc(s?.s.world || s?.s.played || "")}</small><b>${esc(stops.map(x => x.n.replace("Свободният град на ", "")).join(" → "))}</b>`;
   };
-  spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) go(+e.target.dataset.n) }, { rootMargin: "-45% 0px -50% 0px" });
+  spy = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) go(+e.target.dataset.n) }, { rootMargin: small ? "-55% 0px -40% 0px" : "-26% 0px -70% 0px" });
   for (const li of $("tl").children) spy.observe(li);
-  requestAnimationFrame(() => go(asc[0].s.n));
+  $("cmb").onclick = () => {
+    const on = $("chr").classList.toggle("showmap"); $("cmb").setAttribute("aria-expanded", on); $("cmb").textContent = on ? "Скрий картата" : "Покажи пътя на картата";
+    if (on && !atlas) { build(); const n = curN || D.sessions[0].s.n; curN = 0; go(n) }
+  };
+  requestAnimationFrame(() => go(D.sessions[0].s.n));
   scrollTo(0, 0);
 }
 
@@ -153,7 +135,7 @@ function showPage(id, anchor) {
     ${p.s && p.s.img ? `<div class="shero"><img src="${esc(p.s.img)}" alt=""></div>` : ""}
     <p class="crumb"><a href="#nachalo">Начало</a> › ${p.s ? `<a href="#hronika">Хроника</a> › Сесия ${p.s.n}` : sec ? `<a href="#p-${sec.ids[0]}">${esc(sec.t)}</a>` : "Уики"}${p.s ? `<span class="snav">${prev ? `<a href="#p-${prev.id}" title="${esc(prev.s.name)}">← Сесия ${prev.s.n}</a>` : ""}${next ? `<a href="#p-${next.id}" title="${esc(next.s.name)}">Сесия ${next.s.n} →</a>` : ""}</span>` : ""}</p>
     <h1 class="title">${esc(title)}${isNew(p) ? NEW : ""}</h1>
-    ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? ` · в света: <a href="#letopis">${esc(p.s.world)}</a>` : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> <a class="btn" href="#hronika">На картата на хрониката</a></p>` : ""}
+    ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? ` · в света: <a href="#letopis">${esc(p.s.world)}</a>` : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> </p>` : ""}
     <hr class="rule">
     <div class="prose" id="prose">${p.html}</div>
     ${bl.length ? `<div class="blk"><h4>Споменато в</h4><div class="chips">${bl.map(i => `<a class="wl-chip" href="#p-${i}">${esc(nm(P[i]))}</a>`).join("")}</div></div>` : ""}
@@ -215,8 +197,6 @@ function showHero(id) {
      ${st.length ? `<div class="stats">${st.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>` : ""}
      ${h.сесии.length ? `<h3>В ${h.сесии.length} сесии${first ? ` · за пръв път в сесия ${first}` : ""}</h3><div class="sesschips">${h.сесии.map(n => sesLink(n)).join("")}</div>` : ""}
      ${h.мигове.length ? `<h3>Мигове</h3><ul class="moments">${h.мигове.map(m => `<li>${sesLink(m.s, "Сесия " + m.s)} ${esc(m.t)}</li>`).join("")}</ul>` : ""}
-     ${h.цитати.length ? `<h3>Златни цитати</h3><div class="quotes">${h.цитати.map(q => `<blockquote>${esc(q.q)}<cite>Сесия ${q.s}</cite></blockquote>`).join("")}</div>` : ""}
-     ${h.трофеи.length ? `<h3>Трофеи</h3><div class="trophies">${h.трофеи.map(trophy).join("")}</div>` : ""}
     </div></div></div></section>`;
   scrollTo(0, 0);
 }
@@ -238,7 +218,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tune
 // ---------- летопис: събитията по датите в света ----------
 const SES_COL = ["var(--red)", "var(--gold)", "var(--green-ink)", "var(--blue-ink)"];
 function showLetopis() {
-  setTab("chron"); document.title = "Летопис – Legends of Greyhawk";
+  setTab("chron"); document.title = "Хроника по дати – Legends of Greyhawk";
   const today = (D.today || "").match(/^(\d+)\s+(\S+)/);
   const months = D.letopis.map(mo => {
     const days = [];
@@ -250,7 +230,7 @@ function showLetopis() {
     }
     return `<section class="lt-month"><h3>${esc(mo.m)} <small>${esc(mo.en)}</small></h3><div class="lt-row">${days.join("")}</div></section>`;
   }).join("");
-  view.innerHTML = `<section class="band"><div class="wrap"><p class="crumb"><a href="#nachalo">Начало</a> › <a href="#hronika">Хроника</a> › Летопис</p><div class="pagehead"><h1>Летопис на 576 CY</h1><p>Какво се случи и кога – по календара на Грейхоук, не по датите на игра. Превърти настрани; празните дни са свити в черти. По-старата история е в <a href="#hronologiya">Хронологията</a>.</p></div><hr class="rule"></div>
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Хроника</h1></div>${TIME("letopis")}<p class="meta">По календара на Грейхоук. Превърти настрани; празните дни са свити в черти.</p></div>
    <div class="lt-scroll" id="lts" tabindex="0" aria-label="Летопис по дни">${months}</div></section>`;
   const sc = $("lts");
   sc.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && sc.scrollWidth > sc.clientWidth) { e.preventDefault(); sc.scrollLeft += e.deltaY } }, { passive: false });
@@ -261,17 +241,16 @@ function showLetopis() {
 // ---------- хронология на света ----------
 const ERAS = [["Войните и преселенията", -9999, -342], ["Новите кралства", -342, 1], ["Великото кралство", 1, 350], ["Разпадът", 350, 464], ["Последният век", 464, 570], ["Преди героите", 570, 9999]];
 const HW = [[3, "Само големите"], [2, "Големи и важни"], [1, "Всички"]];
-let hw = 2;
+let hw = 3;
 function showHistory() {
-  setTab("chron"); document.title = "Хронология – Legends of Greyhawk";
-  view.innerHTML = `<section class="band"><div class="wrap"><p class="crumb"><a href="#nachalo">Начало</a> › <a href="#hronika">Хроника</a> › Хронология</p><div class="pagehead"><h1>Хронология на Фланаес</h1><p>Хиляда години история, каквато я разказват мъдреците и кръчмарите – от войните на древните империи до похода на героите.</p></div><hr class="rule">
-   <div class="hs-bar"><div class="hs-w" role="group" aria-label="Кои събития">${HW.map(([w, l]) => `<button data-w="${w}">${l}</button>`).join("")}</div><nav class="hs-eras" aria-label="Епохи">${ERAS.map((e, i) => `<a href="#" data-e="${i}">${e[0]}</a>`).join("")}<a href="#" data-e="${ERAS.length}">Походът на героите</a></nav></div>
+  setTab("chron"); document.title = "История на света – Legends of Greyhawk";
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>История на света</h1><p>Всичко преди вас, както го разказват мъдреците и кръчмарите.</p></div>${TIME("hronologiya")}
+   <div class="hs-bar"><div class="hs-w" role="group" aria-label="Кои събития">${HW.map(([w, l]) => `<button data-w="${w}">${l}</button>`).join("")}</div><nav class="hs-eras" aria-label="Епохи">${ERAS.map((e, i) => `<a href="#" data-e="${i}">${e[0]}</a>`).join("")}</nav></div>
    <div id="hs"></div></div></section>`;
   const card = (k, t, d, w, foot) => `<li class="hs-ev w${w}"><span class="hs-y">${esc(k)}</span><div class="hs-c">${t ? `<h3>${esc(t)}</h3>` : ""}${d ? `<p>${esc(d)}</p>` : ""}${foot || ""}</div></li>`;
   const draw = () => {
     for (const b of view.querySelectorAll("[data-w]")) b.setAttribute("aria-pressed", +b.dataset.w === hw);
-    $("hs").innerHTML = ERAS.map(([n, a, b], i) => { const ev = D.history.filter(e => e.y >= a && e.y < b && e.w >= hw); return `<section class="hs-era" data-s="${i}"><h2>${n}</h2>${ev.length ? `<ol>${ev.map(e => card(e.k, e.t, e.d, e.w)).join("")}</ol>` : `<p class="meta">Няма толкова големи събития. Покажи повече от бутоните горе.</p>`}</section>` }).join("") +
-      `<section class="hs-era" data-s="${ERAS.length}"><h2>Походът на героите</h2><ol>${D.march.map(e => card(e.k, "", e.d, 2, `<p class="hs-s">${sesLink(e.s, "Сесия " + e.s)}</p>`)).join("")}</ol><p><a class="btn" href="#letopis">Летописът ден по ден</a></p></section>`;
+    $("hs").innerHTML = ERAS.map(([n, a, b], i) => { const ev = D.history.filter(e => e.y >= a && e.y < b && e.w >= hw); return `<section class="hs-era" data-s="${i}"><h2>${n}</h2>${ev.length ? `<ol>${ev.map(e => card(e.k, e.t, e.d, e.w)).join("")}</ol>` : `<p class="meta">Няма толкова големи събития. Покажи повече от бутоните горе.</p>`}</section>` }).join("");
   };
   view.querySelector(".hs-bar").addEventListener("click", e => {
     const b = e.target.closest("[data-w],[data-e]"); if (!b) return; e.preventDefault();
@@ -284,12 +263,13 @@ function showHistory() {
 function faceCard(n) {
   return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}</div></a>`;
 }
-const F = { g: "", q: "", st: "" };
+const F = { q: "", st: "" };
+const fold = (t, n, h, open) => `<details class="fold"${open ? " open" : ""}><summary><h2>${esc(t)}</h2><small>${n}</small></summary>${h}</details>`;
 // досието: банер и портрет отгоре, картон със сведенията отстрани, историята до него
 const REL = { "спътник": "ally", "съюзник": "ally", "познат": "known", "съмнителен": "", "враг": "foe" };
 const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
 const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : ""}${esc(h.име)}</a>`;
-const Codex = window.makeCodex({ get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab });
+const Codex = window.makeCodex({ get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab, fold: (...a) => fold(...a) });
 const More = window.makeMore({ get D() { return D }, get MK() { return MK }, $, view, esc, sesLink, sessByN, faceCard, faceChip, setTab, Codex, dossier: n => dossier(n), hidePop: () => hidePop(), board: () => BOARD });
 function dossier(n) {
   const f = n.f || {}, m = n.mk !== undefined ? MK[n.mk] : null, self = D.party.find(h => h.име === n.n), q = n.q !== undefined ? D.quests[n.q] : null;
@@ -313,16 +293,15 @@ function showFaces(openId) {
   const dead = n => n.st === "мъртъв", last = n => n.ss.length ? n.ss[n.ss.length - 1] : 0;
   const NPCS = [...D.npcs].sort((a, b) => dead(a) - dead(b) || !a.img - !b.img || last(b) - last(a) || a.n.localeCompare(b.n, "bg")), groups = ["Спътници", "Съюзници", "Познати", "Съмнителни", "Врагове"].filter(g => NPCS.some(n => n.g === g));
   if (!$("faces")) {
-    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали, подредени по това какви са ви. Натисни портрет, за да отвориш досието.</p></div>${Codex.tabs("lica")}
-     <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fg"><button data-g="" aria-pressed="true">Всички</button>${groups.map(g => `<button data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("")}</div><div class="fgroups" id="fs" aria-label="Състояние">${[["", "Живи и мъртви"], ["жив", "Живи"], ["мъртъв", "Мъртви"], ["не се знае", "Не се знае"]].map(([k, t]) => `<button data-st="${k}" aria-pressed="${k === F.st}">${t}</button>`).join("")}</div></div>
+    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали, подредени по това какви са ви.</p></div>${Codex.tabs("lica")}
+     <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fs" aria-label="Състояние">${[["", "Живи и мъртви"], ["жив", "Живи"], ["мъртъв", "Мъртви"], ["не се знае", "Не се знае"]].map(([k, t]) => `<button data-st="${k}" aria-pressed="${k === F.st}">${t}</button>`).join("")}</div></div>
      <div id="faces"></div></div></section><dialog class="facedlg" id="fdlg" aria-labelledby="fdn"></dialog>`;
     const draw = () => {
       const q = norm(F.q.trim());
-      const html = groups.filter(g => !F.g || g === F.g).map(g => { const ls = NPCS.filter(n => n.g === g && (!F.st || n.st === F.st) && (!q || norm(n.n).includes(q))); return ls.length ? `<h2 class="hsec">${esc(g)} <small>${ls.length}</small></h2><hr class="rule"><div class="faces">${ls.map(faceCard).join("")}</div>` : "" }).join("");
+      const html = groups.map((g, i) => { const ls = NPCS.filter(n => n.g === g && (!F.st || n.st === F.st) && (!q || norm(n.n).includes(q))); return ls.length ? fold(g, ls.length, `<div class="faces">${ls.map(faceCard).join("")}</div>`, !i || q || F.st) : "" }).join("");
       $("faces").innerHTML = html || "<p>Няма такова лице.</p>";
     };
     $("fq").addEventListener("input", e => { F.q = e.target.value; draw() });
-    $("fg").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.g = b.dataset.g; for (const x of $("fg").children) x.setAttribute("aria-pressed", x === b); draw() });
     $("fs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; F.st = b.dataset.st; for (const x of $("fs").children) x.setAttribute("aria-pressed", x === b); draw() });
     $("fdlg").addEventListener("close", () => { if (location.hash.startsWith("#lice-")) history.replaceState(null, "", "#lica") });
     $("fdlg").addEventListener("click", e => { if (e.target === $("fdlg") || e.target.closest("[data-close]")) $("fdlg").close() });
@@ -336,8 +315,7 @@ function showFaces(openId) {
 }
 
 // ---------- задачи, слухове, трофеи, цитати ----------
-function trophy(t) { return `<div class="troph"><div class="ic" aria-hidden="true">${esc(t.i)}</div><b>${esc(t.t)}</b><small>${esc(t.w)}</small><div class="sn">Сесия ${sesLink(t.s)}</div></div>` }
-const BOARD = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["trofei", "Трофеи"], ["chisla", "В числа"]];
+const BOARD = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["chisla", "В числа"]];
 function showBoard(which) {
   setTab("board"); const tabs = BOARD;
   document.title = tabs.find(t => t[0] === which)[1] + " – Legends of Greyhawk";
@@ -346,11 +324,9 @@ function showBoard(which) {
   if (which === "zadachi") {
     const main = D.quests.filter(q => q.k !== "leads"), leads = D.quests.find(q => q.k === "leads");
     body = `<div class="board">${main.map((q, i) => `<article class="qcard q-${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3><ul>${q.items.map(it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`).join("")}</ul></article>`).join("")}</div>
-     ${leads ? `<h2 class="hsec">Следи и дългове</h2><hr class="rule"><div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>` : ""}`;
+     ${leads ? `<h2 class="hsec">Следи и дългове</h2><hr class="rule"><div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>` : ""}${D.done.map(g => fold(g.t, g.items.length, `<ul class="fknow">${g.items.map(it => `<li>${esc(it.t)} ${it.s.map(n => sesLink(n, "С" + n)).join(" ")}</li>`).join("")}</ul>`)).join("")}`;
   } else if (which === "sluhove") {
     let m = ""; body = `<div class="cork"><div class="rum">${D.rumors.map((r, i) => { const head = r.m !== m ? `<h3>${esc(r.m)}</h3>` : ""; m = r.m; return head + `<div class="note2" style="${rot(i)}"><b>${esc(r.d)}</b>${esc(r.t)}${r.w ? `<small>Чува се: ${esc(r.w)}</small>` : ""}</div>` }).join("")}</div></div><p class="foot">Не всичко, което се говори по кръчмите, е вярно.</p>`;
-  } else {
-    body = `<div class="trophies">${D.trophies.map(trophy).join("")}</div>`;
   }
   view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${tabs.find(t => t[0] === which)[1]}</h1></div><nav class="subtabs cxtabs" aria-label="Табло">${tabs.map(([k, t]) => `<a href="#${k}"${k === which ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>${body}</div></section>`;
   scrollTo(0, 0);

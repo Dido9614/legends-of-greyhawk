@@ -43,7 +43,7 @@ window.makeMore = E => {
   let ask = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
   const installed = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone;
-  const LINKS = [["propusnah", "hourglass", "Какво пропуснах"], ["geroite", "crossed-swords", "Героите"], ["zadachi", "scroll-unfurled", "Задачи"], ["frakcii", "shield-reflect", "Фракции"], ["zaplahi", "dragon-head", "Заплахи"], ["bogove", "sun", "Богове"], ["sluhove", "conversation", "Слухове"], ["trofei", "trophy", "Трофеи"], ["chisla", "abacus", "В числа"], ["letopis", "calendar", "Летопис"], ["vrazki", "spider-web", "Връзки"], ["p-kampaniyata", "bookshelf", "Уики"]];
+  const LINKS = [["propusnah", "hourglass", "Какво пропуснах"], ["geroite", "crossed-swords", "Героите"], ["zadachi", "scroll-unfurled", "Табло"], ["hronologiya", "calendar", "История"], ["vrazki", "spider-web", "Връзки"], ["p-svett", "bookshelf", "Светът"], ["p-pravilata", "abacus", "Правила"]];
   $("moreb").onclick = () => {
     if (!E.D) return;
     more.innerHTML = `<div class="moreg">${LINKS.map(([h, i, t]) => `<a href="#${h}">${ico(i)}<span>${t}</span></a>`).join("")}</div>${installed() ? "" : `<button class="btn red" id="inst">Сложи сайта на началния екран</button><p class="meta" id="insth" hidden></p>`}<button class="btn" data-close>Затвори</button>`;
@@ -64,7 +64,7 @@ window.makeMore = E => {
     const faces = D.npcs.filter(n => n.ss.length && inn(n.ss[0]) && !D.party.some(h => h.име === n.n && h.статус === "в групата"));
     const thr = D.threats.filter(t => inn(t.ss[0])), fac = D.factions.filter(f => f.h.some(x => inn(x.s))), seen = new Set();
     const pl = E.MK.map((m, i) => [m, i]).filter(([m]) => m.v && inn(m.v[0]) && !seen.has(m.n) && seen.add(m.n));
-    const qs = ses.flatMap(s => s.s.ask.map(t => [s.s.n, t])), tr = D.trophies.filter(t => inn(t.s)), lost = D.stats.lost.filter(x => inn(x.s));
+    const qs = ses.flatMap(s => s.s.ask.map(t => [s.s.n, t])), lost = D.stats.lost.filter(x => inn(x.s));
     const sec = (t, n, h) => n ? `<h2 class="hsec">${t} <small>${n}</small></h2><hr class="rule">${h}` : "";
     const opt = [1, 2, 3, 5].filter(k => k <= last);
     view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Какво пропуснах?</h1><p>${one ? `Всичко ново от последната игра, сесия ${last}.` : `Всичко ново от сесия ${from} до сесия ${last}.`}</p></div>
@@ -76,7 +76,6 @@ window.makeMore = E => {
      ${sec("Нови заплахи", thr.length, `<div class="fchips">${thr.map(t => `<a class="fchip" href="#zaplaha-${t.id}">${t.img ? `<img src="${esc(t.img)}" alt="" loading="lazy">` : ""}${esc(t.n)}</a>`).join("")}</div>`)}
      ${sec("Раздвижени фракции", fac.length, `<ul class="fknow miss-q">${fac.map(f => `<li><a href="#frakciya-${f.id}"><b>${esc(f.n)}:</b></a> ${esc(f.h.filter(x => inn(x.s)).map(x => x.t).join(" "))}</li>`).join("")}</ul>`)}
      ${sec("Нови места", pl.length, `<div class="chips">${pl.map(([m, i]) => `<a class="wl-chip" href="#karta-${m.m}-${i}">${esc(m.n)}</a>`).join("")}</div>`)}
-     ${sec("Трофеи", tr.length, `<div class="trophies">${tr.map(t => `<div class="troph"><div class="ic" aria-hidden="true">${esc(t.i)}</div><b>${esc(t.t)}</b><small>${esc(t.w)}</small></div>`).join("")}</div>`)}
     </div></section>`;
     scrollTo(0, 0);
   }
@@ -85,7 +84,7 @@ window.makeMore = E => {
   function stats() {
     const D = E.D, S = D.stats, places = new Set(E.MK.filter(m => m.v).map(m => m.n)).size, met = D.npcs.filter(n => n.f && !n.f.чут).length;
     setTab("board"); document.title = "Кампанията в числа – Legends of Greyhawk";
-    const num = [[D.sessions.length, "изиграни сесии", "hronika"], [met, "срещнати лица", "lica"], [places, "посетени места", "karta"], [D.threats.length, "вида заплахи", "zaplahi"], [D.threats.filter(t => t.o === "победени").length, "от тях победени", "zaplahi"], [D.trophies.length, "трофея", "trofei"]];
+    const num = [[D.sessions.length, "изиграни сесии", "hronika"], [met, "срещнати лица", "lica"], [places, "посетени места", "karta"], [D.threats.length, `вида заплахи, ${D.threats.filter(t => t.o === "победени").length} победени`, "zaplahi"]];
     const img = x => x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : "";
     view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Кампанията в числа</h1><p>Приблизително, по записаното в хрониката от първата сесия досега.</p></div><nav class="subtabs cxtabs" aria-label="Табло">${E.board().map(([k, t]) => `<a href="#${k}"${k === "chisla" ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>
      <div class="nums">${num.map(([n, t, h]) => `<a href="#${h}"><b>${n}</b><span>${t}</span></a>`).join("")}</div>
