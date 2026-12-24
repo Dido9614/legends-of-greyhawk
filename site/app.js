@@ -73,17 +73,16 @@ function showHome() {
   const last = D.sessions[0], s = last.s, wide = matchMedia("(min-width:861px)").matches;
   const party = D.party.filter(h => h.статус === "в групата");
   view.innerHTML = `
-  <section class="scene">${s.img ? `<img src="${esc(s.img)}" alt="">` : ""}
-   <div class="over"><h1><a href="#p-${last.id}">${esc(s.name)}</a></h1><p>Сесия ${s.n}, ${esc(s.world || s.played)}</p>
-    <div class="acts"><button class="btn red" data-recap="${s.n}">▶ Пусни рекапа</button><a class="btn ghost" href="#propusnah">Какво пропуснах?</a></div></div></section>
-  <section class="soon"><div class="wrap">
-   ${game ? `<p class="game"><b>Следваща игра</b> <span>${game.v}</span></p>` : ""}
-   ${notes.length ? `<div class="hints">${notes.map(n => `<details${wide ? " open" : ""}><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
-  </div></section>
-  <nav class="camp" aria-label="Героите"><div><img src="${esc(party.find(h => h.лагер)?.лагер.картина || "")}" alt="Четиримата герои край огъня" width="1248" height="832">${party.filter(h => h.лагер).map(h => {
+  <nav class="camp" aria-label="Героите"><div class="pic"><div><img src="${esc(party.find(h => h.лагер)?.лагер.картина || "")}" alt="Четиримата герои край огъня" width="1248" height="832"></div></div><div class="names">${party.filter(h => h.лагер).map(h => {
     const [x, y, w, H] = h.лагер.място, [lx, ly] = h.лагер.надпис;
     return `<a href="#geroi-${h.id}" style="left:${x}%;top:${y}%;width:${w}%;height:${H}%"><span style="left:${(lx - x) / w * 100}%;top:${(ly - y) / H * 100}%">${ribbon(h.име, h.id)}</span></a>`;
   }).join("")}</div></nav>
+  <section class="soon"><div class="wrap">
+   <div class="last">${s.img ? `<a href="#p-${last.id}" tabindex="-1" aria-hidden="true"><img src="${esc(s.img)}" alt=""></a>` : ""}<h1><a href="#p-${last.id}">${esc(s.name)}</a></h1><p>Сесия ${s.n}, ${esc(s.world || s.played)}</p>
+    <div class="acts"><button class="btn red" data-recap="${s.n}">▶ Пусни рекапа</button><a class="btn" href="#propusnah">Какво пропуснах?</a></div></div>
+   ${game ? `<p class="game"><b>Следваща игра</b> <span>${game.v}</span></p>` : ""}
+   ${notes.length ? `<div class="hints">${notes.map(n => `<details${wide ? " open" : ""}><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
+  </div></section>
   <footer class="fan"><p>Неофициален фен сайт на домашна кампания. Безплатен е и не е свързан с Wizards of the Coast.</p><p lang="en">Legends of Greyhawk is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>`;
   scrollTo(0, 0);
 }

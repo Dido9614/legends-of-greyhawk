@@ -1,4 +1,4 @@
-/* Hallmark · theme: Книгата на играча (by request: потребителят поиска вид на официална D&D книга) · genre: editorial · posture: committed · hero: картината на последната сесия на цял екран, заглавието върху нея; героите заедно край огъня · nav: марка, седем раздела, търсене · footer: тиха бележка за източника · surface: tinted paper */
+/* Hallmark · theme: Книгата на играча (by request: потребителят поиска вид на официална D&D книга) · genre: editorial · posture: committed · hero: героите край огъня, картината се разтваря в пергамента; под нея последната сесия и следващата игра · nav: марка, седем раздела, търсене · footer: тиха бележка за източника · surface: tinted paper */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R3 V4 · weakest: R, пергаментът, златните линии и зелените бележки са много декор; рамките стоят само около картините и кутиите от книгата */
 /* Hallmark · dismissed 3 · двойната златна линия на .mside, .mapcol и .webside дели картата от страничния панел като колоните в Книгата на играча, а .embed е цитат от друга бележка */
 
@@ -59,40 +59,34 @@ mark{background:var(--amber-mid-2);color:var(--ink);padding:0 1px}
 .btn.red{background:var(--red);border-color:var(--red-ink);color:var(--amber-paper)}
 .btn.red:hover{background:var(--red-ink-2)}
 /* начало */
-.scene{position:relative;height:min(70svh,640px);overflow:hidden;background:var(--amber-ink-4)}
-.scene>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.scene::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,color-mix(in srgb,var(--grey-ink-2) 88%,transparent),color-mix(in srgb,var(--grey-ink-2) 45%,transparent) 32%,transparent 62%);pointer-events:none}
-.scene .over{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:0 max(5vw,16px) clamp(20px,3vw,36px);max-width:calc(1240px + 10vw);margin:0 auto;color:var(--amber-paper)}
-.scene h1{font-size:clamp(42px,7vw,84px);line-height:1;margin:0;color:inherit}
-.scene h1 a{color:inherit;text-decoration:none}.scene h1 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
-.scene p{font:italic clamp(18px,2vw,22px)/1.3 var(--serif);margin:8px 0 0}
-.scene .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
-.btn.ghost{background:color-mix(in srgb,var(--grey-ink-2) 45%,transparent);border-color:var(--gold);color:var(--amber-paper)}.btn.ghost:hover{background:var(--red)}
-.soon{padding:clamp(24px,4vw,44px) max(5vw,16px)}
+.last{display:grid;grid-template-columns:minmax(0,400px) 1fr;grid-template-rows:1fr auto auto 1fr;column-gap:clamp(20px,3vw,44px);margin-bottom:28px;padding-bottom:28px;border-bottom:1px solid var(--gold)}
+.last>a{grid-row:1/-1}.last img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.last h1{grid-column:2;align-self:end;margin:0;font-size:clamp(28px,4.4vw,52px);line-height:1}.last h1 a{color:inherit;text-decoration:none}.last h1 a:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.12em}
+.last p{grid-column:2;margin:6px 0 0;font:italic clamp(16px,1.8vw,20px)/1.3 var(--serif);color:var(--ink2)}
+.last .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.soon{padding:clamp(16px,2vw,24px) max(5vw,16px) clamp(24px,4vw,44px)}
 .soon .game{margin:0;font:clamp(20px,2.4vw,26px)/1.3 var(--serif)}.soon .game b{font-family:var(--sc);color:var(--red);margin-right:.35em}
 .hints{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px clamp(24px,4vw,56px);margin-top:20px}
 .hints summary{font:700 20px var(--sc);color:var(--red);cursor:pointer}
 .hints details>div{font:16.5px/1.5 var(--sans);color:var(--ink2);margin-top:4px}
 .fan{max-width:760px;margin:0 auto;padding:20px 16px 24px;text-align:center;font:13px/1.45 var(--sans);color:var(--ink2)}.fan p{margin:0 0 6px}
-.camp{overflow:hidden;background:var(--camp)}
-.camp>div{position:relative;max-width:1240px;margin:0 auto;overflow:hidden}
+/* тъмното и картината са в един слой с обща маска, за да няма шев отстрани; лентичките са отделно и остават плътни */
+.camp{display:grid;overflow:hidden}.camp>div{grid-area:1/1}
+.camp .pic{--fade:linear-gradient(to top,transparent 1%,color-mix(in srgb,var(--grey-ink-2) 45%,transparent) 11%,var(--grey-ink-2) 25%);background:var(--camp);-webkit-mask-image:var(--fade);mask-image:var(--fade)}
+.camp .pic>div,.camp .names{position:relative;width:100%;max-width:min(1240px,128svh);margin:0 auto}
 .camp img{display:block;width:100%}
-.camp>div::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,var(--camp),transparent 12%,transparent 88%,var(--camp))}
+.camp .pic>div::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--camp),transparent 12%,transparent 88%,var(--camp))}
 .camp a{position:absolute;z-index:1;color:var(--amber-paper);text-decoration:none}
-.camp a::before{content:"";position:absolute;inset:-4% -8%;border-radius:50%;box-shadow:0 0 50px 1600px color-mix(in srgb,var(--grey-ink-2) 52%,transparent);opacity:0;transition:opacity .25s;pointer-events:none}
 .camp span{position:absolute;transform:translate(-50%,-50%) rotate(-7deg);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
 .camp .rib{display:block;width:calc(var(--w) * 1.35px);overflow:visible;filter:drop-shadow(0 3px 4px color-mix(in srgb,var(--grey-ink-2) 60%,transparent))}
 .rib path{stroke:var(--amber-ink-4);stroke-width:1.3;stroke-linejoin:round}.rib .b{fill:color-mix(in srgb,var(--page) 62%,var(--gold2))}.rib .t{fill:var(--gold)}.rib .f{fill:var(--amber-ink)}.rib path[id]{stroke:none}
 .rib text{font:700 20px var(--sc);fill:var(--red);text-anchor:middle}
 @media(hover:hover){.camp a:hover span{transform:translate(-50%,-50%) rotate(-7deg) scale(1.08)}}
-.camp a:focus-visible,.camp a:hover,.camp a:active{z-index:2}.camp a:focus-visible::before,.camp a:active::before{opacity:1}
-@media(hover:hover){.camp a:hover::before{opacity:1}}
 @media(max-width:860px){
- .scene{height:min(64svh,560px)}.scene>img{animation:pan 36s ease-in-out infinite alternate}
+ .last{grid-template-columns:116px 1fr;grid-template-rows:1fr auto;column-gap:16px;margin-bottom:20px;padding-bottom:20px}.last>a{grid-row:1/3}.last img{aspect-ratio:1}.last h1{padding-bottom:0}.last p{align-self:start;padding-bottom:16px}.last .acts{grid-column:1/-1}
  .hints{grid-template-columns:1fr;gap:0;border-top:1px solid var(--gold)}.hints details{border-bottom:1px solid var(--gold)}.hints summary{padding:12px 0;min-height:44px}.hints details>div{margin:0 0 14px}
- .camp>div{width:135.7%;margin-left:-23.4%}.camp>div::after{display:none}.camp .rib{width:calc(var(--w) * .8px)}
+ .camp .pic>div,.camp .names{width:135.7%;max-width:none;margin-left:-23.4%}.camp .pic>div::after{display:none}.camp .rib{width:calc(var(--w) * .8px)}
 }
-@keyframes pan{from{object-position:12% 50%}to{object-position:92% 50%}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin-top:16px}
 .card{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--page);box-shadow:0 0 0 1px var(--gold2),0 4px 14px color-mix(in srgb,var(--amber-ink) 18%,transparent);transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--gold),0 10px 24px color-mix(in srgb,var(--amber-ink) 28%,transparent)}
