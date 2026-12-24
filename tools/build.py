@@ -401,6 +401,10 @@ party = load("party.json")["герои"]
 stext = {r["s"]["n"]: r["txt"] for r in sessions}
 for h in party:
     h["img"] = portrait(h.get("портрет"))
+    fig = f"{ROOT}/content/figures/{h['име']}.webp"  # изрязана фигура за щита на началната страница
+    if os.path.exists(fig):
+        h["фигура"] = "portraits/figura-" + slug(h["име"]) + ".webp"
+        shutil.copy(fig, f"{OUT}/{h['фигура']}")
     key = h["име"].split()[0][:5]
     h["сесии"] = [n for n, t in stext.items() if key in t]
     h["цитати"] = [q for q in quotes if h["име"].split()[0] in q["who"]]
@@ -708,6 +712,9 @@ if gp:
             gods_how.append(plain(l[2:]).strip())
 for x in GD["сили"]:
     god(x["име"], x["епитет"], "Други сили, с които се сблъскахте", x["име"], icon=x["икона"], x=x)
+for h in party:
+    if h.get("щит"):
+        h["щит"]["икона"] = ic(h["щит"]["икона"])
 peoples = [dict(n=x["име"], ic=ic(x["икона"]), c=x["цвят"], t=x["текст"]) for x in load("peoples.json")["народи"]]
 with open(OUT + "/icons.svg", "w", encoding="utf-8") as fo:
     fo.write('<svg xmlns="http://www.w3.org/2000/svg">' + "".join(f'<symbol id="i{i}" viewBox="0 0 512 512">{v}</symbol>' for i, v in enumerate(IC.values())) + "</svg>")
