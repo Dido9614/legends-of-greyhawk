@@ -80,21 +80,17 @@ function showHome() {
    ${game ? `<p class="game"><b>Следваща игра</b> <span>${game.v}</span></p>` : ""}
    ${notes.length ? `<div class="hints">${notes.map(n => `<details${wide ? " open" : ""}><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
   </div></section>
-  <nav class="shields" aria-label="Героите">${party.map(shield).join("")}</nav>`;
+  <nav class="camp" aria-label="Героите"><div><img src="portraits/lager.webp" alt="Четиримата герои край огъня" width="1248" height="832">${party.filter(h => h.лагер).map(h => {
+    const [x, y, w, H] = h.лагер.място, [lx, ly] = h.лагер.надпис;
+    return `<a href="#geroi-${h.id}" style="left:${x}%;top:${y}%;width:${w}%;height:${H}%"><span style="left:${(lx - x) / w * 100}%;top:${(ly - y) / H * 100}%">${ribbon(h.име, h.id)}</span></a>`;
+  }).join("")}</div></nav>`;
   scrollTo(0, 0);
 }
-// щит с иконата на класа; фигурата излиза над горния му ръб
-const SHIELD = "M50 1C62 7 80 9 97 6C99 34 100 60 86 82C76 97 62 110 50 118C38 110 24 97 14 82C0 60 1 34 3 6C20 9 38 7 50 1Z";
-// иконата е пръсната по полето, както в хералдиката, за да се чете и зад фигурата
-const SEME = [8, 33, 58, 83, 108].flatMap((y, r) => (r % 2 ? [-7, 18, 47, 76] : [5, 39.5, 74]).map(x => [x, y]));
-function shield(h, k) {
-  const s = h.щит || {}, [x, y, w, H] = s.място || [0, 0, 100, 119], pic = h.фигура || h.img;
-  return `<a href="#geroi-${h.id}" class="t-${esc(s.цвят || "red")}"><svg viewBox="0 0 100 119" aria-hidden="true"><defs>
-    <clipPath id="shf${k}"><path d="${h.фигура ? "M-60-60H160V58H96.3C95 67 91.5 74 86 82C76 97 62 110 50 118C38 110 24 97 14 82C8.5 74 5 67 3.7 58H-60Z" : SHIELD}"/></clipPath>
-    <clipPath id="shs${k}"><path d="${SHIELD}"/></clipPath><clipPath id="shl${k}"><path d="M-5 58H105V124H-5Z"/></clipPath></defs>
-   <path class="bg" d="${SHIELD}"/>${s.икона ? `<g clip-path="url(#shs${k})">${SEME.map(([x, y]) => `<use class="cls" href="icons.svg?v=${window.BUILD || ""}#${esc(s.икона)}" x="${x}" y="${y}" width="21" height="21"/>`).join("")}</g>` : ""}<path class="rim" d="${SHIELD}"/>
-   ${pic ? `<g clip-path="url(#shf${k})"><image href="${esc(pic)}" x="${x}" y="${y}" width="${w}" height="${H}" preserveAspectRatio="${h.фигура ? "xMidYMin meet" : "xMidYMin slice"}"/></g>` : ""}
-   <path class="rim" clip-path="url(#shl${k})" d="${SHIELD}"/></svg><b>${esc(h.име)}</b>${h.ниво ? `<small>${h.ниво} ниво</small>` : ""}</a>`;
+// лентичка с името: леко вълнообразна, краищата са подгънати отзад
+function ribbon(name, id) {
+  const w = 34 + name.length * 11.5, W = w + 44, L = 22, R = L + w, m = L + w / 2;
+  const wave = (y, d = 1) => d > 0 ? `${L} ${y}C${L + w * .3} ${y - 9} ${R - w * .3} ${y + 9} ${R} ${y}` : `${R} ${y}C${R - w * .3} ${y + 9} ${L + w * .3} ${y - 9} ${L} ${y}`;
+  return `<svg class="rib" viewBox="0 0 ${W} 50" style="--w:${W}" role="img" aria-label="${esc(name)}"><path class="t" d="M${L + 14} 17L2 14L10 27L0 41L${L + 14} 43Z"/><path class="t" d="M${R - 14} 17L${W - 2} 14L${W - 10} 27L${W} 41L${R - 14} 43Z"/><path class="f" d="M${L} 36L${L + 14} 43V34Z"/><path class="f" d="M${R} 36L${R - 14} 43V34Z"/><path class="b" d="M${wave(9)}V36C${wave(36, -1).replace(/^[^C]*C/, "")}Z"/><path id="rb-${id}" d="M${wave(29.5)}" fill="none"/><text><textPath href="#rb-${id}" startOffset="50%">${esc(name)}</textPath></text></svg>`;
 }
 function heroCard(h) {
   return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.статус === "спътник" ? "спътник" : h.жив ? h.жив : "стар другар"))}</div></div></a>`;
