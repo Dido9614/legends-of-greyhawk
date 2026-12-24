@@ -64,20 +64,23 @@ const sesLink = (n, txt) => sessByN(n) ? `<a href="#p-${sessByN(n).id}" title="�
 function showHome() {
   setTab("home"); document.title = "Legends of Greyhawk";
   const tmp = document.createElement("div"); tmp.innerHTML = P[D.home].html;
-  const next = tmp.querySelector(".co-tip"); const nextHTML = next ? next.querySelector(".cb").innerHTML : "";
-  const last = D.sessions[0];
+  // „Етикет: текст“ от бележката за следващата сесия; първият ред е датата на играта
+  const notes = [...tmp.querySelectorAll(".co-tip .cb li")].map(li => {
+    const b = li.querySelector("strong"); if (!b) return { k: "", v: li.innerHTML };
+    const k = b.textContent.replace(/:\s*$/, ""); b.remove(); const v = li.innerHTML.replace(/^[\s:]+/, ""); return { k, v: k.startsWith("Следваща") ? v : v.charAt(0).toUpperCase() + v.slice(1) };
+  });
+  const gi = notes.findIndex(n => /^Следваща игра/.test(n.k)), game = gi < 0 ? null : notes.splice(gi, 1)[0];
+  const last = D.sessions[0], s = last.s, wide = matchMedia("(min-width:861px)").matches;
   const party = D.party.filter(h => h.статус === "в групата");
   view.innerHTML = `
-  <section class="band hero"><div class="wrap">
-   <a class="frame latest" href="#p-${last.id}"><span class="tag">Сесия ${last.s.n}</span>${last.s.img ? `<img src="${esc(last.s.img)}" alt="">` : ""}<span class="cap"><b>${esc(last.s.name)}</b>${esc(last.s.played)}${last.s.world ? " · " + esc(last.s.world) : ""}</span></a>
-   <div><h1>Легендите на Грейхоук</h1>
-    <div class="acts"><button class="btn red" data-recap="${last.s.n}">▶ Пусни рекапа</button><a class="btn" href="#propusnah">Какво пропуснах?</a></div>
-    ${nextHTML ? `<div class="note"><h3>Преди следващата сесия</h3>${nextHTML}</div>` : ""}</div>
+  <section class="scene">${s.img ? `<img src="${esc(s.img)}" alt="">` : ""}
+   <div class="over"><h1><a href="#p-${last.id}">${esc(s.name)}</a></h1><p>Сесия ${s.n}, ${esc(s.world || s.played)}</p>
+    <div class="acts"><button class="btn red" data-recap="${s.n}">▶ Пусни рекапа</button><a class="btn ghost" href="#propusnah">Какво пропуснах?</a></div></div></section>
+  <section class="soon"><div class="wrap">
+   ${game ? `<p class="game"><b>Следваща игра</b> <span>${game.v}</span></p>` : ""}
+   ${notes.length ? `<div class="hints">${notes.map(n => `<details${wide ? " open" : ""}><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
   </div></section>
-  <section class="band" style="padding-top:0"><div class="wrap">
-   <h2 class="sh"><a href="#geroite">Розовите фъстъци на Джафар</a></h2><hr class="rule">
-   <div class="crew">${party.map(h => `<a href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="">` : ""}<b>${esc(h.име)}</b>${h.ниво ? `<small>${h.ниво} ниво</small>` : ""}</a>`).join("")}</div>
-  </div></section>`;
+  <nav class="gallery" aria-label="Героите">${party.map(h => `<a href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt=""${h.фокус ? ` style="object-position:${esc(h.фокус)} 20%"` : ""}>` : ""}<span><b>${esc(h.име)}</b>${h.ниво ? `<small>${h.ниво} ниво</small>` : ""}</span></a>`).join("")}</nav>`;
   scrollTo(0, 0);
 }
 function heroCard(h) {
