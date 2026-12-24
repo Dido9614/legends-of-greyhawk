@@ -70,7 +70,7 @@ function showHome() {
     const k = b.textContent.replace(/:\s*$/, ""); b.remove(); const v = li.innerHTML.replace(/^[\s:]+/, ""); return { k, v: k.startsWith("Следваща") ? v : v.charAt(0).toUpperCase() + v.slice(1) };
   });
   const gi = notes.findIndex(n => /^Следваща игра/.test(n.k)), game = gi < 0 ? null : notes.splice(gi, 1)[0];
-  const last = D.sessions[0], s = last.s, wide = matchMedia("(min-width:861px)").matches;
+  const last = D.sessions[0], s = last.s;
   const party = D.party.filter(h => h.статус === "в групата");
   view.innerHTML = `
   <nav class="camp" aria-label="Героите"><div class="pic"><div><img src="${esc(party.find(h => h.лагер)?.лагер.картина || "")}" alt="Четиримата герои край огъня" width="1248" height="832"></div></div><div class="names">${party.filter(h => h.лагер).map(h => {
@@ -81,7 +81,7 @@ function showHome() {
    <div class="last">${s.img ? `<a href="#p-${last.id}" tabindex="-1" aria-hidden="true"><img src="${esc(s.img)}" alt=""></a>` : ""}<h1><a href="#p-${last.id}">${esc(s.name)}</a></h1><p>Сесия ${s.n}, ${esc(s.world || s.played)}</p>
     <div class="acts"><button class="btn red" data-recap="${s.n}">▶ Пусни рекапа</button><a class="btn" href="#propusnah">Какво пропуснах?</a></div></div>
    ${game ? `<p class="game"><b>Следваща игра</b> <span>${game.v}</span></p>` : ""}
-   ${notes.length ? `<div class="hints">${notes.map(n => `<details${wide ? " open" : ""}><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
+   ${notes.length ? `<div class="hints">${notes.map(n => `<details open><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
   </div></section>
   <footer class="fan"><p>Неофициален фен сайт на домашна кампания. Безплатен е и не е свързан с Wizards of the Coast.</p><p lang="en">Legends of Greyhawk is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>`;
   scrollTo(0, 0);
