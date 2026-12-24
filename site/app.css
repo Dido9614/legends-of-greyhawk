@@ -84,9 +84,9 @@ mark{background:var(--amber-mid-2);color:var(--ink);padding:0 1px}
 @media(hover:hover){.camp a:hover span{transform:translate(-50%,-50%) rotate(-7deg) scale(1.08)}}
 @media(max-width:860px){
  .last{grid-template-columns:116px 1fr;grid-template-rows:1fr auto;column-gap:16px;margin-bottom:20px;padding-bottom:20px}.last>a{grid-row:1/3}.last img{aspect-ratio:1}.last h1{padding-bottom:0}.last p{align-self:start;padding-bottom:16px}.last .acts{grid-column:1/-1}
- .fan{padding:12px 20px 14px;font-size:10px;line-height:1.4}.fan p{margin-bottom:3px}
+ .fan{padding:12px 20px 14px;font-size:9px;line-height:1.4}.fan p{margin-bottom:3px}
  .hints{grid-template-columns:1fr;gap:0;border-top:1px solid var(--gold)}.hints details{border-bottom:1px solid var(--gold)}.hints summary{padding:12px 0;min-height:44px}.hints details>div{margin:0 0 14px}
- .camp .pic>div,.camp .names{width:135.7%;max-width:none;margin-left:-23.4%}.camp .pic>div::after{display:none}.camp .rib{width:calc(var(--w) * .8px)}
+ .camp .pic>div,.camp .names{width:118.9%;max-width:none;margin-left:-9.05%}.camp .pic>div::after{display:none}.camp .rib{width:calc(var(--w) * .74px)}.camp .pic{--fade:linear-gradient(to top,transparent,color-mix(in srgb,var(--grey-ink-2) 62%,transparent) 7%,var(--grey-ink-2) 17%)}
 }
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:24px;margin-top:16px}
 .card{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--page);box-shadow:0 0 0 1px var(--gold2),0 4px 14px color-mix(in srgb,var(--amber-ink) 18%,transparent);transition:transform .15s,box-shadow .15s}
