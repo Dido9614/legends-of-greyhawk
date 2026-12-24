@@ -65,7 +65,7 @@ function showHome() {
   setTab("home"); document.title = "Legends of Greyhawk";
   const tmp = document.createElement("div"); tmp.innerHTML = P[D.home].html;
   // „Етикет: текст“ от бележката за следващата сесия; първият ред е датата на играта
-  const notes = [...tmp.querySelectorAll(".co-tip .cb li")].filter(li => !/^\s*Downtime/i.test(li.textContent)).map(li => {
+  const notes = [...tmp.querySelectorAll(".co-tip .cb li:not(li li)")].filter(li => !/^\s*Downtime/i.test(li.textContent)).map(li => {
     const b = li.querySelector("strong"); if (!b) return { k: "", v: li.innerHTML };
     const k = b.textContent.replace(/:\s*$/, ""); b.remove(); const v = li.innerHTML.replace(/^[\s:]+/, ""); return { k, v: k.startsWith("Следваща") ? v : v.charAt(0).toUpperCase() + v.slice(1) };
   });
