@@ -73,6 +73,7 @@ mark{background:var(--amber-mid-2);color:var(--ink);padding:0 1px}
 .hints{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px clamp(24px,4vw,56px);margin-top:20px}
 .hints summary{font:700 20px var(--sc);color:var(--red);cursor:pointer}
 .hints details>div{font:16.5px/1.5 var(--sans);color:var(--ink2);margin-top:4px}
+.fan{max-width:760px;margin:0 auto;padding:20px 16px 24px;text-align:center;font:13px/1.45 var(--sans);color:var(--ink2)}.fan p{margin:0 0 6px}
 .camp{overflow:hidden;background:var(--camp)}
 .camp>div{position:relative;max-width:1240px;margin:0 auto;overflow:hidden}
 .camp img{display:block;width:100%}

@@ -400,7 +400,12 @@ letopis = [mo for mo in letopis if mo["ev"]]
 party = load("party.json")["герои"]
 stext = {r["s"]["n"]: r["txt"] for r in sessions}
 if os.path.exists(f"{ROOT}/content/figures/lager.webp"):
-    shutil.copy(f"{ROOT}/content/figures/lager.webp", OUT + "/portraits/lager.webp")
+    import hashlib  # името носи отпечатък, за да не остава стара картина в кеша на телефона
+    lager = "portraits/lager-" + hashlib.md5(open(f"{ROOT}/content/figures/lager.webp", "rb").read()).hexdigest()[:8] + ".webp"
+    shutil.copy(f"{ROOT}/content/figures/lager.webp", f"{OUT}/{lager}")
+    for h in party:
+        if h.get("лагер"):
+            h["лагер"]["картина"] = lager
 for h in party:
     h["img"] = portrait(h.get("портрет"))
     key = h["име"].split()[0][:5]

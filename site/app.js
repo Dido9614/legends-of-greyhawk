@@ -80,10 +80,11 @@ function showHome() {
    ${game ? `<p class="game"><b>Следваща игра</b> <span>${game.v}</span></p>` : ""}
    ${notes.length ? `<div class="hints">${notes.map(n => `<details${wide ? " open" : ""}><summary>${esc(n.k || "Бележка")}</summary><div>${n.v}</div></details>`).join("")}</div>` : ""}
   </div></section>
-  <nav class="camp" aria-label="Героите"><div><img src="portraits/lager.webp" alt="Четиримата герои край огъня" width="1248" height="832">${party.filter(h => h.лагер).map(h => {
+  <nav class="camp" aria-label="Героите"><div><img src="${esc(party.find(h => h.лагер)?.лагер.картина || "")}" alt="Четиримата герои край огъня" width="1248" height="832">${party.filter(h => h.лагер).map(h => {
     const [x, y, w, H] = h.лагер.място, [lx, ly] = h.лагер.надпис;
     return `<a href="#geroi-${h.id}" style="left:${x}%;top:${y}%;width:${w}%;height:${H}%"><span style="left:${(lx - x) / w * 100}%;top:${(ly - y) / H * 100}%">${ribbon(h.име, h.id)}</span></a>`;
-  }).join("")}</div></nav>`;
+  }).join("")}</div></nav>
+  <footer class="fan"><p>Неофициален фен сайт на домашна кампания. Безплатен е и не е свързан с Wizards of the Coast.</p><p lang="en">Legends of Greyhawk is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>`;
   scrollTo(0, 0);
 }
 // лентичка с името: леко вълнообразна, краищата са подгънати отзад
