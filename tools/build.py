@@ -804,6 +804,11 @@ data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect",
             done=done, rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+# постоянен код на мястото за бележките на играчите: еднакво име на две карти е едно и също място, а на една карта – различни
+seen_mk = {}
+for x in mk:
+    k = (x["m"], x["n"]); seen_mk[k] = seen_mk.get(k, 0) + 1
+    x["id"] = "mqsto-" + slug(x["n"])[:66] + (f"-{seen_mk[k]}" if seen_mk[k] > 1 else "")
 json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
 # ---------- кодът на сайта, плочките, музиката ----------

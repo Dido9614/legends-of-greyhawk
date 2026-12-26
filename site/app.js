@@ -306,6 +306,7 @@ function dossier(n) {
     <div class="fbody"><p class="fdesc">${esc(n.d)}</p>
     ${f.знаем ? `<h3>Какво знаем</h3><ul class="fknow">${f.знаем.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${n.mt && n.mt.length ? `<h3>${f.чут ? "Чували сме" : "Срещите ни"}</h3><ol class="fmeet">${n.mt.map(x => `<li>${sesLink(x.s)}<span>${esc(x.t)}</span></li>`).join("")}</ol>` : ""}
+    ${self ? "" : Notes.slot("lice-" + n.id, n.n)}
     ${said.length ? `<h3>Казано</h3>${said.map(x => `<blockquote>${esc(x.q)}</blockquote>`).join("")}` : ""}
     ${q ? `<h3>Отворена нишка</h3><ul class="fknow">${q.items.map(x => `<li>${esc(x.t)}</li>`).join("")}</ul><p><a href="#zadachi">Към задачите →</a></p>` : ""}
     ${rel.length ? `<h3>Свързани лица</h3><div class="fchips">${rel.join("")}</div>` : ""}
@@ -332,7 +333,7 @@ function showFaces(openId) {
   }
   const n = openId && NPCS.find(x => x.id === openId), dlg = $("fdlg");
   if (!n) { if (dlg.open) dlg.close(); return }
-  dlg.innerHTML = dossier(n);
+  dlg.innerHTML = dossier(n); Notes.fill();
   if (!dlg.open) dlg.showModal();
   dlg.scrollTop = 0;
 }
@@ -535,11 +536,12 @@ function showMap(arg) {
      ${m.v ? `<p class="mseen"><span>Били сте тук</span>${m.v.map(n => sesLink(n, "Сесия " + n)).join("")}</p>` : `<div class="munseen"><b>Още не сте били тук</b><p>Какво има на това място, ще разберете, когато стигнете до него.</p></div>`}
      ${lead || (art || !m.v ? "" : `<p class="mnote" style="border:0;padding:0">Знае се само името – засега.</p>`)}
      ${FIELDS.some(k => f[k]) && !(art && art.html.includes("<table")) ? (dl => art ? `<details class="mfacts"><summary>Накратко: владетел, население, съюзници</summary>${dl}</details>` : dl)(`<dl>${FIELDS.filter(k => f[k]).map(k => `<dt>${k}</dt><dd>${esc(f[k])}</dd>`).join("")}</dl>`) : ""}
+     ${Notes.slot(m.id, m.n)}
      ${art && art.img ? `<img class="mpic" src="${esc(art.img)}" alt="" loading="lazy">` : ""}
      ${art ? `<div class="mart prose nodrop">${art.html}</div>` : ""}
      ${(ls => ls.length ? `<h3>Лица, свързани с мястото</h3><div class="fchips">${ls.map(faceChip).join("")}</div>` : "")(m.v ? D.npcs.filter(n => n.mk === MK.indexOf(m)) : [])}
      <div class="acts">${placeTune(m) ? `<button class="btn" data-tune="${esc(m.n)}">♪ Музиката на мястото</button>` : ""}${m.g && MAPS[m.g] ? `<button class="btn red" data-go="${m.g}">Отвори картата „${MAPS[m.g].label}“</button>` : ""}${art ? `<a class="btn" href="#p-${esc(m.p)}${m.a ? "--" + esc(m.a) : ""}">Отвори в уикито</a>` : ""}</div></div>`;
-    $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6)); else atlas.keep(m.x, m.y);
+    Notes.fill(); $("panel").scrollTop = 0; if (fly) atlas.flyTo(m.x, m.y, Math.max(atlas.view.k, m.m === "world" ? .35 : .6)); else atlas.keep(m.x, m.y);
   }
   const m0 = idx !== undefined && MK[+idx] ? MK[+idx] : null;
   setMap(m0 ? m0.m : id);

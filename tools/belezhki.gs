@@ -1,13 +1,13 @@
 /**
  * @OnlyCurrentDoc
- * Наблюденията на играчите за чудовищата. Кодът живее в Google таблицата на ДМ-а (Разширения → Apps Script).
+ * Бележките на играчите за чудовища, лица и места. Кодът живее в Google таблицата на ДМ-а (Разширения → Apps Script).
  * Сайтът чете оттук бележките, а пише само този, който е отворил линка с поканата.
  * Поканата се пази само тук, в настройките на скрипта – никога в кода на сайта.
  */
 const SITE = "https://dido9614.github.io/legends-of-greyhawk/";
 const SHEET = "Наблюдения";
-const COLS = ["Дата", "Чудовище", "Вид", "Бележка", "Герой", "Скрий", "Код на чудовището", "Код на бележката"];
-const KINDS = ["Слабост", "Сила"];
+const COLS = ["Дата", "За какво", "Вид", "Бележка", "Герой", "Скрий", "Код на страницата", "Код на бележката"];
+const KINDS = ["Слабост", "Сила", "Мнение", "Бележка"];
 const MAX = 200, ROWS = 3000, PER_MIN = 20;
 
 function onOpen() {
@@ -16,7 +16,7 @@ function onOpen() {
     .addItem("Смени поканата", "novaPokana").addToUi();
 }
 function pokana() {
-  sheet_();
+  sheet_().getRange(1, 1, 1, COLS.length).setValues([COLS]);
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty("KEY")) p.setProperty("KEY", key_());
   const link = SITE + "#pokana=" + p.getProperty("KEY"), txt = "Прати го само на групата. Отваря се веднъж на всяко устройство:";
