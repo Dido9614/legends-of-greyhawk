@@ -1,6 +1,6 @@
 # Нарязва големите карти на плочки 768x768 по нива (за картата в сайта).
 # Градът в сайта е от „Images/Грейхоук/Грейхоук без етикети.webp“, наместен върху TheFreeCityofGreyhawk (4926x6991), за да паснат щифтовете.
-import sys, os, json
+import sys, os, json, io, base64
 from PIL import Image
 Image.MAX_IMAGE_PIXELS = None
 SRC = "/mnt/user-data/uploads/Legends of Greyhawk/_Система/Assets/Maps/"
@@ -21,5 +21,6 @@ for key, (fn, top) in MAPS.items():
         levels.append(dict(p=p, w=w, h=h, c=c, r=r))
         if c == 1 and r == 1: break
         p /= 2
-    cfg["maps"][key] = dict(W=W, H=H, levels=levels); print(key, W, H, len(levels), flush=True)
+    lq = lv.copy(); lq.thumbnail((360, 360)); b = io.BytesIO(); lq.save(b, "webp", quality=45, method=6)  # малка картина под плочките, за да няма празно
+    cfg["maps"][key] = dict(W=W, H=H, levels=levels, lq="data:image/webp;base64," + base64.b64encode(b.getvalue()).decode()); print(key, W, H, len(levels), flush=True)
 json.dump(cfg, open(out + "/tiles.json", "w"))

@@ -6,7 +6,8 @@ window.createAtlas = function (root, opt) {
   root.insertAdjacentHTML("afterbegin", `<div class="layer"></div><svg class="route"></svg><div class="labels"></div><div class="pins"></div><div class="tip" hidden></div>`);
   const layer = root.querySelector(".layer"), pinsEl = root.querySelector(".pins"), labEl = root.querySelector(".labels"), svg = root.querySelector("svg.route"), tip = root.querySelector(".tip");
   const A = { cur: null, view: { k: 1, x: 0, y: 0 }, pins: [], route: [], now: null, sel: null };
-  let cache = new Map(), want = [], L = 0, raf = 0, anim = 0;
+  let cache = new Map(), want = [], ring = [], L = 0, raf = 0, anim = 0, lastK = 0, wait = 0, since = 0;
+  let area = [0, 0, 0, 0];
   const T = () => TL.maps[A.cur];
 
   function tile(l, j, i) {
@@ -14,8 +15,12 @@ window.createAtlas = function (root, opt) {
     let im = cache.get(key);
     if (!im) {
       im = new Image(); im.alt = ""; im.decoding = "async"; im._L = l;
-      im.onload = im.onerror = () => { im._ok = 1; tidy() };
-      im.src = `t/${A.cur}/${l}/${j}-${i}.webp`;
+      const src = `t/${A.cur}/${l}/${j}-${i}.webp`; let n = 0;
+      im.onload = () => { im._ok = 1; tidy() };
+      // при слаба връзка плочката се иска още три пъти, вместо да остане дупка
+      im.onerror = () => { if (n++ < 3) setTimeout(() => { if (cache.get(key) === im) im.src = src + "?r=" + n }, 800 * n); else { im._ok = 1; tidy() } };
+      if (l === T().levels.length - 1) im.fetchPriority = "high";
+      im.src = src;
       const u = TL.T / lv.p;
       im.style.cssText = `left:${i * u}px;top:${j * u}px;width:${Math.min(TL.T, lv.w - i * TL.T) / lv.p + .5}px;height:${Math.min(TL.T, lv.h - j * TL.T) / lv.p + .5}px;z-index:${20 - l}`;
       layer.appendChild(im); cache.set(key, im);
@@ -23,18 +28,32 @@ window.createAtlas = function (root, opt) {
     return im;
   }
   function tiles() {
+    // докато се приближава или отдалечава, се вижда старото и малката картина отдолу; новите плочки се искат, щом движението спре
+    const top0 = T().levels.length - 1; for (let j = 0; j < T().levels[top0].r; j++) for (let i = 0; i < T().levels[top0].c; i++) tile(top0, j, i);
+    clearTimeout(wait); const now = performance.now();
+    if (lastK && Math.abs(A.view.k / lastK - 1) > .001 && now - since < 400) { lastK = A.view.k; wait = setTimeout(() => { if (A.cur && root.isConnected) detail() }, 110); return }
+    lastK = A.view.k; detail();
+  }
+  const cover = (l, x0, y0, x1, y1) => { const lv = T().levels[l], u = TL.T / lv.p, a = []; for (let j = Math.max(0, Math.floor(y0 / u)); j <= Math.min(lv.r - 1, Math.floor(y1 / u)); j++) for (let i = Math.max(0, Math.floor(x0 / u)); i <= Math.min(lv.c - 1, Math.floor(x1 / u)); i++) a.push(tile(l, j, i)); return a };
+  function detail() {
+    since = performance.now();
     const t = T(), top = t.levels.length - 1, need = A.view.k * (devicePixelRatio || 1), v = A.view;
     L = 0; for (let l = 0; l <= top; l++) if (t.levels[l].p >= need * .9) L = l;
     const x0 = -v.x / v.k, y0 = -v.y / v.k, x1 = x0 + root.clientWidth / v.k, y1 = y0 + root.clientHeight / v.k;
-    for (let j = 0; j < t.levels[top].r; j++) for (let i = 0; i < t.levels[top].c; i++) tile(top, j, i);
-    const lv = t.levels[L], u = TL.T / lv.p; want = [];
-    if (L !== top) for (let j = Math.max(0, Math.floor(y0 / u)); j <= Math.min(lv.r - 1, Math.floor(y1 / u)); j++) for (let i = Math.max(0, Math.floor(x0 / u)); i <= Math.min(lv.c - 1, Math.floor(x1 / u)); i++) want.push(tile(L, j, i));
+    area = [x0, y0, x1, y1]; want = []; ring = [];
+    if (L !== top) want = cover(L, x0, y0, x1, y1);
+    // незаредени плочки, които вече не се виждат, се отказват, за да не бавят нужните
+    for (const [k, im] of cache) if (!im._ok && im._L !== top && !want.includes(im)) { im.onload = im.onerror = null; im.src = ""; im.remove(); cache.delete(k) }
     tidy();
   }
   function tidy() {
     const left = want.filter(im => !im._ok).length;
     opt.onLoad && opt.onLoad(left);
-    if (!left) { const top = T().levels.length - 1; for (const [k, im] of cache) if (im._L !== top && im._L !== L && !want.includes(im)) { im.remove(); cache.delete(k) } }
+    if (!left) {
+      const top = T().levels.length - 1;
+      // по-едрото ниво около екрана се зарежда предварително: то се вижда при отдалечаване
+      if (!ring.length && L + 1 < top) { const [x0, y0, x1, y1] = area, w = (x1 - x0) / 2, h = (y1 - y0) / 2; ring = cover(L + 1, x0 - w, y0 - h, x1 + w, y1 + h) }
+      for (const [k, im] of cache) if (im._L !== top && im._L !== L && !want.includes(im) && !ring.includes(im)) { im.remove(); cache.delete(k) } }
   }
   const fitK = () => Math.min(root.clientWidth / T().W, root.clientHeight / T().H);
   function clamp() {
@@ -69,7 +88,8 @@ window.createAtlas = function (root, opt) {
   A.zoomBy = f => zoomAt(f, root.clientWidth / 2, root.clientHeight / 2);
   A.fit = () => { A.view.k = fitK(); A.view.x = 0; A.view.y = 0; draw() };
   A.setMap = id => {
-    if (A.cur === id) return; A.cur = id; layer.innerHTML = ""; cache = new Map(); want = [];
+    if (A.cur === id) return; A.cur = id; layer.innerHTML = ""; cache = new Map(); want = []; ring = []; lastK = 0; clearTimeout(wait);
+    layer.style.background = T().lq ? `url(${T().lq}) 0 0/100% 100% no-repeat` : "";
     layer.style.width = T().W + "px"; layer.style.height = T().H + "px"; tip.hidden = true;
     const w = root.clientWidth, h = root.clientHeight, cov = Math.max(w / T().W, h / T().H);
     // на тесен екран картата запълва височината (центрирана), за да не остават празни ленти
@@ -144,7 +164,7 @@ window.createAtlas = function (root, opt) {
   root.addEventListener("wheel", e => { e.preventDefault(); const r = root.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? .01 : .0018)), e.clientX - r.left, e.clientY - r.top) }, { passive: false });
   root.addEventListener("dblclick", e => { if (e.target.closest(".pin,.qlabel,.zoom,.mapbar,.where")) return; const r = root.getBoundingClientRect(); zoomAt(1.8, e.clientX - r.left, e.clientY - r.top) });
   const ro = new ResizeObserver(() => { if (A.cur) draw() }); ro.observe(root);
-  A.destroy = () => { ro.disconnect(); cancelAnimationFrame(anim) };
+  A.destroy = () => { ro.disconnect(); clearTimeout(wait); cancelAnimationFrame(anim) };
   A.redraw = draw;
   return A;
 };

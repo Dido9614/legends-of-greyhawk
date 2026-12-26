@@ -17,7 +17,7 @@ async function getJSON(u) {
   return JSON.parse(new TextDecoder().decode(b));
 }
 const V = "?v=" + (window.BUILD || Date.now());
-Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.json()), fetch("t/tiles.json").then(r => r.json())]).then(([d, m, t]) => {
+Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.json()), fetch("t/tiles.json" + V).then(r => r.json())]).then(([d, m, t]) => {
   D = d; for (const p of d.pages) P[p.id] = p; MK = m.filter(x => MAPS[x.m]); TL = t;
   D.route = d.route.filter(r => MAPS[r.m]);
   D.sessions = d.pages.filter(p => p.s).sort((a, b) => b.s.n - a.s.n);
