@@ -800,7 +800,7 @@ for r in out:  # пълните правила: на сайта се казва�
 for s in nav:
     s["ids"].sort(key=lambda i: i != slug("Основна информация"))
 
-data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut", "two-coins", "camping-tent"]}, stats=stats, factions=factions, threats=threats, gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
+data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut", "two-coins", "camping-tent"]}, stats=stats, factions=factions, threats=threats, notes=load("notes.json")["адрес"], gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
             done=done, rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -816,7 +816,7 @@ open(OUT + "/.nojekyll", "w").close()
 # версия в адресите, за да не показва браузърът стария сайт от кеша
 v = str(data["built"])
 ix = open(OUT + "/index.html", encoding="utf-8").read()
-for f in ("app.css", "map.js", "extras.js", "codex.js", "more.js", "app.js"):
+for f in ("app.css", "map.js", "extras.js", "notes.js", "codex.js", "more.js", "app.js"):
     ix = ix.replace(f'"{f}"', f'"{f}?v={v}"')
 ix = re.sub(r"\{\{ico:([\w-]+)\}\}", lambda m: f'<svg viewBox="0 0 512 512" aria-hidden="true">{IC[m[1]]}</svg>', ix)
 sw = open(OUT + "/sw.js", encoding="utf-8").read().replace("__BUILD__", v)

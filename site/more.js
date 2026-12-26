@@ -10,7 +10,7 @@ window.makeMore = E => {
     let html = "";
     if (k === "lice") { const n = E.D.npcs.find(x => x.id === id); if (n) html = E.dossier(n) } else html = Codex.html(k, id);
     if (!html) return false;
-    E.hidePop(); peek.innerHTML = html;
+    E.hidePop(); peek.innerHTML = html; E.Notes.fill();
     if (!peek.open) { history.pushState({ peek: 1 }, ""); peek.showModal() }
     peek.scrollTop = 0; return true;
   }

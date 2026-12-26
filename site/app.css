@@ -783,3 +783,18 @@ a.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);t
 .prose h2{margin-top:1.6em}.toc>h4,.aside h4{margin-bottom:12px}
 .pager{margin-top:48px}
 .shero::after{display:none}.face.dead{border-bottom:0}.board+*,.cork+*{margin-top:32px}
+/* наблюдения на играчите за чудовищата */
+.obs{margin-top:24px}.obg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.obg section{background:var(--tint);padding:12px 16px 16px}.obs h4{margin:0 0 6px;font-size:19px}
+.obs ul{list-style:none;margin:0 0 12px;padding:0}.obs li{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:8px 0;font:17px/1.4 var(--serif);overflow-wrap:anywhere}.obs li+li{border-top:1px solid var(--hair)}
+.obs li i{display:block;font:500 14px/1.3 var(--sans);color:var(--ink2)}
+.obs li button{flex:none;min-width:44px;min-height:44px;margin:-8px -10px -8px 0;border:0;background:none;color:var(--red);font:500 15px var(--sans);cursor:pointer}
+.obn{margin:0 0 12px;font:15px/1.4 var(--sans);color:var(--ink2)}.obs>.obn{margin:12px 0 0}.obs form .obn{margin:10px 0 0}
+.obs .btn:not(.red){background:var(--page)}.obb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn:disabled{opacity:.6;cursor:default}
+.obl{display:block;font:500 15px var(--sans)}.obl textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;font:17px/1.4 var(--serif);color:var(--ink);background:var(--page);border:1px solid var(--edge);border-radius:2px;resize:vertical}
+.obl textarea::placeholder{color:var(--mute);font-style:italic}.oberr{margin:8px 0 0;font:500 15px/1.4 var(--sans);color:var(--red2)}
+.oblink{border:0;background:none;padding:12px 4px;margin:-12px 0;font:inherit;color:var(--link);text-decoration:underline;cursor:pointer}
+.obwho{border:0;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8px}.obwho legend{font:500 15px var(--sans);margin-bottom:6px;padding:0}
+.obwho label{position:relative;cursor:pointer}.obwho input{position:absolute;opacity:0;inset:0}.obwho span{display:flex;align-items:center;min-height:44px;padding:0 14px;font:700 17px var(--sc);color:var(--red);background:var(--page)}
+.obd .obwho span{background:var(--tint)}.obwho input:checked+span{background:var(--red);color:var(--amber-paper)}.obwho input:focus-visible+span{outline:3px solid var(--red2);outline-offset:2px}
+.obd{padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px))}.obd h2{margin:0 0 8px;font-size:28px}.obd p{margin:0 0 16px}

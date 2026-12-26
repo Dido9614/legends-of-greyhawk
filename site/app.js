@@ -27,7 +27,7 @@ Promise.all([getJSON("data.json" + V), fetch("markers.json" + V).then(r => r.jso
   D.npcByName = new Map(); for (const n of d.npcs) D.npcByName.set(n.n.toLowerCase(), n);
   More.init();
   if (d.today) $("today").innerHTML = `Днес в света: <b>${esc(d.today)}</b>`;
-  route();
+  Notes.invite(); route();
 }).catch(e => { view.innerHTML = `<p class="loading">Не успях да заредя сайта: ${esc(e.message)}</p>` });
 document.addEventListener("keydown", e => {
   if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "") || document.querySelector("dialog[open]")) return;
@@ -35,7 +35,7 @@ document.addEventListener("keydown", e => {
   const a = document.querySelector(".crumb .snav a" + (e.key === "ArrowLeft" ? ":first-child" : ":last-child"));
   if (a && a.textContent.includes(e.key === "ArrowLeft" ? "←" : "→")) location.hash = a.getAttribute("href");
 });
-window.addEventListener("hashchange", () => { More.moved(); const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); const cx = Codex.match(h.slice(1)); if (cx && Codex.on === cx[0] && $("cxl")) return Codex.open(cx[1]); route() });
+window.addEventListener("hashchange", () => { Notes.invite(); More.moved(); const h = location.hash; if ((h.startsWith("#lice-") || h === "#lica") && $("faces")) return showFaces(h.slice(6)); const cx = Codex.match(h.slice(1)); if (cx && Codex.on === cx[0] && $("cxl")) return Codex.open(cx[1]); route() });
 const setHH = () => document.documentElement.style.setProperty("--hh", document.querySelector(".top").offsetHeight + "px");
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
 const isNew = p => p && p.mt && p.mt >= D.newSince && (!p.s || p.s.n === D.sessions[0].s.n);
@@ -291,8 +291,9 @@ const fold = (t, n, h, open) => `<details class="fold"${open ? " open" : ""}><su
 const REL = { "спътник": "ally", "съюзник": "ally", "познат": "known", "съмнителен": "", "враг": "foe" };
 const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
 const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : ""}${esc(h.име)}</a>`;
-const Codex = window.makeCodex({ get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab, fold: (...a) => fold(...a) });
-const More = window.makeMore({ get D() { return D }, get MK() { return MK }, $, view, esc, sesLink, sessByN, faceCard, faceChip, setTab, Codex, dossier: n => dossier(n), hidePop: () => hidePop(), board: () => BOARD, fold: (...x) => fold(...x) });
+const Notes = window.makeNotes({ get D() { return D }, $, esc });
+const Codex = window.makeCodex({ Notes, get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab, fold: (...a) => fold(...a) });
+const More = window.makeMore({ Notes, get D() { return D }, get MK() { return MK }, $, view, esc, sesLink, sessByN, faceCard, faceChip, setTab, Codex, dossier: n => dossier(n), hidePop: () => hidePop(), board: () => BOARD, fold: (...x) => fold(...x) });
 function dossier(n) {
   const f = n.f || {}, m = n.mk !== undefined ? MK[n.mk] : null, self = D.party.find(h => h.име === n.n), q = n.q !== undefined ? D.quests[n.q] : null;
   const row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : "";
