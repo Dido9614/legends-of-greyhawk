@@ -19,7 +19,11 @@ function pokana() {
   sheet_();
   const p = PropertiesService.getScriptProperties();
   if (!p.getProperty("KEY")) p.setProperty("KEY", key_());
-  SpreadsheetApp.getUi().alert("Линк за играчите", "Прати го само на групата. Отваря се веднъж на всяко устройство:\n\n" + SITE + "#pokana=" + p.getProperty("KEY"), SpreadsheetApp.getUi().ButtonSet.OK);
+  const link = SITE + "#pokana=" + p.getProperty("KEY"), txt = "Прати го само на групата. Отваря се веднъж на всяко устройство:";
+  // менюто липсва в приложението за телефон, затова линкът стои и в лист „Покана“
+  const f = SpreadsheetApp.getActiveSpreadsheet(), s = f.getSheetByName("Покана") || f.insertSheet("Покана");
+  s.getRange(1, 1, 2, 1).setValues([[txt], [link]]); s.setColumnWidth(1, 640);
+  SpreadsheetApp.getUi().alert("Линк за играчите", txt + "\n\n" + link, SpreadsheetApp.getUi().ButtonSet.OK);
 }
 function novaPokana() {
   const ui = SpreadsheetApp.getUi();
