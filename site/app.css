@@ -224,17 +224,15 @@ a.wl:hover{border-bottom-color:var(--link);background:color-mix(in srgb,var(--go
 .mapv{display:grid;grid-template-columns:390px minmax(0,1fr);height:calc(100vh - var(--hh,70px));height:calc(100dvh - var(--hh,70px))}
 #stage{position:relative;overflow:hidden;background:var(--amber-ink-5);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #stage.drag{cursor:grabbing}
-#layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-#layer img{position:absolute;display:block;max-width:none;pointer-events:none;-webkit-user-drag:none}
 #pins{position:absolute;inset:0;pointer-events:none}
 .mapbar{position:absolute;left:12px;top:12px;z-index:6;display:flex;gap:0;flex-wrap:wrap;background:var(--desc);box-shadow:0 4px 12px color-mix(in srgb,var(--grey-ink-2) 40%,transparent)}
 .mapbar button{font:700 17px var(--sc);color:var(--ink2);background:none;border:0;padding:8px 16px;min-height:44px;cursor:pointer}
 .mapbar button[aria-selected=true]{background:var(--red);color:var(--amber-paper)}
 .mapbar .party{color:var(--red);border-right:0}
-.pin{position:absolute;left:0;top:0;width:26px;height:26px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid var(--grey-paper);display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;box-shadow:0 1px 3px color-mix(in srgb,var(--grey-ink-2) 53%,transparent);transition:transform .12s}
+.pin{position:absolute;left:0;top:0;width:26px;height:26px;margin:-12px 0 0 -12px;border-radius:50%;border:2px solid var(--grey-paper);display:grid;place-items:center;pointer-events:auto;cursor:pointer;padding:0;box-shadow:0 1px 3px color-mix(in srgb,var(--grey-ink-2) 53%,transparent);transition:scale .12s}
 .pin svg{width:15px;height:15px;fill:var(--grey-paper)}
-.pin:hover,.pin:focus-visible{transform:scale(1.25);z-index:3;outline:none}
-.pin.sel{transform:scale(1.4);z-index:4;box-shadow:0 0 0 4px color-mix(in srgb,var(--grey-paper) 53%,transparent),0 2px 6px color-mix(in srgb,var(--grey-ink-2) 67%,transparent)}
+.pin:hover,.pin:focus-visible{scale:1.25;z-index:3;outline:none}
+.pin.sel{scale:1.4;z-index:4;box-shadow:0 0 0 4px color-mix(in srgb,var(--grey-paper) 53%,transparent),0 2px 6px color-mix(in srgb,var(--grey-ink-2) 67%,transparent)}
 .pin.adv{width:30px;height:30px;margin:-16px 0 0 -16px;border-color:var(--amber-mid-4)}
 .pin.wk::after{content:"";position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--amber-mid-4);border:1.5px solid var(--grey-paper)}
 .tip{position:absolute;left:0;top:0;pointer-events:none;background:var(--desc);color:var(--red);font:700 15px var(--sc);padding:2px 8px;box-shadow:0 2px 6px color-mix(in srgb,var(--grey-ink-2) 40%,transparent);white-space:nowrap;transform:translate(-50%,-160%);z-index:5}
@@ -302,8 +300,7 @@ a.wl:hover{border-bottom-color:var(--link);background:color-mix(in srgb,var(--go
 /* ===== атлас (общ за картата и хрониката) ===== */
 .atlas{position:relative;overflow:hidden;background:var(--amber-ink-5);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .atlas.drag{cursor:grabbing}
-.atlas .layer{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
-.atlas .layer img{position:absolute;display:block;max-width:none;pointer-events:none;-webkit-user-drag:none}
+.atlas .layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .atlas .pins{position:absolute;inset:0;pointer-events:none}
 .atlas svg.route{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 .atlas svg.route path{fill:none;stroke:var(--red2);stroke-width:4;stroke-dasharray:10 8;stroke-linecap:round;filter:drop-shadow(0 0 2px var(--grey-paper))}
