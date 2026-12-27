@@ -42,7 +42,7 @@ window.makeCodex = E => {
     on: "", tabs,
     match(h) { if (VIEW[h]) return [h, ""]; const i = h.indexOf("-"); return i > 0 && ONE[h.slice(0, i)] ? [ONE[h.slice(0, i)], h.slice(i + 1)] : null },
     show(k, id) {
-      const [t, d, tools, body] = VIEW[k](); api.on = k; setTab("faces"); document.title = t + " – Legends of Greyhawk"; st.q = "";
+      const [t, d, tools, body] = VIEW[k](); api.on = k; setTab("faces"); document.title = t + " – Легенди от Грейхоук"; st.q = "";
       view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>${t}</h1><p>${d}</p></div>${tabs(k)}${tools}<div id="cxl"></div><p class="foot">Рисунките са по силуети от <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite и др., CC BY 3.0).</p></div></section><dialog class="facedlg" id="cxd" aria-labelledby="cxn"></dialog>`;
       const draw = () => { $("cxl").innerHTML = body() }; draw(); scrollTo(0, 0);
       $("cxq")?.addEventListener("input", e => { st.q = e.target.value; draw() });

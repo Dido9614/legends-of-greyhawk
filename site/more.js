@@ -97,7 +97,7 @@ window.makeMore = E => {
   const LEGENDS = [["Морденкайнен", "mordenkajnen", GUIDE + "--mordenkajnen-naj-velikiyat-magosnik-na-svremieto"], ["Бигби", "bigbi", GUIDE + "--bigbi-chirakt-na-naj-dobriya"], ["Загиг", "zagig", GUIDE + "--upravlenieto-na-ludiya-arhimag"], ["Дружината на седемте", "druzhinata-na-sedemte", GUIDE + "--druzhinata-na-sedemte"], ["Векна", "vekna-kultt", GUIDE + "--vekna-shepneshhiyat-bog"], ["Кас", "kas-tront-na-predatelya", GUIDE + "--kas-predatelya"], ["Мелф", "melf", CENTRAL + "--melf-princzt-na-plamka"], ["Таша", "tasha", CENTRAL + "--tasha-kraliczata-na-veshhiczite"], ["Физбан", "fizban", CENTRAL + "--fizban-velikolepniya-neochakvaniyat-geroj-ot-bitkata-pri-emridskite-livadi"], ["Дризт", "drizzt", CENTRAL + "--drizt-do-urden-spasitelyat-na-severa"], ["Джарлаксъл", "dzharlaksl", CENTRAL + "--dzharlaksl-baenre-maestroto"]];
   function world() {
     const MK = E.MK, ban = n => { const m = MK.find(x => x.n === n && x.b); return m ? "banners/" + m.b : "" };
-    setTab("wiki"); document.title = "Светът – Legends of Greyhawk";
+    setTab("wiki"); document.title = "Светът – Легенди от Грейхоук";
     const tile = (h, img, t, d) => `<a class="wtile" href="#${h}">${img ? `<img src="${esc(mini(img))}" alt="" loading="lazy" decoding="async">` : ""}<span><b>${t}</b><small>${d}</small></span></a>`;
     const seen = new Set(), been = MK.map((m, i) => [m, i]).filter(([m]) => m.v && m.b && m.t !== "Region" && m.n !== "Свободният град на Грейхоук" && !seen.has(m.n) && seen.add(m.n)).sort((a, b) => Math.max(...b[0].v) - Math.max(...a[0].v));
     const grp = [["Извън града", "environs world"], ["В града", "city"]].map(([t, k], i) => { const l = been.filter(([m]) => k.includes(m.m)); return l.length ? E.fold(t, l.length, `<div class="wplaces">${l.map(([m, j]) => tile(`karta-${m.m}-${j}`, "banners/" + m.b, esc(m.n), "Сесия " + m.v.join(", "))).join("")}</div>`, !i) : "" }).join("");
@@ -130,7 +130,7 @@ window.makeMore = E => {
   // ---------- какво пропуснах ----------
   function missed(from) {
     const D = E.D, last = D.sessions[0].s.n; from = Math.min(last, Math.max(1, from || last));
-    setTab("chron"); document.title = "Какво пропуснах – Legends of Greyhawk";
+    setTab("chron"); document.title = "Какво пропуснах – Легенди от Грейхоук";
     const inn = s => s >= from && s <= last, ses = D.sessions.filter(s => inn(s.s.n)).reverse(), one = from === last;
     const faces = D.npcs.filter(n => n.ss.length && inn(n.ss[0]) && !D.party.some(h => h.име === n.n && h.статус === "в групата"));
     const thr = D.threats.filter(t => inn(t.ss[0])), fac = D.factions.filter(f => f.h.some(x => inn(x.s))), seen = new Set();
@@ -154,7 +154,7 @@ window.makeMore = E => {
   // ---------- кампанията в числа ----------
   function stats() {
     const D = E.D, S = D.stats, places = new Set(E.MK.filter(m => m.v).map(m => m.n)).size, met = D.npcs.filter(n => n.f && !n.f.чут).length;
-    setTab("board"); document.title = "Кампанията в числа – Legends of Greyhawk";
+    setTab("board"); document.title = "Кампанията в числа – Легенди от Грейхоук";
     const num = [[D.sessions.length, "изиграни сесии", "hronika"], [met, "срещнати лица", "lica"], [places, "посетени места", "karta"], [D.threats.length, `вида заплахи, ${D.threats.filter(t => t.o === "победени").length} победени`, "zaplahi"]];
     const img = x => x.img ? `<img src="${esc(mini(x.img))}" alt="" loading="lazy" decoding="async">` : "";
     view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Кампанията в числа</h1><p>Приблизително, по записаното в хрониката от първата сесия досега.</p></div><nav class="subtabs cxtabs" aria-label="Табло">${E.board().map(([k, t]) => `<a href="#${k}"${k === "chisla" ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>

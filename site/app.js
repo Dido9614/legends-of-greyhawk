@@ -1,4 +1,4 @@
-// Legends of Greyhawk – сайтът за играчите. Всичко идва от data.json (сглобява го tools/build.py).
+// Легенди от Грейхоук – сайтът за играчите. Всичко идва от data.json (сглобява го tools/build.py).
 document.documentElement.classList.add("js");
 {
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ const sesLink = (n, txt) => sessByN(n) ? `<a href="#p-${sessByN(n).id}" title="�
 
 // ---------- начало ----------
 function showHome() {
-  setTab("home"); document.title = "Legends of Greyhawk";
+  setTab("home"); document.title = "Легенди от Грейхоук";
   const tmp = document.createElement("div"); tmp.innerHTML = P[D.home].html;
   // „Етикет: текст“ от бележката за следващата сесия; първият ред е датата на играта
   const notes = [...tmp.querySelectorAll(".co-tip .cb li:not(li li)")].filter(li => !/^\s*Downtime/i.test(li.textContent)).map(li => {
@@ -83,7 +83,7 @@ function showHome() {
     ${intro ? `<p class="intro">${esc(intro)} <a href="#p-${last.id}">Прочети нататък</a></p>` : ""}
     <div class="acts"><button class="btn red" data-recap="${s.n}">▶ Пусни рекапа</button><a class="btn" href="#propusnah">Какво пропуснах?</a></div></article>
    <aside>${[game, ...notes.sort((a, b) => /размисъл/i.test(b.k) - /размисъл/i.test(a.k))].filter(Boolean).map(n => `<section><h2>${esc(n.k || "Бележка")}</h2><div>${n.v.charAt(0).toUpperCase() + n.v.slice(1)}</div></section>`).join("")}</aside></div>
-  <footer class="fan"><p>Неофициален фен сайт на домашна кампания. Безплатен е и не е свързан с Wizards of the Coast.</p><p lang="en">Legends of Greyhawk is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>`;
+  <footer class="fan"><p>Неофициален фен сайт на домашна кампания. Безплатен е и не е свързан с Wizards of the Coast.</p><p lang="en">Легенди от Грейхоук is unofficial Fan Content permitted under the <a href="https://company.wizards.com/en/legal/fancontentpolicy" target="_blank" rel="noopener">Fan Content Policy</a>. Not approved/endorsed by Wizards. Portions of the materials used are property of Wizards of the Coast. ©Wizards of the Coast LLC.</p></footer>`;
   scrollTo(0, 0);
 }
 // лентичка с името: леко вълнообразна, краищата са подгънати отзад
@@ -99,7 +99,7 @@ function heroCard(h) {
 // ---------- хроника на картата ----------
 const TIME = on => `<nav class="subtabs cxtabs" aria-label="Хроника">${[["hronika", "По сесии"], ["letopis", "По дати"], ["hronologiya", "История на света"]].map(([k, t]) => `<a href="#${k}"${k === on ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
 function showChron() {
-  setTab("chron"); document.title = "Хроника – Legends of Greyhawk";
+  setTab("chron"); document.title = "Хроника – Легенди от Грейхоук";
   view.innerHTML = `<div class="chron2" id="chr"><div class="list"><div class="pagehead"><h1>Хроника</h1></div>${TIME("hronika")}<p class="noprint cmapb"><button class="btn" id="cmb" aria-expanded="false">Покажи пътя на картата</button></p>
    <ol class="tl" id="tl">${D.sessions.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(mini(s.s.img))}" alt="" loading="lazy" decoding="async">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol><p class="foot"><a href="#kniga">Цялата хроника като книга за печат →</a></p></div>
    <div class="mapcol"><div id="cmap" style="height:100%"><div class="where" id="where"></div></div></div></div>`;
@@ -140,7 +140,7 @@ let jumpQ = "";
 const tocMenu = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
 function showPage(id, anchor) {
   if (id === "svett") return More.world();
-  const p = P[id]; setTab(p.s ? "chron" : "wiki"); document.title = p.t + " – Legends of Greyhawk";
+  const p = P[id]; setTab(p.s ? "chron" : "wiki"); document.title = p.t + " – Легенди от Грейхоук";
   const sec = p.s ? null : sectionOf(id);
   const grp = (t, ids, open) => `<details${open ? " open" : ""}><summary>${esc(t)}</summary><ul>${ids.map(i => `<li><a href="#p-${i}"${i === id ? ' aria-current="page"' : ""}>${esc(P[i].s ? P[i].s.n + ". " + P[i].s.name : P[i].t)}${isNew(P[i]) ? NEW : ""}</a></li>`).join("")}</ul></details>`;
   const tocHTML = `<h4>Съдържание</h4>` + D.nav.map(s => grp(s.t, s.ids, s.ids.includes(id))).join("") + grp("Сесии", D.sessions.map(s => s.id), !!p.s);
@@ -203,7 +203,7 @@ function markNpcs(root) {
 
 // ---------- залата на героите ----------
 function showHeroes() {
-  setTab("heroes"); document.title = "Залата на героите – Legends of Greyhawk";
+  setTab("heroes"); document.title = "Залата на героите – Легенди от Грейхоук";
   const g = st => D.party.filter(h => h.статус === st);
   view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Залата на героите</h1><p>„Розовите фъстъци на Джафар“ – тези, които вървят напред, и тези, които останаха по пътя.</p></div><hr class="rule">
    <div class="heroes main">${g("в групата").map(heroCard).join("")}</div>
@@ -213,7 +213,7 @@ function showHeroes() {
 }
 function showHero(id) {
   const h = D.party.find(x => x.id === id); if (!h) return showHeroes();
-  setTab("heroes"); document.title = h.име + " – Legends of Greyhawk";
+  setTab("heroes"); document.title = h.име + " – Легенди от Грейхоук";
   const st = [["Ниво", h.ниво], ["Раса", h.раса], ["Клас", h.клас], ["Подклас", h.подклас], ["Предистория", h.предистория]].filter(x => x[1]);
   const first = h.сесии[0];
   view.innerHTML = `<section class="band"><div class="wrap"><p class="crumb"><a href="#nachalo">Начало</a> › <a href="#geroite">Залата на героите</a></p>
@@ -244,7 +244,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-tune
 // ---------- летопис: събитията по датите в света ----------
 const SES_COL = ["var(--red)", "var(--gold)", "var(--green-ink)", "var(--blue-ink)"];
 function showLetopis() {
-  setTab("chron"); document.title = "Хроника по дати – Legends of Greyhawk";
+  setTab("chron"); document.title = "Хроника по дати – Легенди от Грейхоук";
   const today = (D.today || "").match(/^(\d+)\s+(\S+)/);
   const months = D.letopis.map(mo => {
     const days = [];
@@ -269,7 +269,7 @@ const ERAS = [["Войните и преселенията", -9999, -342], ["Н�
 const HW = [[3, "Само големите"], [2, "Големи и важни"], [1, "Всички"]];
 let hw = 3;
 function showHistory() {
-  setTab("chron"); document.title = "История на света – Legends of Greyhawk";
+  setTab("chron"); document.title = "История на света – Легенди от Грейхоук";
   view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>История на света</h1><p>Всичко преди вас, както го разказват мъдреците и кръчмарите.</p></div>${TIME("hronologiya")}
    <div class="hs-bar"><div class="hs-w" role="group" aria-label="Кои събития">${HW.map(([w, l]) => `<button data-w="${w}">${l}</button>`).join("")}</div><nav class="hs-eras" aria-label="Епохи">${ERAS.map((e, i) => `<a href="#" data-e="${i}">${e[0]}</a>`).join("")}</nav></div>
    <div id="hs"></div></div></section>`;
@@ -319,7 +319,7 @@ function dossier(n) {
     ${self ? `<p><a class="btn red" href="#geroi-${self.id}">В залата на героите →</a></p>` : ""}${n.art ? `<p class="meta">Картина: ${esc(n.art)}</p>` : ""}</div></div>`;
 }
 function showFaces(openId) {
-  setTab("faces"); document.title = "Познати лица – Legends of Greyhawk";
+  setTab("faces"); document.title = "Познати лица – Легенди от Грейхоук";
   const dead = n => n.st === "мъртъв", last = n => n.ss.length ? n.ss[n.ss.length - 1] : 0;
   const NPCS = [...D.npcs].sort((a, b) => dead(a) - dead(b) || !a.img - !b.img || last(b) - last(a) || a.n.localeCompare(b.n, "bg")), groups = ["Спътници", "Съюзници", "Познати", "Съмнителни", "Врагове"].filter(g => NPCS.some(n => n.g === g));
   if (!$("faces")) {
@@ -348,7 +348,7 @@ function showFaces(openId) {
 const BOARD = [["zadachi", "Задачи и следи"], ["sluhove", "Слухове"], ["chisla", "В числа"]];
 function showBoard(which) {
   setTab("board"); const tabs = BOARD;
-  document.title = tabs.find(t => t[0] === which)[1] + " – Legends of Greyhawk";
+  document.title = tabs.find(t => t[0] === which)[1] + " – Легенди от Грейхоук";
   const rot = i => `--r:${((i * 37) % 7 - 3) * .5}deg`;
   let body = "";
   if (which === "zadachi") {
@@ -467,7 +467,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape") document.querySelector(".lb")?.remove();
 });
 function showResults(s) {
-  setTab(""); const r = search(s || "", 80); document.title = "Търсене – Legends of Greyhawk";
+  setTab(""); const r = search(s || "", 80); document.title = "Търсене – Легенди от Грейхоук";
   view.innerHTML = `<section class="band"><div class="wrap sheet" style="max-width:880px"><h1 class="title">Търсене</h1><p class="meta" style="margin:8px 0 0">${r.length} резултата за „${esc(s)}“</p><hr class="rule"><div class="results">${r.map(hitHTML).join("") || "<p>Нищо не намерих. Опитай с друга дума.</p>"}</div></div></section>`;
   scrollTo(0, 0);
 }
@@ -501,7 +501,7 @@ function placeArticle(m) {
   return box.textContent.trim() ? { html: box.innerHTML, img, txt: box.textContent } : null;
 }
 function showMap(arg) {
-  setTab("map"); document.title = "Карта – Legends of Greyhawk";
+  setTab("map"); document.title = "Карта – Легенди от Грейхоук";
   const [mid, idx] = (arg || "").split("-"); const id = MAPS[mid] ? mid : "world";
   view.innerHTML = `<div class="mapv"><aside class="mside" id="mside"><button class="msheet" id="msheet" aria-expanded="false" aria-controls="panel"><span class="mg" aria-hidden="true"></span><span id="mscount">Търси място</span><span class="chev" aria-hidden="true"></span></button><div class="mfind"><input id="mq" type="search" placeholder="Търси място…" autocomplete="off" aria-label="Търси място на картата"><div class="cats" id="cats"></div></div><div class="mscroll" id="panel"></div></aside><div id="stage"><div class="mapbar" id="mtabs">${Object.keys(MAPS).map(k => `<button data-m="${k}" aria-selected="false">${MAPS[k].label}</button>`).join("")}<button class="party" id="toParty">Къде са героите</button><button id="tRoute" aria-pressed="false">Пътят</button></div>
    <div class="zoom"><button id="zin" aria-label="Приближи">+</button><button id="zout" aria-label="Отдалечи">−</button><button id="zfit" aria-label="Цялата карта">⤢</button></div><div class="load" id="load" hidden></div></div></div>`;
@@ -556,5 +556,5 @@ function showMap(arg) {
 }
 
 // ---------- мрежа на връзките ----------
-function showWeb() { setTab("web"); document.title = "Връзки – Legends of Greyhawk"; window.buildWeb(D, view, { esc, sesLink, npcCard }) }
+function showWeb() { setTab("web"); document.title = "Връзки – Легенди от Грейхоук"; window.buildWeb(D, view, { esc, sesLink, npcCard }) }
 }
