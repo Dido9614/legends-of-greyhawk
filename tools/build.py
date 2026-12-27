@@ -811,6 +811,28 @@ for x in mk:
     x["id"] = "mqsto-" + slug(x["n"])[:66] + (f"-{seen_mk[k]}" if seen_mk[k] > 1 else "")
 json.dump(mk, open(OUT + "/markers.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 
+# ---------- малки копия на снимките за картите и списъците ----------
+# Ключът е съдържанието на снимката. Копията се правят, когато има Pillow (на компютъра на ДМ-а или при Claude), и се пазят в репото,
+# защото GitHub само ги копира. Снимка без копие се показва в пълен размер.
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
+MINI, minis, keys = f"{ROOT}/content/mini", [], set()
+os.makedirs(MINI, exist_ok=True)
+for f in sorted(glob.glob(OUT + "/img/*.webp") + glob.glob(OUT + "/portraits/*.webp")):
+    if os.path.basename(f).startswith("lager"): continue
+    key = hashlib.md5(open(f, "rb").read()).hexdigest()[:16]; m = f"{MINI}/{key}.webp"
+    if not os.path.exists(m) and Image:
+        im = Image.open(f); im.thumbnail((640, 640) if im.width > im.height else (440, 700), Image.LANCZOS); im.save(m, "webp", quality=80, method=6)
+    if os.path.exists(m):
+        rel = os.path.relpath(f, OUT); os.makedirs(os.path.dirname(f"{OUT}/m/{rel}"), exist_ok=True); shutil.copy(m, f"{OUT}/m/{rel}"); minis.append(rel); keys.add(key)
+if Image:
+    for m in glob.glob(MINI + "/*.webp"):
+        if os.path.basename(m)[:-5] not in keys: os.remove(m)
+dj = json.load(open(OUT + "/data.json", encoding="utf-8")); dj["minis"] = minis
+json.dump(dj, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False)
+
 # ---------- кодът на сайта, плочките, музиката ----------
 for f in glob.glob(f"{ROOT}/site/*"):
     shutil.copy(f, OUT)

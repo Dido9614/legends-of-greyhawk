@@ -125,7 +125,7 @@ window.buildWeb = async function (D, view, h) {
     side.innerHTML = `<h2>Връзки</h2><p>В средата са героите, а около тях – всички лица, подредени по това какви са ви. Натисни кръг или лице, за да видиш кой с кого е свързан.</p><div class="legend">${groups.map(gg => `<button data-g="${esc(gg)}"><i class="t-${tint[gg]}"></i>${esc(gg)} <small>${size(gg)}</small></button>`).join("")}</div>`;
   };
   const back = `<p><button class="btn" data-all>← Цялата мрежа</button></p>`;
-  const btn = d => `<button class="fchip" data-n="${esc(d.id)}">${d.img ? `<img src="${esc(d.img)}" alt="" loading="lazy">` : ""}${esc(d.id)}</button>`;
+  const btn = d => `<button class="fchip" data-n="${esc(d.id)}">${d.img ? `<img src="${esc(mini(d.img))}" alt="" loading="lazy" decoding="async">` : ""}${esc(d.id)}</button>`;
   const showGroup = gg => {
     ego = null; draw();
     const ns = nodes.filter(n => n.g === gg); node.classed("dim", x => x.g !== gg && !x.party).classed("sel", false); hull.classed("dim", x => x !== gg); link.classed("dim", l => l.source.g !== gg && l.target.g !== gg).classed("hot", false); fit(ns, 85);

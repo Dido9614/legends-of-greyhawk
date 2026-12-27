@@ -30,3 +30,5 @@ pip install markdown-it-py
 python tools/build.py
 python -m http.server -d _site
 ```
+
+`content\/mini\/` са малките копия на снимките за картите и списъците. `tools\/build.py` ги прави сам, ако има Pillow, и трябва да се качат в репото; GitHub само ги копира.

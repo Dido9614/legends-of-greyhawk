@@ -93,7 +93,7 @@ function ribbon(name, id) {
   return `<svg class="rib" viewBox="0 0 ${W} 50" style="--w:${W}" role="img" aria-label="${esc(name)}"><path class="t" d="M${L + 14} 17L2 14L10 27L0 41L${L + 14} 43Z"/><path class="t" d="M${R - 14} 17L${W - 2} 14L${W - 10} 27L${W} 41L${R - 14} 43Z"/><path class="f" d="M${L} 36L${L + 14} 43V34Z"/><path class="f" d="M${R} 36L${R - 14} 43V34Z"/><path class="b" d="M${wave(9)}V36C${wave(36, -1).replace(/^[^C]*C/, "")}Z"/><path id="rb-${id}" d="M${wave(29.5)}" fill="none"/><text><textPath href="#rb-${id}" startOffset="50%">${esc(name)}</textPath></text></svg>`;
 }
 function heroCard(h) {
-  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(h.img)}" alt="${esc(h.име)}" loading="lazy">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.статус === "спътник" ? "спътник" : h.жив ? h.жив : "стар другар"))}</div></div></a>`;
+  return `<a class="hero-c${h.статус === "бивш" ? " past" : ""}" href="#geroi-${h.id}"><div class="pic">${h.img ? `<img src="${esc(mini(h.img))}" alt="${esc(h.име)}" loading="lazy" decoding="async">` : ""}</div>${h.ниво ? `<span class="lvl" title="Ниво ${h.ниво}"><b>${h.ниво}</b></span>` : ""}<div class="bd"><h3>${esc(h.име)}</h3><div class="cls">${esc([h.раса, h.клас].filter(Boolean).join(" · ") || (h.статус === "спътник" ? "спътник" : h.жив ? h.жив : "стар другар"))}</div></div></a>`;
 }
 
 // ---------- хроника на картата ----------
@@ -101,15 +101,19 @@ const TIME = on => `<nav class="subtabs cxtabs" aria-label="Хроника">${[[
 function showChron() {
   setTab("chron"); document.title = "Хроника – Legends of Greyhawk";
   view.innerHTML = `<div class="chron2" id="chr"><div class="list"><div class="pagehead"><h1>Хроника</h1></div>${TIME("hronika")}<p class="noprint cmapb"><button class="btn" id="cmb" aria-expanded="false">Покажи пътя на картата</button></p>
-   <ol class="tl" id="tl">${D.sessions.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(s.s.img)}" alt="" loading="lazy">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol><p class="foot"><a href="#kniga">Цялата хроника като книга за печат →</a></p></div>
+   <ol class="tl" id="tl">${D.sessions.map(s => `<li data-n="${s.s.n}"><a href="#p-${s.id}"><div class="pic">${s.s.img ? `<img src="${esc(mini(s.s.img))}" alt="" loading="lazy" decoding="async">` : ""}</div><div class="bd"><div class="meta"><b>Сесия ${s.s.n}</b> · ${esc(s.s.played)}</div><h3>${esc(s.s.name)}</h3><p>${esc(s.s.recap)}</p></div></a></li>`).join("")}</ol><p class="foot"><a href="#kniga">Цялата хроника като книга за печат →</a></p></div>
    <div class="mapcol"><div id="cmap" style="height:100%"><div class="where" id="where"></div></div></div></div>`;
   const small = matchMedia("(max-width:980px)").matches, build = () => { atlas = createAtlas($("cmap"), { tiles: TL, maps: MAPS }) };
   if (!small) build();
   const R = D.route;
-  let curN = 0;
+  let curN = 0, later = 0;
   const go = n => {
     if (n === curN) return; curN = n;
     for (const li of $("tl").children) li.classList.toggle("on", +li.dataset.n === n);
+    // картата тръгва, щом скролването спре, за да не го бави
+    clearTimeout(later); const wait = () => { if (!$("tl") || curN !== n) return; if (performance.now() - scrolled < 160) later = setTimeout(wait, 100); else move(n) }; later = setTimeout(wait, 120);
+  };
+  const move = n => {
     const stops = R.filter(r => r.s === n); if (!stops.length) return;
     if (!atlas) return;
     const now = stops[stops.length - 1];
@@ -283,14 +287,16 @@ function showHistory() {
 
 // ---------- познати лица (бившето „Кой кой е“) ----------
 function faceCard(n) {
-  return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}</div></a>`;
+  return `<a class="face${n.st === "мъртъв" ? " dead" : ""}" href="#lice-${n.id}"><div class="pic">${n.img ? `<img src="${esc(mini(n.img))}" alt="" loading="lazy" decoding="async">` : `<span class="mono" aria-hidden="true">${esc(n.n.replace(/^(Сър|Лорд|Лейди|Барон|Генерал|Капитан)\s+/, "")[0])}</span>`}</div><div class="bd"><h3>${esc(n.n)}</h3>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span>` : ""}</div></a>`;
 }
 const F = { q: "", st: "" };
 const fold = (t, n, h, open) => `<details class="fold"${open ? " open" : ""}><summary><h2>${esc(t)}</h2><small>${n}</small></summary>${h}</details>`;
 // досието: банер и портрет отгоре, картон със сведенията отстрани, историята до него
 const REL = { "спътник": "ally", "съюзник": "ally", "познат": "known", "съмнителен": "", "враг": "foe" };
-const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
-const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(h.img)}" alt="" loading="lazy">` : ""}${esc(h.име)}</a>`;
+const faceChip = n => `<a class="fchip" href="#lice-${n.id}">${n.img ? `<img src="${esc(mini(n.img))}" alt="" loading="lazy" decoding="async">` : `<span aria-hidden="true">${esc(n.n[0])}</span>`}${esc(n.n)}</a>`;
+const heroChip = h => `<a class="fchip" href="#geroi-${h.id}">${h.img ? `<img src="${esc(mini(h.img))}" alt="" loading="lazy" decoding="async">` : ""}${esc(h.име)}</a>`;
+// малкото копие на снимката за картите и списъците (прави го tools/build.py); няма ли го, остава голямата
+const mini = window.mini = s => (D.mini || (D.mini = new Set(D.minis))).has(s) ? "m/" + s : s;
 const Notes = window.makeNotes({ get D() { return D }, $, esc });
 const Codex = window.makeCodex({ Notes, get D() { return D }, get MK() { return MK }, $, view, esc, norm: s => norm(s), sesLink, faceChip, heroChip, setTab, fold: (...a) => fold(...a) });
 const More = window.makeMore({ Notes, get D() { return D }, get MK() { return MK }, $, view, esc, sesLink, sessByN, faceCard, faceChip, setTab, Codex, dossier: n => dossier(n), hidePop: () => hidePop(), board: () => BOARD, fold: (...x) => fold(...x) });
@@ -365,7 +371,7 @@ function showBook() {
   setTab(""); document.title = "Легендите на Грейхоук – книга";
   const asc = [...D.sessions].reverse(), party = D.party.filter(h => h.статус !== "бивш" && h.img);
   view.innerHTML = `<div class="wiki bookv" style="grid-template-columns:1fr"><article class="sheet" style="max-width:900px">
-   <div class="cover"><h1>Легендите на Грейхоук</h1><p>Хрониката на „Розовите фъстъци на Джафар“ · 576 CY</p><div class="party">${party.map(h => `<img src="${esc(h.img)}" alt="${esc(h.име)}" title="${esc(h.име)}">`).join("")}</div>
+   <div class="cover"><h1>Легендите на Грейхоук</h1><p>Хрониката на „Розовите фъстъци на Джафар“ · 576 CY</p><div class="party">${party.map(h => `<img src="${esc(mini(h.img))}" alt="${esc(h.име)}" title="${esc(h.име)}">`).join("")}</div>
     <p class="noprint"><button class="btn red" id="printme">Запази като PDF / принтирай</button></p></div>
    <h2>Съдържание</h2><hr class="rule"><ol class="toc2">${asc.map(s => `<li>${esc(s.s.name)} <span class="meta">· ${esc(s.s.played)}</span></li>`).join("")}</ol>
    ${asc.map(s => `<section class="chapter"><div class="k">Сесия ${s.s.n}${s.s.world ? " · " + esc(s.s.world) : ""}</div><h2>${esc(s.s.name)}</h2><hr class="rule">${s.s.img ? `<div class="prose"><img src="${esc(s.s.img)}" alt=""></div>` : ""}<div class="aloud"><p style="margin:0">${esc(s.s.recap)}</p></div><div class="prose nodrop" data-s="${s.id}"></div></section>`).join("")}
@@ -382,9 +388,10 @@ function showBook() {
 }
 
 // ---------- лента, нагоре, картинки ----------
+var scrolled = 0;
 addEventListener("scroll", () => {
-  const art = $("art"), y = scrollY; $("totop").hidden = y < 900;
-  if (art) { const r = art.getBoundingClientRect(), tot = r.height - innerHeight; $("prog").style.width = tot > 0 ? Math.min(100, Math.max(0, -r.top / tot * 100)) + "%" : 0 }
+  scrolled = performance.now(); const art = $("art"), y = scrollY; $("totop").hidden = y < 900;
+  if (art) { const r = art.getBoundingClientRect(), tot = r.height - innerHeight; $("prog").style.transform = `scaleX(${tot > 0 ? Math.min(1, Math.max(0, -r.top / tot)) : 0})` }
 }, { passive: true });
 $("totop").onclick = () => scrollTo({ top: 0, behavior: "smooth" });
 view.addEventListener("click", e => {
@@ -404,7 +411,7 @@ function preview(id, a) {
   const txt = nodes.map(n => `<p>${esc(n.textContent.trim().slice(0, 420))}</p>`).join("");
   return `<h5>${esc(start ? start.textContent.replace("На картата", "") : p.s ? p.s.name : p.t)}</h5>${txt || `<p>${esc(p.txt.slice(0, 380))}…</p>`}`;
 }
-function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(n.img)}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p><a href="#lice-${n.id}">Към досието →</a></div></div>` }
+function npcCard(n) { return `<div class="pp">${n.img ? `<img src="${esc(mini(n.img))}" alt="">` : "<span></span>"}<div><h5>${esc(n.n)}</h5>${n.st ? `<span class="st ${n.st.replace(/ /g, "-")}">${esc(n.sl)}</span> ` : ""}<span class="meta">${esc(n.g)}${n.s ? " · от сесия " + n.s : ""}</span><p style="margin-top:6px">${esc(n.d)}</p><a href="#lice-${n.id}">Към досието →</a></div></div>` }
 function showPop(a, h) {
   pop.innerHTML = h; pop.hidden = false; const r = a.getBoundingClientRect(), w = pop.offsetWidth, ht = pop.offsetHeight;
   let x = Math.min(innerWidth - w - 12, Math.max(12, r.left)); let y = r.bottom + 10; if (y + ht > innerHeight - 8) y = r.top - ht - 10;

@@ -9,7 +9,7 @@ window.makeCodex = E => {
   const icon = k => `<svg class="ico" viewBox="0 0 512 512" aria-hidden="true"><use href="icons.svg?v=${window.BUILD || ""}#${k}"/></svg>`;
   const crest = (f, big) => `<span class="cxcrest t-${f.c}${big ? " big" : ""}"><svg class="shield" viewBox="0 0 100 120" aria-hidden="true"><path class="s0" d="M4 4h92v56c0 30-20 46-46 58C24 106 4 90 4 60z"/><path class="s1" d="M50 4h46v56c0 30-20 46-46 58z"/><path class="s2" d="M4 4h92v56c0 30-20 46-46 58C24 106 4 90 4 60z"/></svg>${icon(f.ic)}</span>`;
   const coin = (g, big) => `<span class="cxcoin t-${g.c}${big ? " big" : ""}">${icon(g.ic)}</span>`;
-  const plate = (t, big) => t.img ? `<img class="${big ? "fpic" : ""}" src="${esc(t.img)}" alt="" loading="lazy">` : `<span class="cxplate t-${t.c}${big ? " big" : ""}">${icon(t.ic)}</span>`;
+  const plate = (t, big) => t.img ? `<img class="${big ? "fpic" : ""}" src="${esc(big ? t.img : mini(t.img))}" alt="" loading="lazy" decoding="async">` : `<span class="cxplate t-${t.c}${big ? " big" : ""}">${icon(t.ic)}</span>`;
   const tabs = on => `<nav class="subtabs cxtabs" aria-label="Кой и какво има по света">${TABS.map(([k, t]) => `<a href="#${k}"${k === on ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>`;
   const seen = ss => `Сесия ${ss.map(n => sesLink(n)).join(", ")}`;
   const list = (h, l) => l && l.length ? `<h3>${h}</h3><ul class="fknow">${l.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
