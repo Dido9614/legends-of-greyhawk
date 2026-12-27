@@ -90,7 +90,7 @@ window.buildWeb = async function (D, view, h) {
 
   wrap.innerHTML = "";
   const svg = d3.select(wrap).append("svg").attr("role", "img").attr("aria-label", "Мрежа на връзките"), defs = svg.append("defs");
-  nodes.forEach((d, i) => { if (d.img) defs.append("pattern").attr("id", "im-" + i).attr("width", 1).attr("height", 1).attr("patternContentUnits", "objectBoundingBox").append("image").attr("href", d.img).attr("width", 1).attr("height", 1.25).attr("preserveAspectRatio", "xMidYMin slice") });
+  nodes.forEach((d, i) => { if (d.img) defs.append("pattern").attr("id", "im-" + i).attr("width", 1).attr("height", 1).attr("patternContentUnits", "objectBoundingBox").append("image").attr("href", mini(d.img)).attr("width", 1).attr("height", 1.25).attr("preserveAspectRatio", "xMidYMin slice") });
   const g = svg.append("g"), hulls = g.append("g");
   const hull = hulls.selectAll("g").data(groups).join("g").attr("class", gg => "hull t-" + tint[gg]); hull.append("circle"); hull.append("text").attr("text-anchor", "middle").text(gg => `${gg} · ${size(gg)}`);
   const ring = hulls.append("circle").attr("class", "pring");
@@ -98,13 +98,16 @@ window.buildWeb = async function (D, view, h) {
   const node = g.append("g").selectAll("g").data(nodes).join("g").attr("class", d => "node" + (d.party ? " party" : " t-" + tint[d.g]) + (d.npc?.st === "мъртъв" ? " dead" : ""));
   node.append("circle").attr("r", d => d.r).style("fill", (d, i) => d.img ? `url(#im-${i})` : null);
   node.append("text").attr("text-anchor", "middle").attr("dy", d => d.r + 16).text(d => d.id);
+  // Посочената група се огражда в отделна картинка отгоре. Ако се менеше самият кръг, браузърът прерисуваше всички портрети в него и мрежата премигваше.
+  const top2 = d3.select(wrap).append("svg").attr("class", "hov").attr("aria-hidden", "true"), tg = top2.append("g"), halo = tg.append("circle"); let hov = null;
+  const point = gg => { if (ego) gg = null; hov = gg; halo.attr("class", gg ? "on t-" + tint[gg] : null); if (gg) { const c = hull.filter(x => x === gg).select("circle"); for (const a of ["cx", "cy", "r"]) halo.attr(a, c.attr(a)) } };
   let ego = null; const at = d => ego && ego.get(d) || d; // избраното лице е в средата, свързаните – в кръг около него
   const round = ns => { const x = d3.mean(ns, n => n.x), y = d3.mean(ns, n => n.y); return { x, y, r: d3.max(ns, n => Math.hypot(n.x - x, n.y - y) + n.r) + 30 } };
   const draw = () => {
     hull.each(function (gg) { const c = round(nodes.filter(n => n.g === gg)), s = d3.select(this); s.select("circle").attr("cx", c.x).attr("cy", c.y).attr("r", c.r); s.select("text").attr("x", c.x).attr("y", c.y - c.r).attr("dy", "-.45em") });
     const p = round(nodes.filter(n => n.party)); ring.attr("cx", p.x).attr("cy", p.y).attr("r", p.r);
     link.attr("x1", d => at(d.source).x).attr("y1", d => at(d.source).y).attr("x2", d => at(d.target).x).attr("y2", d => at(d.target).y); node.attr("transform", d => `translate(${at(d).x},${at(d).y})`);
-    svg.classed("ego", !!ego);
+    svg.classed("ego", !!ego); if (hov) point(hov);
   };
   draw(); sim.on("tick", draw);
 
@@ -112,12 +115,12 @@ window.buildWeb = async function (D, view, h) {
   let vw = 1000, k = 1;
   const scale = () => { const u = vw / (wrap.clientWidth || 800) / k; svg.style("--u", u.toFixed(3)).classed("far", u > 1.7).classed("vfar", u > 2.8) };
   const top = () => { if (matchMedia("(max-width:860px)").matches) scrollTo({ top: 0, behavior: "smooth" }) }; // на телефон картината е над списъка
-  const zoom = d3.zoom().scaleExtent([.5, 8]).on("zoom", e => { g.attr("transform", e.transform); k = e.transform.k; scale() });
+  const zoom = d3.zoom().scaleExtent([.5, 8]).on("zoom", e => { g.attr("transform", e.transform); tg.attr("transform", e.transform); k = e.transform.k; scale() });
   svg.call(zoom).on("dblclick.zoom", null);
   const fit = (ns, pad = 70) => {
     const x0 = Math.min(...ns.map(n => n.x - n.r)) - pad, x1 = Math.max(...ns.map(n => n.x + n.r)) + pad, y0 = Math.min(...ns.map(n => n.y - n.r)) - pad - 20, y1 = Math.max(...ns.map(n => n.y + n.r)) + pad;
     const A = (wrap.clientWidth || 800) / (wrap.clientHeight || 600), W = Math.max(x1 - x0, (y1 - y0) * A, 420), H = W / A;
-    svg.call(zoom.transform, d3.zoomIdentity).attr("viewBox", [(x0 + x1 - W) / 2, (y0 + y1 - H) / 2, W, H]); vw = W; k = 1; scale();
+    svg.call(zoom.transform, d3.zoomIdentity).attr("viewBox", [(x0 + x1 - W) / 2, (y0 + y1 - H) / 2, W, H]); top2.attr("viewBox", svg.attr("viewBox")); vw = W; k = 1; scale();
   };
   const all = () => {
     ego = null; draw();
@@ -143,6 +146,7 @@ window.buildWeb = async function (D, view, h) {
   };
   node.call(d3.drag().clickDistance(6).on("start", e => { if (!e.active) sim.alpha(.3).alphaTarget(.15).restart() }).on("drag", (e, d) => { if (ego) return; d.fx = e.x; d.fy = e.y }).on("end", (e, d) => { if (!e.active) sim.alphaTarget(0); d.fx = d.fy = null }));
   node.on("click", (e, d) => { e.stopPropagation(); showNode(d) }); hull.on("click", (e, gg) => { e.stopPropagation(); showGroup(gg) }); svg.on("click", all);
+  svg.on("pointermove", e => { if (e.pointerType !== "mouse") return; const el = e.target.closest?.(".hull,.node"), d = el && d3.select(el).datum(), gg = d ? d.g || (typeof d === "string" ? d : null) : null; if (gg !== hov) point(gg) }).on("pointerleave", () => point(null));
   side.onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.g) showGroup(b.dataset.g); else if (b.dataset.n) showNode(by.get(b.dataset.n)); else if ("all" in b.dataset) all() };
   all();
 };
