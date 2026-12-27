@@ -82,7 +82,7 @@ window.createAtlas = function (root, opt) {
     raf = requestAnimationFrame(() => {
       raf = 0; if (!A.cur || !root.isConnected) return; clamp(); const v = A.view;
       tiles(); cancelAnimationFrame(inked); paint();
-      for (const p of pinsEl.children) if (p._m) p.style.transform = `translate(${sx(p._m)}px,${sy(p._m)}px)`;
+      for (const p of pinsEl.children) if (p._m) p.style.translate = `${sx(p._m)}px ${sy(p._m)}px`; // translate, а не transform: иначе уголемяването при посочване мести щифта
       // отдалеч щифтовете на града са дребни точки, за да се четат имената на кварталите
       root.classList.toggle("far", !!labEl.children.length && v.k < .24);
       for (const p of labEl.children) p.style.transform = `translate(${sx(p._m)}px,${sy(p._m)}px) translate(-50%,-50%)`;
