@@ -252,11 +252,11 @@ function showLetopis() {
       const ev = mo.ev.filter(e => e.d === d), isToday = today && +today[1] === d && today[2] === mo.m;
       if (!ev.length && !isToday) { days.push(`<i class="lt-gap" title="${d} ${esc(mo.m)}"></i>`); continue }
       const sNums = [...new Set(ev.map(e => e.s).filter(Boolean))];
-      days.push(`<div class="lt-day${isToday ? " today" : ""}"><div class="lt-date"><b>${d}</b><small>${esc(mo.m)}</small></div><ul>${ev.map(e => `<li style="--sc:${SES_COL[(e.s || 0) % 4]}"><span class="k" aria-hidden="true">${e.k}</span> ${esc(e.t)}</li>`).join("")}${isToday ? `<li class="now">📍 Днес</li>` : ""}</ul>${sNums.length ? `<div class="lt-ses">${sNums.map(n => sesLink(n, "Сесия " + n)).join(" ")}</div>` : ""}</div>`);
+      days.push(`<div class="lt-day${isToday ? " today" : ""}"><div class="lt-date"><b>${d}</b><small>${esc(mo.m)}</small></div><ul>${ev.map(e => `<li style="--sc:${SES_COL[(e.s || 0) % 4]}"><span class="k" aria-hidden="true">${e.k}</span> ${e.x ? `<b>${esc(e.t)}</b><p>${esc(e.x)}</p>` : esc(e.t)}</li>`).join("")}${isToday ? `<li class="now">📍 Днес</li>` : ""}</ul>${sNums.length ? `<div class="lt-ses">${sNums.map(n => sesLink(n, "Сесия " + n)).join(" ")}</div>` : ""}</div>`);
     }
     return `<section class="lt-month"><h3>${esc(mo.m)} <small>${esc(mo.en)}</small></h3><div class="lt-row">${days.join("")}</div></section>`;
   }).join("");
-  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Хроника</h1></div>${TIME("letopis")}<p class="meta">По календара на Грейхоук. Превърти настрани; празните дни са свити в черти.</p></div>
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Хроника</h1></div>${TIME("letopis")}<p class="meta">По календара на Грейхоук. Превърти настрани; празните дни са свити в черти. Датите преди 4 Рийпинг са приблизителни.</p></div>
    <div class="lt-scroll" id="lts" tabindex="0" aria-label="Летопис по дни">${months}</div></section>`;
   const sc = $("lts");
   sc.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && sc.scrollWidth > sc.clientWidth) { e.preventDefault(); sc.scrollLeft += e.deltaY } }, { passive: false });

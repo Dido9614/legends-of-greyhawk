@@ -373,7 +373,7 @@ if "Календарът на героите" in pages:
 def wdate(s):
     """„4 – 10 Рийпинг 576 CY“ → (начало, край) като номер на месеца * 100 + ден"""
     s = s.replace("CY", "").strip()
-    parts = [x.strip() for x in re.split(r"\s+[–-]\s+", s)]
+    parts = [x.strip() for x in re.split(r"\s*[–-]\s*", s)]
     out = []
     for i, x in enumerate(parts):
         m = re.match(r"^(\d+)(?:\s+(\S+))?", x)
@@ -390,10 +390,14 @@ for r in sessions:
     w = wdate(r["s"].get("world") or "")
     if w:
         spans.append((w, r["s"]["n"]))
+DATES = load("dates.json")["събития"]
 for mo in letopis:
     for ev in mo["ev"]:
         o = MONTHS.index(mo["m"]) * 100 + ev["d"]
         ev["s"] = next((n for (a, b), n in spans if a <= o <= b), None)
+        c = DATES.get(ev["t"])
+        if c:
+            ev["s"], ev["x"] = c["с"], c["т"]
 letopis = [mo for mo in letopis if mo["ev"]]
 
 # ---------- Залата на героите ----------
