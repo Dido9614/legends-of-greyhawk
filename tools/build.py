@@ -503,7 +503,7 @@ history.sort(key=lambda e: e["y"])
 
 # ---------- банери и гербове на местата (data/banners.json, рисува ги tools/banners/make.py) ----------
 BN = load("banners.json")
-for d in ("banners", "crests"):
+for d in ("banners", "crests", "legends"):
     shutil.copytree(f"{ROOT}/content/{d}", f"{OUT}/{d}", dirs_exist_ok=True)
 nth = {}
 for x in mk + quarters:
