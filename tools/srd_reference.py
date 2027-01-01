@@ -48,7 +48,7 @@ page('Conditions',['All 15 conditions, in alphabetical order. Tap a name to open
 ACT=['Attack','Dash','Disengage','Dodge','Help','Hide','Influence','Magic','Ready','Search','Study','Utilize']
 AB={k:G[k+' [Action]'] for k in ACT}
 AB['Ready']='**The Ready action only exists in combat and requires an active turn in Initiative.**\n\n'+AB['Ready']
-MAIN=OUT+'Основна информация.md'; _m=open(MAIN).read(); HRT=_m[_m.index('| За '):]; HRT=HRT[:HRT.index('\n\n')]; assert HRT.count('\n')==6,HRT.count('\n')
+MAIN=OUT+'Основна информация.md'; _m=open(MAIN).read(); HRT=_m[_m.index('| За '):]; HRT=HRT[:HRT.index('\n\n')]; assert HRT.count('\n')==7,HRT.count('\n')
 def main():
     open(MAIN,'w').write('---\ndg-publish: true\n---\n\n[[Правилата|← Правилата]]\n\n'+HRT.strip()+'\n\n')
     page('Core Rules',['How d20 rolls and rests work.',HR],[
@@ -73,7 +73,7 @@ page('Combat',['A round is about 6 seconds. On your turn: **move** up to your Sp
  ('Actions','',[(k,AB[k]) for k in ACT]),
  ('Attacks','',[('Making an Attack',atk),('Unseen Attackers and Targets',un),('Ranged Attacks','**Range.** '+P['Range']+'\n\n**Close Combat.** '+P['Ranged Attacks in Close Combat']),p('Opportunity Attacks'),('Two-Weapon Fighting (Light weapons)',two),g('Unarmed Strike','Unarmed Strike, Grapple, and Shove'),g('Grappling'),g('Cover'),g('Improvised Weapons')]),
  ('Damage and Healing','',[p('Damage Rolls'),('Critical Hits',G['Critical Hit']+'\n\n'+P['Critical Hits'][P['Critical Hits'].index('For example'):]),p('Half Damage','Saving Throws and Half Damage'),('Resistance and Vulnerability',res),p('Immunity'),g('Damage Threshold'),('Damage Types',dt),('Healing',heal),g('Bloodied'),('Temporary Hit Points',thp)]),
- ('Dropping to 0 Hit Points','',[p('Instant Death'),p('Falling Unconscious'),p('Death Saving Throws'),p('Stabilizing a Character'),('Knocking Out a Creature',ko)]),
+ ('Dropping to 0 Hit Points','**House rule:** for our heroes, [[Основна информация|House Rules]] decide when they die and when they get a lasting injury instead.',[p('Instant Death'),p('Falling Unconscious'),p('Death Saving Throws'),p('Stabilizing a Character'),('Knocking Out a Creature',ko)]),
  ('Special Situations','',[('Mounted Combat',P['Mounted Combat'].replace(', using the following rules','')+'\n\n'+mount),('Underwater Combat',under)])])
 sk=re.findall(r'^\| (\w[\w ]*?) +\| (\w+) +\| (.+?) *\|$',P['Skill Proficiencies'],re.M); assert len(sk)==18,len(sk)
 skt='| Skill | Example Uses |\n| --- | --- |\n'+'\n'.join(f'| **{a}**<br>{b} | {c} |' for a,b,c in sk)

@@ -311,6 +311,8 @@ dg-publish: true
 
 ## Dropping to 0 Hit Points
 
+**House rule:** for our heroes, [[Основна информация|House Rules]] decide when they die and when they get a lasting injury instead.
+
 > [!example]- Instant Death
 > Here are the main ways a creature can die instantly.
 >
