@@ -136,11 +136,12 @@ function showChron() {
 // ---------- страница от уикито ----------
 function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
 const RULES = [["osnovna-informacziya", "Пълни"], ["pravila-nakratko", "Накратко"], ["vdigane-na-nivo", "Ниво"], ["sistema-za-downtime", "Downtime"], ["arkanichnata-kovachnicza", "Ковачница"], ["czeni-na-magicheski-predmeti", "Цени"]];
+const SRDT = [["conditions", "Conditions"], ["combat", "Combat"], ["exploration-and-skills", "Exploration"], ["spellcasting", "Spellcasting"], ["hero-spells", "Spells"], ["weapons-and-armor", "Weapons"]], isSrd = id => SRDT.some(r => r[0] === id);
 let jumpQ = "";
 const tocMenu = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
 function showPage(id, anchor) {
   if (id === "svett") return More.world();
-  const p = P[id]; setTab(p.s ? "chron" : RULES.some(r => r[0] === id) ? "rules" : "wiki"); document.title = p.t + " – Легенди от Грейхоук";
+  const p = P[id]; setTab(p.s ? "chron" : RULES.some(r => r[0] === id) || isSrd(id) ? "rules" : "wiki"); document.title = p.t + " – Легенди от Грейхоук";
   const sec = p.s ? null : sectionOf(id);
   const grp = (t, ids, open) => `<details${open ? " open" : ""}><summary>${esc(t)}</summary><ul>${ids.map(i => `<li><a href="#p-${i}"${i === id ? ' aria-current="page"' : ""}>${esc(P[i].s ? P[i].s.n + ". " + P[i].s.name : P[i].t)}${isNew(P[i]) ? NEW : ""}</a></li>`).join("")}</ul></details>`;
   const tocHTML = `<h4>Съдържание</h4>` + D.nav.map(s => grp(s.t, s.ids, s.ids.includes(id))).join("") + grp("Сесии", D.sessions.map(s => s.id), !!p.s);
@@ -157,7 +158,7 @@ function showPage(id, anchor) {
     <h1 class="title">${esc(title)}${isNew(p) ? NEW : ""}</h1>
     ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? ` · в света: <a href="#letopis">${esc(p.s.world)}</a>` : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> </p>` : ""}
     <hr class="rule">
-    ${RULES.some(r => r[0] === id) ? `<nav class="subtabs rtabs" aria-label="Правила">${RULES.map(([k, t]) => `<a href="#p-${k}"${k === id ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
+    ${RULES.some(r => r[0] === id) || isSrd(id) ? `<nav class="subtabs rtabs" aria-label="Правила">${[...RULES.slice(0, 2), ["conditions", "Справочник"], ...RULES.slice(2)].map(([k, t]) => `<a href="#p-${k}"${k === id || k === "conditions" && isSrd(id) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}${isSrd(id) ? `<nav class="subtabs rtabs rtabs2" aria-label="Справочник">${SRDT.map(([k, t]) => `<a href="#p-${k}"${k === id ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
     <div class="prose" id="prose">${p.html}</div>
     ${bl.length ? `<div class="blk"><h4>Споменато в</h4><div class="chips">${bl.map(i => `<a class="wl-chip" href="#p-${i}">${esc(nm(P[i]))}</a>`).join("")}</div></div>` : ""}
     <nav class="pager" aria-label="Съседни страници">${prev ? `<a href="#p-${prev.id}"><small>← Предишна</small><b>${esc(nm(prev))}</b></a>` : "<span></span>"}${next ? `<a class="nx" href="#p-${next.id}"><small>Следваща →</small><b>${esc(nm(next))}</b></a>` : ""}</nav>
@@ -172,7 +173,7 @@ function showPage(id, anchor) {
   }
   for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
   const back = pr.querySelector(":scope>p"); if (!p.s && back && back === pr.firstElementChild && /^←/.test(back.textContent.trim())) back.remove();
-  const rt = view.querySelector(".rtabs a[aria-current]"); if (rt) rt.parentElement.scrollLeft = rt.offsetLeft - rt.parentElement.offsetLeft - 60;
+  for (const rt of view.querySelectorAll(".rtabs a[aria-current]")) rt.parentElement.scrollLeft = rt.offsetLeft - rt.parentElement.offsetLeft - 60;
   if (id === RULES[0][0]) pr.querySelector(".co-summary")?.remove(); // има го в „Накратко“
   if (/^czeni-na/.test(id)) { if (More.prices(pr, anchor)) { $("aside").innerHTML = ""; $("menu").onclick = tocMenu; scrollTo(0, 0); return } }
   if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");
