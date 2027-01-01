@@ -40,6 +40,7 @@ const setHH = () => document.documentElement.style.setProperty("--hh", document.
 setHH(); addEventListener("resize", setHH); document.fonts?.ready.then(setHH); new ResizeObserver(setHH).observe(document.querySelector(".top"));
 const isNew = p => p && p.mt && p.mt >= D.newSince && (!p.s || p.s.n === D.sessions[0].s.n);
 const NEW = '<span class="newb">Ново</span>';
+const plain = t => t.replace(/^[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\s]+/u, ""); // заглавия без емоджи отпред
 
 function setTab(v) { document.body.dataset.v = v || ""; for (const a of [...$("tabs").children, ...$("dock").querySelectorAll("a")]) a.dataset.v === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current") }
 function leave() { hidePop(); spy?.disconnect(); spy = null; atlas?.destroy(); atlas = null; $("prog").style.width = 0 }
@@ -150,12 +151,12 @@ function showPage(id, anchor) {
   if (p.s) { const i = D.sessions.indexOf(p); next = D.sessions[i - 1]; prev = D.sessions[i + 1] }
   else { const i = D.order.indexOf(id); if (i >= 0) { prev = P[D.order[i - 1]]; next = P[D.order[i + 1]] } }
   const nm = x => x.s ? `Сесия ${x.s.n}: ${x.s.name}` : x.t;
-  const title = id === RULES[0][0] ? "House Rules" : p.s ? p.s.name : p.t.replace(/^[\p{Extended_Pictographic}\s]+/u, "");
+  const title = id === RULES[0][0] ? "House Rules" : p.s ? p.s.name : plain(p.t);
   view.innerHTML = `<div class="wiki"><button class="menu" id="menu" aria-expanded="false">☰ Съдържание</button><nav class="toc" id="toc" aria-label="Съдържание">${tocHTML}</nav>
    <article class="sheet" id="art">
     ${p.s && p.s.img ? `<div class="shero"><img src="${esc(p.s.img)}" alt=""></div>` : ""}
     <p class="crumb"><a href="#nachalo">Начало</a> › ${p.s ? `<a href="#hronika">Хроника</a> › Сесия ${p.s.n}` : sec ? `<a href="#p-${sec.ids[0]}">${esc(sec.t)}</a>` : "Уики"}${p.s ? `<span class="snav">${prev ? `<a href="#p-${prev.id}" title="${esc(prev.s.name)}">← Сесия ${prev.s.n}</a>` : ""}${next ? `<a href="#p-${next.id}" title="${esc(next.s.name)}">Сесия ${next.s.n} →</a>` : ""}</span>` : ""}</p>
-    <h1 class="title">${esc(title)}${isNew(p) ? NEW : ""}</h1>
+    <h1 class="title">${esc(title)}</h1>
     ${p.s ? `<p class="meta" style="margin:6px 0 0"><b>Сесия ${p.s.n}</b> · изиграна ${esc(p.s.played)}${p.s.world ? ` · в света: <a href="#letopis">${esc(p.s.world)}</a>` : ""}</p><p class="noprint" style="margin:12px 0 0"><button class="btn red" data-recap="${p.s.n}">▶ Пусни рекапа</button> </p>` : ""}
     <hr class="rule">
     ${RULES.some(r => r[0] === id) || isSrd(id) ? `<nav class="subtabs rtabs" aria-label="Правила">${RULES.map(([k, t]) => `<a href="#p-${k}"${k === id || k === RULES[0][0] && isSrd(id) ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}${isSrd(id) ? `<nav class="subtabs rtabs rtabs2" aria-label="Теми">${SRDT.map(([k, t]) => `<a href="#p-${k}"${k === id ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav>` : ""}
@@ -165,6 +166,7 @@ function showPage(id, anchor) {
    </article>
    <aside class="aside" id="aside"></aside></div>`;
   const pr = $("prose");
+  for (const h of pr.querySelectorAll("h1,h2,h3,h4,summary,.ct")) { const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode()) && !(n.data = plain(n.data)).trim()); }
   const h1 = pr.querySelector(":scope>h1"); if (h1 && h1 === pr.firstElementChild) h1.remove();
   const fp = pr.firstElementChild; if (fp && fp.tagName === "P" && /Към хрониката|Сесия \d+\s*→|← Сесия/.test(fp.textContent)) fp.remove();
   if (p.s) {
@@ -206,7 +208,7 @@ function markNpcs(root) {
 function showHeroes() {
   setTab("heroes"); document.title = "Залата на героите – Легенди от Грейхоук";
   const g = st => D.party.filter(h => h.статус === st);
-  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Залата на героите</h1><p>„Розовите фъстъци на Джафар“ – тези, които вървят напред, и тези, които останаха по пътя.</p></div><hr class="rule">
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Залата на героите</h1></div><hr class="rule">
    <div class="heroes main">${g("в групата").map(heroCard).join("")}</div>
    <h2 class="hsec">Спътници</h2><hr class="rule"><div class="heroes">${g("спътник").map(heroCard).join("")}</div>
    <h2 class="hsec">Стари другари</h2><hr class="rule"><div class="heroes">${g("бивш").map(heroCard).join("")}</div></div></section>`;
@@ -253,7 +255,7 @@ function showLetopis() {
       const ev = mo.ev.filter(e => e.d === d), isToday = today && +today[1] === d && today[2] === mo.m;
       if (!ev.length && !isToday) { days.push(`<i class="lt-gap" title="${d} ${esc(mo.m)}"></i>`); continue }
       const sNums = [...new Set(ev.map(e => e.s).filter(Boolean))];
-      days.push(`<div class="lt-day${isToday ? " today" : ""}"><div class="lt-date"><b>${d}</b><small>${esc(mo.m)}</small></div><ul>${ev.map(e => `<li style="--sc:${SES_COL[(e.s || 0) % 4]}"><span class="k" aria-hidden="true">${e.k}</span> ${e.x ? `<b>${esc(e.t)}</b><p>${esc(e.x)}</p>` : esc(e.t)}</li>`).join("")}${isToday ? `<li class="now">📍 Днес</li>` : ""}</ul>${sNums.length ? `<div class="lt-ses">${sNums.map(n => sesLink(n, "Сесия " + n)).join(" ")}</div>` : ""}</div>`);
+      days.push(`<div class="lt-day${isToday ? " today" : ""}"><div class="lt-date"><b>${d}</b><small>${esc(mo.m)}</small></div><ul>${ev.map(e => `<li style="--sc:${SES_COL[(e.s || 0) % 4]}"><span class="k" aria-hidden="true">${e.k}</span> ${e.x ? `<b>${esc(e.t)}</b><p>${esc(e.x)}</p>` : esc(e.t)}</li>`).join("")}${isToday ? `<li class="now">Днес</li>` : ""}</ul>${sNums.length ? `<div class="lt-ses">${sNums.map(n => sesLink(n, "Сесия " + n)).join(" ")}</div>` : ""}</div>`);
     }
     return `<section class="lt-month"><h3>${esc(mo.m)} <small>${esc(mo.en)}</small></h3><div class="lt-row">${days.join("")}</div></section>`;
   }).join("");
@@ -271,7 +273,7 @@ const HW = [[3, "Само големите"], [2, "Големи и важни"],
 let hw = 3;
 function showHistory() {
   setTab("chron"); document.title = "История на света – Легенди от Грейхоук";
-  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>История на света</h1><p>Всичко преди вас, както го разказват мъдреците и кръчмарите.</p></div>${TIME("hronologiya")}
+  view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>История на света</h1></div>${TIME("hronologiya")}
    <div class="hs-bar"><div class="hs-w" role="group" aria-label="Кои събития">${HW.map(([w, l]) => `<button data-w="${w}">${l}</button>`).join("")}</div><nav class="hs-eras" aria-label="Епохи">${ERAS.map((e, i) => `<a href="#" data-e="${i}">${e[0]}</a>`).join("")}</nav></div>
    <div id="hs"></div></div></section>`;
   const card = (k, t, d, w, foot) => `<li class="hs-ev w${w}"><span class="hs-y">${esc(k)}</span><div class="hs-c">${t ? `<h3>${esc(t)}</h3>` : ""}${d ? `<p>${esc(d)}</p>` : ""}${foot || ""}</div></li>`;
@@ -324,7 +326,7 @@ function showFaces(openId) {
   const dead = n => n.st === "мъртъв", last = n => n.ss.length ? n.ss[n.ss.length - 1] : 0;
   const NPCS = [...D.npcs].sort((a, b) => dead(a) - dead(b) || !a.img - !b.img || last(b) - last(a) || a.n.localeCompare(b.n, "bg")), groups = ["Спътници", "Съюзници", "Познати", "Съмнителни", "Врагове"].filter(g => NPCS.some(n => n.g === g));
   if (!$("faces")) {
-    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1><p>Всички, които героите са срещнали, подредени по това какви са ви.</p></div>${Codex.tabs("lica")}
+    view.innerHTML = `<section class="band"><div class="wrap"><div class="pagehead"><h1>Познати лица</h1></div>${Codex.tabs("lica")}
      <div class="ffilter"><input id="fq" type="search" placeholder="Търси име…" autocomplete="off" aria-label="Търси лице"><div class="fgroups" id="fs" aria-label="Състояние">${[["", "Живи и мъртви"], ["жив", "Живи"], ["мъртъв", "Мъртви"], ["не се знае", "Не се знае"]].map(([k, t]) => `<button data-st="${k}" aria-pressed="${k === F.st}">${t}</button>`).join("")}</div></div>
      <div id="faces"></div></div></section><dialog class="facedlg" id="fdlg" aria-labelledby="fdn"></dialog>`;
     const draw = () => {
@@ -357,7 +359,7 @@ function showBoard(which) {
     const li = it => `<li>${esc(it.t)}<span class="ss">${it.s.map(n => sesLink(n, "С" + n)).join("")}</span></li>`;
     // видима е само чакащата следа; останалото се отваря
     const thread = q => { const a = [...q.items].reverse().find(it => it.t.includes("?")) || q.items[0], r = q.items.filter(it => it !== a); return `<ul class="qask">${li(a)}</ul>${r.length ? `<details class="qmore"><summary>Какво знаем (${r.length})</summary><ul>${r.map(li).join("")}</ul></details>` : ""}` };
-    body = `<div class="board">${main.map((q, i) => `<article class="qcard q-${q.k}" style="${rot(i)}"><h3>${esc(q.t)}</h3>${thread(q)}</article>`).join("")}</div>
+    body = `<div class="board">${main.map((q, i) => `<article class="qcard q-${q.k}" style="${rot(i)}"><h3>${esc(plain(q.t))}</h3>${thread(q)}</article>`).join("")}</div>
      ${leads ? fold("Следи и дългове", leads.items.length, `<div class="leads">${leads.items.map(l => `<div class="lead">${esc(l.t)}<small>${esc(l.fr)}${l.s.length ? " · Сесия " + l.s.map(n => sesLink(n)).join(", ") : ""}</small></div>`).join("")}</div>`) : ""}${D.done.map(g => fold(g.t, g.items.length, `<ul class="fknow">${g.items.map(it => `<li>${esc(it.t)} ${it.s.map(n => sesLink(n, "С" + n)).join(" ")}</li>`).join("")}</ul>`)).join("")}`;
   } else if (which === "sluhove") {
     const note = (r, i) => `<div class="note2" style="${rot(i)}"><b>${esc(r.d)}</b>${esc(r.t)}${r.w ? `<small>Чува се: ${esc(r.w)}</small>` : ""}</div>`, cork = l => `<div class="cork"><div class="rum">${l.map(note).join("")}</div></div>`, old = D.rumors.slice(5);

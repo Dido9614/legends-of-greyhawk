@@ -347,8 +347,6 @@ a.wl:hover{border-bottom-color:var(--link);background:color-mix(in srgb,var(--go
 .qcard li{margin:.45em 0}
 .qcard li::marker{color:var(--red)}
 .qcard .ss a{font:700 13px var(--sans);color:var(--red2);text-decoration:none;background:var(--note);padding:0 4px;margin-left:4px;border-radius:2px}
-.qcard.q-danger{--acc:var(--red)}.qcard.q-warning{--acc:var(--amber-mid-6)}.qcard.q-example{--acc:var(--violet-ink)}.qcard.q-abstract{--acc:var(--blue-ink)}.qcard.q-bug{--acc:var(--grey-ink)}.qcard.q-tip{--acc:var(--green-ink)}
-.qcard{border-top:5px solid var(--acc,var(--red))}
 .leads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px;margin-top:12px}
 .lead{background:var(--note);padding:8px 16px;font:16px/1.45 var(--sans)}
 .lead small{display:block;color:var(--ink2);margin-top:4px}

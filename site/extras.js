@@ -125,7 +125,7 @@ window.buildWeb = async function (D, view, h) {
   const all = () => {
     ego = null; draw();
     node.classed("dim", false).classed("sel", false); link.classed("dim", false).classed("hot", false); hull.classed("dim", false); fit(nodes);
-    side.innerHTML = `<h2>Връзки</h2><p>В средата са героите, а около тях – всички лица, подредени по това какви са ви. Натисни кръг или лице, за да видиш кой с кого е свързан.</p><div class="legend">${groups.map(gg => `<button data-g="${esc(gg)}"><i class="t-${tint[gg]}"></i>${esc(gg)} <small>${size(gg)}</small></button>`).join("")}</div>`;
+    side.innerHTML = `<h2>Връзки</h2><p>Натисни кръг или лице, за да видиш кой с кого е свързан.</p><div class="legend">${groups.map(gg => `<button data-g="${esc(gg)}"><i class="t-${tint[gg]}"></i>${esc(gg)} <small>${size(gg)}</small></button>`).join("")}</div>`;
   };
   const back = `<p><button class="btn" data-all>← Цялата мрежа</button></p>`;
   const btn = d => `<button class="fchip" data-n="${esc(d.id)}">${d.img ? `<img src="${esc(mini(d.img))}" alt="" loading="lazy" decoding="async">` : ""}${esc(d.id)}</button>`;
