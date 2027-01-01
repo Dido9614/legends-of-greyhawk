@@ -106,7 +106,7 @@ window.makeMore = E => {
      <div class="wgrid">${tile("karta", "img/karta-na-flanaes.webp", "Картата", "Къде сте и къде сте били")}${tile("p-gildii-i-syuzi-na-grejhouk", ban("Позлатените Врани"), "Гилдии и съюзи", "Кой какво държи в града")}${tile("p-kalendar-i-prazniczi", "img/kalendar-na-grejhouk.webp", "Календар и празници", "Месеците и какво се празнува")}${tile("bogove", ban("Храма на Сияйното Слънце"), "Богове", "На кого се молят хората")}${tile("narodi", ban("Хардби"), "Народите", "По две думи за всеки")}${tile("hronologiya", ban("Мистмарш"), "История на света", "Какво е станало преди вас")}${tile(CENTRAL, ban("Абор-Алз"), "Централният Фланаес", "Старите империи и загадките им")}</div>
      <h2 class="hsec">Легендарни имена</h2><hr class="rule"><div class="wleg">${LEGENDS.map(([t, i, h]) => `<a href="#${h}"><img src="legends/${i}.webp" alt="" loading="lazy" decoding="async"><b>${t}</b></a>`).join("")}</div>
      <h2 class="hsec">Места, в които сте били</h2>${grp}
-     <nav class="wrules" aria-label="За игра"><a class="btn" href="#p-osnovna-informacziya">Правила</a><a class="btn" href="#p-sistema-za-downtime">Downtime</a><a class="btn" href="#p-czeni-na-magicheski-predmeti">Цени на предмети</a></nav></div></section>`;
+     <nav class="wrules" aria-label="За игра"><a class="btn" href="#p-osnovna-informacziya">Правила</a><a class="btn" href="#p-sistema-za-downtime">Downtime</a><a class="btn" href="#p-arkanichnata-kovachnicza">Ковачница</a><a class="btn" href="#p-czeni-na-magicheski-predmeti">Цени на предмети</a></nav></div></section>`;
     scrollTo(0, 0);
   }
 
@@ -114,7 +114,7 @@ window.makeMore = E => {
   let ask = null;
   addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e });
   const installed = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone;
-  const LINKS = [["propusnah", "hourglass", "Какво пропуснах"], ["geroite", "crossed-swords", "Героите"], ["zadachi", "scroll-unfurled", "Табло"], ["vrazki", "spider-web", "Връзки"], ["p-svett", "bookshelf", "Светът"], ["p-osnovna-informacziya", "abacus", "Правила"], ["p-sistema-za-downtime", "camping-tent", "Downtime"], ["p-czeni-na-magicheski-predmeti", "two-coins", "Цени на предмети"]];
+  const LINKS = [["propusnah", "hourglass", "Какво пропуснах"], ["geroite", "crossed-swords", "Героите"], ["zadachi", "scroll-unfurled", "Табло"], ["vrazki", "spider-web", "Връзки"], ["p-svett", "bookshelf", "Светът"], ["p-osnovna-informacziya", "abacus", "Правила"], ["p-sistema-za-downtime", "camping-tent", "Downtime"], ["p-arkanichnata-kovachnicza", "anvil", "Ковачница"], ["p-czeni-na-magicheski-predmeti", "two-coins", "Цени на предмети"]];
   $("moreb").onclick = () => {
     if (!E.D) return;
     more.innerHTML = `<div class="moreg">${LINKS.map(([h, i, t]) => `<a href="#${h}">${ico(i)}<span>${t}</span></a>`).join("")}</div>${installed() ? "" : `<button class="btn red" id="inst">Сложи сайта на началния екран</button><p class="meta" id="insth" hidden></p>`}<button class="btn" data-close>Затвори</button>`;

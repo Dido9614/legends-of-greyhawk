@@ -270,7 +270,8 @@ a.wl:hover{border-bottom-color:var(--link);background:color-mix(in srgb,var(--go
 .top .today{font:italic 15px var(--serif);color:var(--ink2);white-space:nowrap}
 .top .today b{font:700 16px var(--sc);color:var(--red);font-style:normal}
 @media(max-width:1440px){.top .today{display:none}}
-@media(min-width:761px) and (max-width:1250px){.brand small{display:none}.tabs a{padding:8px 8px;font-size:17px}.find{flex-basis:180px}}
+@media(min-width:761px) and (max-width:1640px){.brand small{display:none}.tabs a{padding:8px 8px;font-size:17px}.find{flex-basis:180px}}
+@media(min-width:761px) and (max-width:1200px){.tabs a{padding:8px 6px;font-size:16px}.find{flex-basis:140px}}
 @media(max-width:760px){.tabs{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.tabs a{flex:none}}
 .newb{display:inline-block;font:700 11px var(--sans);letter-spacing:.02em;color:var(--amber-paper);background:var(--red2);padding:1px 8px;border-radius:2px;margin-left:8px;vertical-align:2px}
 .subtabs{display:flex;gap:0;flex-wrap:wrap;margin:0 0 16px;}
@@ -687,8 +688,8 @@ a.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);t
 .moredlg{border:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));width:100%;max-width:560px;margin:auto auto 0;background:var(--page);color:var(--ink);box-shadow:0 -4px 24px color-mix(in srgb,var(--grey-ink-2) 45%,transparent);}
 .moredlg::backdrop{background:color-mix(in srgb,var(--grey-ink-2) 55%,transparent)}
 .moredlg .btn{display:block;width:100%;margin-top:12px;text-align:center}
-.moreg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.rtabs{margin:0 0 16px}
+.moreg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rtabs{margin:0 0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rtabs a{flex:none;margin-bottom:0;font-size:18px;padding:8px 12px}
 .moreg a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:8px 4px;text-align:center;text-decoration:none;font:500 14px/1.2 var(--sans);color:var(--ink);background:var(--tint);box-shadow:none}
 .moreg .ico{width:30px;height:30px;color:var(--red)}
 .miss-n{margin-top:16px}

@@ -135,12 +135,12 @@ function showChron() {
 
 // ---------- страница от уикито ----------
 function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
-const RULES = [["osnovna-informacziya", "Пълни правила"], ["pravila-nakratko", "Накратко"]];
+const RULES = [["osnovna-informacziya", "Пълни"], ["pravila-nakratko", "Накратко"], ["vdigane-na-nivo", "Ниво"], ["sistema-za-downtime", "Downtime"], ["arkanichnata-kovachnicza", "Ковачница"], ["czeni-na-magicheski-predmeti", "Цени"]];
 let jumpQ = "";
 const tocMenu = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
 function showPage(id, anchor) {
   if (id === "svett") return More.world();
-  const p = P[id]; setTab(p.s ? "chron" : "wiki"); document.title = p.t + " – Легенди от Грейхоук";
+  const p = P[id]; setTab(p.s ? "chron" : RULES.some(r => r[0] === id) ? "rules" : "wiki"); document.title = p.t + " – Легенди от Грейхоук";
   const sec = p.s ? null : sectionOf(id);
   const grp = (t, ids, open) => `<details${open ? " open" : ""}><summary>${esc(t)}</summary><ul>${ids.map(i => `<li><a href="#p-${i}"${i === id ? ' aria-current="page"' : ""}>${esc(P[i].s ? P[i].s.n + ". " + P[i].s.name : P[i].t)}${isNew(P[i]) ? NEW : ""}</a></li>`).join("")}</ul></details>`;
   const tocHTML = `<h4>Съдържание</h4>` + D.nav.map(s => grp(s.t, s.ids, s.ids.includes(id))).join("") + grp("Сесии", D.sessions.map(s => s.id), !!p.s);
@@ -149,7 +149,7 @@ function showPage(id, anchor) {
   if (p.s) { const i = D.sessions.indexOf(p); next = D.sessions[i - 1]; prev = D.sessions[i + 1] }
   else { const i = D.order.indexOf(id); if (i >= 0) { prev = P[D.order[i - 1]]; next = P[D.order[i + 1]] } }
   const nm = x => x.s ? `Сесия ${x.s.n}: ${x.s.name}` : x.t;
-  const title = RULES.some(r => r[0] === id) ? "Правила" : p.s ? p.s.name : p.t.replace(/^[\p{Extended_Pictographic}\s]+/u, "");
+  const title = RULES.slice(0, 2).some(r => r[0] === id) ? "Правила" : p.s ? p.s.name : p.t.replace(/^[\p{Extended_Pictographic}\s]+/u, "");
   view.innerHTML = `<div class="wiki"><button class="menu" id="menu" aria-expanded="false">☰ Съдържание</button><nav class="toc" id="toc" aria-label="Съдържание">${tocHTML}</nav>
    <article class="sheet" id="art">
     ${p.s && p.s.img ? `<div class="shero"><img src="${esc(p.s.img)}" alt=""></div>` : ""}
@@ -172,6 +172,7 @@ function showPage(id, anchor) {
   }
   for (const t of pr.querySelectorAll("table")) { const w = document.createElement("div"); w.className = "scroll"; t.before(w); w.appendChild(t) }
   const back = pr.querySelector(":scope>p"); if (!p.s && back && back === pr.firstElementChild && /^←/.test(back.textContent.trim())) back.remove();
+  const rt = view.querySelector(".rtabs a[aria-current]"); if (rt) rt.parentElement.scrollLeft = rt.offsetLeft - rt.parentElement.offsetLeft - 60;
   if (id === RULES[0][0]) pr.querySelector(".co-summary")?.remove(); // има го в „Накратко“
   if (/^czeni-na/.test(id)) { if (More.prices(pr, anchor)) { $("aside").innerHTML = ""; $("menu").onclick = tocMenu; scrollTo(0, 0); return } }
   if (pr.firstElementChild?.tagName !== "P") pr.classList.add("nodrop");

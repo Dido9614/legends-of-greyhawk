@@ -804,7 +804,7 @@ for r in out:  # пълните правила: на сайта се казва�
 for s in nav:
     s["ids"].sort(key=lambda i: i != slug("Основна информация"))
 
-data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut", "two-coins", "camping-tent"]}, stats=stats, factions=factions, threats=threats, notes=load("notes.json")["адрес"], gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
+data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut", "two-coins", "camping-tent", "anvil"]}, stats=stats, factions=factions, threats=threats, notes=load("notes.json")["адрес"], gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
             done=done, rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
