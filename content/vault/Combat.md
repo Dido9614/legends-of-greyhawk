@@ -7,7 +7,7 @@ dg-publish: true
 > [!summary] 📌 In short
 > - A round is about 6 seconds. On your turn: **move** up to your Speed, take **one action**, and a **Bonus Action** if something gives you one.
 > - You get **one Reaction** until the start of your next turn.
-> - **House rules come first.** Where they differ from the text below, use [[Основна информация#House Rules|House Rules]].
+> - **House rules come first.** Where they differ from the text below, use [[Основна информация|House Rules]].
 
 ## Your Turn
 

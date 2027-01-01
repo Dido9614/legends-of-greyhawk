@@ -631,7 +631,7 @@ for r in out:
     r["html"] = h
 # страници, които вече ги има като раздел на сайта: старите линкове водят натам ("" = махнато)
 MOVED = {slug(k): v for k, v in {"Богове на Грейхоук": "bogove", "Кой кой е": "lica", "Задачи и следи": "zadachi", "Слухове по кръчмите": "sluhove", "Всички сесии": "hronika", "Кампанията": "nachalo",
-         "Хронология на света": "hronologiya", "Календарът на героите": "letopis", "Правилата": "p-osnovna-informacziya", "Правила накратко": "p-osnovna-informacziya", "Трофеи": "", "Златни цитати": ""}.items()}
+         "Хронология на света": "hronologiya", "Календарът на героите": "letopis", "Правилата": "p-osnovna-informacziya", "Трофеи": "", "Златни цитати": ""}.items()}
 LOCK.update({k: v or "nachalo" for k, v in MOVED.items()})
 out = [r for r in out if r["id"] not in LOCK]
 def relink(m):

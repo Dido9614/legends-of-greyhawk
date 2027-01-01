@@ -136,7 +136,7 @@ function showChron() {
 // ---------- страница от уикито ----------
 function sectionOf(id) { for (const s of D.nav) if (s.ids.includes(id)) return s; return null }
 const RULES = [["osnovna-informacziya", "Правила"], ["vdigane-na-nivo", "Ниво"], ["sistema-za-downtime", "Downtime"], ["arkanichnata-kovachnicza", "Ковачница"], ["czeni-na-magicheski-predmeti", "Цени"]];
-const SRDT = [["osnovna-informacziya", "House Rules"], ["conditions", "Conditions"], ["combat", "Combat"], ["exploration-and-skills", "Exploration"], ["spellcasting", "Spellcasting"], ["hero-spells", "Spells"], ["weapons-and-armor", "Weapons"]], isSrd = id => SRDT.some(r => r[0] === id);
+const SRDT = [["osnovna-informacziya", "House Rules"], ["core-rules", "Core Rules"], ["conditions", "Conditions"], ["combat", "Combat"], ["exploration-and-skills", "Exploration"], ["spellcasting", "Spellcasting"], ["hero-spells", "Spells"], ["weapons-and-armor", "Weapons"]], isSrd = id => SRDT.some(r => r[0] === id);
 let jumpQ = "";
 const tocMenu = () => { const t = $("toc"); t.classList.toggle("open"); $("menu").setAttribute("aria-expanded", t.classList.contains("open")) };
 function showPage(id, anchor) {

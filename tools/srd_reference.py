@@ -42,16 +42,16 @@ def page(fn,intro,parts):
     open(OUT+fn+'.md','w').write(o)
 g=lambda k,t=None:(t or re.sub(r' \[.*','',k),G[k])
 p=lambda k,t=None:(t or k,P[k]); s=lambda k,t=None:(t or k,S[k]); x=lambda k,t=None:(t or k,X[k])
-HR='**House rules come first.** Where they differ from the text below, use [[Основна информация#House Rules|House Rules]].'
+HR='**House rules come first.** Where they differ from the text below, use [[Основна информация|House Rules]].'
 COND=['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious']
-page('Conditions',['All 15 conditions, in alphabetical order. Tap a name to open it.','A condition doesn’t stack with itself. **Exhaustion** is the only exception.','Advantage and Disadvantage are explained in [[Основна информация#D20 Tests|D20 Tests]].'],[('Conditions','',[g(f'{c} [Condition]') for c in COND])])
+page('Conditions',['All 15 conditions, in alphabetical order. Tap a name to open it.','A condition doesn’t stack with itself. **Exhaustion** is the only exception.','Advantage and Disadvantage are explained in [[Core Rules#D20 Tests|D20 Tests]].'],[('Conditions','',[g(f'{c} [Condition]') for c in COND])])
 ACT=['Attack','Dash','Disengage','Dodge','Help','Hide','Influence','Magic','Ready','Search','Study','Utilize']
 AB={k:G[k+' [Action]'] for k in ACT}
 AB['Ready']='**The Ready action only exists in combat and requires an active turn in Initiative.**\n\n'+AB['Ready']
 MAIN=OUT+'Основна информация.md'; _m=open(MAIN).read(); HRT=_m[_m.index('| За '):]; HRT=HRT[:HRT.index('\n\n')]; assert HRT.count('\n')==6,HRT.count('\n')
 def main():
-    page('Основна информация',['**House Rules** – our changes. They always come first.','By topic: [[Conditions]], [[Combat]] (with all actions), [[Exploration and Skills]], [[Spellcasting]], [[Hero Spells]], and [[Weapons and Armor]] (with Weapon Mastery).'],[
-     ('House Rules',HRT,[]),
+    open(MAIN,'w').write('---\ndg-publish: true\n---\n\n[[Правилата|← Правилата]]\n\n'+HRT.strip()+'\n\n')
+    page('Core Rules',['How d20 rolls and rests work.',HR],[
      ('D20 Tests','',[g('Advantage','Advantage')]+[g('Disadvantage')]+[g('Proficiency'),g('Expertise'),g('Heroic Inspiration'),g('Simultaneous Effects')]),
      ('Rest','',[g('Short Rest'),g('Long Rest')])])
 main()
