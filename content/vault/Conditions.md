@@ -7,7 +7,7 @@ dg-publish: true
 > [!summary] 📌 In short
 > - All 15 conditions, in alphabetical order. Tap a name to open it.
 > - A condition doesn’t stack with itself. **Exhaustion** is the only exception.
-> - Advantage and Disadvantage are explained in [[Основна информация#Rules Glossary|Rules Glossary]].
+> - Advantage and Disadvantage are explained in [[Основна информация#D20 Tests|D20 Tests]].
 
 ## Conditions
 

@@ -5,7 +5,7 @@ dg-publish: true
 [[Правилата|← Правилата]]
 
 > [!summary] 📌 In short
-> - Damage, properties, and prices. The word in *italics* is the weapon’s **Mastery**, explained in [[Основна информация#Weapon Mastery|Weapon Mastery]].
+> - Damage, properties, and prices. The word in *italics* is the weapon’s **Mastery**, explained below in Weapon Mastery.
 > - Prices of magic items are in [[Цени на магически предмети]].
 
 ## Weapons
@@ -97,6 +97,50 @@ dg-publish: true
 
 > [!example]- Versatile
 > A Versatile weapon can be used with one or two hands. A damage value in parentheses appears with the property. The weapon deals that damage when used with two hands to make a melee attack.
+
+## Weapon Mastery
+
+Each property works only if your character has a feature, such as Weapon Mastery, that lets you use it.
+
+> [!example]- Cleave
+> If you hit a creature with a melee attack roll using this weapon, you can make a melee attack roll with the weapon against a second creature within 5 feet of the first that is also within your reach. On a hit, the second creature takes the weapon's damage, but don't add your ability modifier to that damage unless that modifier is negative. You can make this extra attack only once per turn.
+>
+> **Weapons:** Greataxe, Halberd
+
+> [!example]- Graze
+> If your attack roll with this weapon misses a creature, you can deal damage to that creature equal to the ability modifier you used to make the attack roll. This damage is the same type dealt by the weapon, and the damage can be increased only by increasing the ability modifier.
+>
+> **Weapons:** Glaive, Greatsword
+
+> [!example]- Nick
+> When you make the extra attack of the Light property, you can make it as part of the Attack action instead of as a Bonus Action. You can make this extra attack only once per turn.
+>
+> **Weapons:** Dagger, Light Hammer, Sickle, Scimitar
+
+> [!example]- Push
+> If you hit a creature with this weapon, you can push the creature up to 10 feet straight away from yourself if it is Large or smaller.
+>
+> **Weapons:** Greatclub, Pike, Warhammer, Heavy Crossbow
+
+> [!example]- Sap
+> If you hit a creature with this weapon, that creature has Disadvantage on its next attack roll before the start of your next turn.
+>
+> **Weapons:** Mace, Spear, Flail, Longsword, Morningstar, War Pick
+
+> [!example]- Slow
+> If you hit a creature with this weapon and deal damage to it, you can reduce its Speed by 10 feet until the start of your next turn. If the creature is hit more than once by weapons that have this property, the Speed reduction doesn't exceed 10 feet.
+>
+> **Weapons:** Club, Javelin, Light Crossbow, Sling, Whip, Longbow, Musket
+
+> [!example]- Topple
+> If you hit a creature with this weapon, you can force the creature to make a Constitution saving throw (DC 8 plus the ability modifier used to make the attack roll and your Proficiency Bonus). On a failed save, the creature has the Prone condition.
+>
+> **Weapons:** Quarterstaff, Battleaxe, Lance, Maul, Trident
+
+> [!example]- Vex
+> If you hit a creature with this weapon and deal damage to the creature, you have Advantage on your next attack roll against that creature before the end of your next turn.
+>
+> **Weapons:** Handaxe, Dart, Shortbow, Rapier, Shortsword, Blowgun, Hand Crossbow, Pistol
 
 ## Armor
 

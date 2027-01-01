@@ -452,7 +452,7 @@ dg-publish: true
 >
 > You call an Undead spirit to a free space you can see. Choose its form when you cast the spell: Ghostly, Putrid, or Skeletal. It fights for you, acts right after your turn on your Initiative, and follows your spoken commands without using your action. Without orders it only Dodges and keeps out of danger. It vanishes at 0 Hit Points or when the spell ends.
 >
-> Its stat block depends on the slot level you use. Ask the GM for it.
+> Its stat block depends on the slot level you use. Ask the DM for it.
 >
 > *Not part of the SRD. This is a short summary; the full text is in the Player’s Handbook.*
 

@@ -689,7 +689,7 @@ a.nl{color:inherit;text-decoration:underline;text-decoration-color:var(--gold);t
 .moredlg::backdrop{background:color-mix(in srgb,var(--grey-ink-2) 55%,transparent)}
 .moredlg .btn{display:block;width:100%;margin-top:12px;text-align:center}
 .moreg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rtabs{margin:0 0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rtabs a{flex:none;margin-bottom:0;font-size:18px;padding:8px 12px}.rtabs2{margin-top:-8px}.rtabs2 a{font-size:16px}
+.rtabs{margin:0 0 16px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.rtabs a{flex:none;margin-bottom:0;font-size:18px;padding:8px 12px}.rtabs2{margin-top:-8px}.rtabs2 a{font-size:16px}@media(min-width:700px){.rtabs2{flex-wrap:wrap}}
 .moreg a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:84px;padding:8px 4px;text-align:center;text-decoration:none;font:500 14px/1.2 var(--sans);color:var(--ink);background:var(--tint);box-shadow:none}
 .moreg .ico{width:30px;height:30px;color:var(--red)}
 .miss-n{margin-top:16px}
