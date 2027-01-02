@@ -807,6 +807,19 @@ for s in nav:
 data = dict(ui={k: ic(k) for k in ["castle", "crossed-swords", "shield-reflect", "dragon-head", "sun", "scroll-unfurled", "conversation", "trophy", "spider-web", "bookshelf", "calendar", "hourglass", "abacus", "smartphone", "hood", "peanut", "two-coins", "camping-tent", "anvil"]}, stats=stats, factions=factions, threats=threats, notes=load("notes.json")["адрес"], gods=gods, godsHow=gods_how, peoples=peoples, lock=LOCK, home=slug("Legends of Greyhawk"), board=ON_BOARD, whos=slug("Кой кой е"), nav=nav, pages=out, npcs=npcs, quests=quests, quotes=quotes,
             done=done, rumors=rumors, today=today, party=party, route=route, letopis=letopis, history=history, march=march, quarters=quarters, regions={k: v["цвят"] for k, v in regs["региони"].items()}, music={k: v for k, v in load("music.json").items() if not k.startswith("_") and v and k in ("рекап", "места")},
             built=int(time.time() * 1000))
+# Сайтът е без емоджита (DESIGN.md). Махат се тук, накрая, защото горе някои служат като белези в бележките.
+# 🔗 в „Цени на магически предмети“ остава: там е знакът за настройка.
+EMO = re.compile("(?!\U0001F517)[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF\u231A\u231B\u23E9-\u23FF][\uFE0F\U0001F3FB-\U0001F3FF]*(?:\u200D[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B00-\u2BFF]\uFE0F?)*( ?)")
+EMO_MAP, EMO_KEEP = {"✅": "✓", "✔": "✓", "❌": "✕", "⬜": "○"}, set("★☆✓✕✎✝♪♫")
+def no_emoji(x):
+    if isinstance(x, str):
+        def one(m):
+            e = m[0].rstrip(" ").replace("\uFE0F", "")
+            return EMO_MAP[e] + m[1] if e in EMO_MAP else m[0] if e in EMO_KEEP else ""
+        return re.sub(r"(<h[1-6][^>]*>|<summary>)[✓✕] ", r"\1", EMO.sub(one, x))
+    if isinstance(x, dict): return {k: no_emoji(v) for k, v in x.items()}
+    return [no_emoji(v) for v in x] if isinstance(x, (list, tuple)) else x
+data = {k: v if k == "ui" else no_emoji(v) for k, v in data.items()}
 json.dump(data, open(OUT + "/data.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
 # постоянен код на мястото за бележките на играчите: еднакво име на две карти е едно и също място, а на една карта – различни
 seen_mk = {}

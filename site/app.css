@@ -493,7 +493,6 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,s
 .lt-date small{font:13px var(--sans);color:var(--ink2)}
 .lt-day ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .lt-day li{background:var(--page);box-shadow:none;border-left:4px solid var(--sc);padding:8px 8px 8px 12px;font:15px/1.35 var(--sans);color:var(--ink)}
-.lt-day li .k{font-size:14px}
 .lt-day li b{font-weight:600}
 .lt-day li p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--ink2)}
 .lt-day li.now{border-left-color:var(--red);font-weight:600;color:var(--red)}
